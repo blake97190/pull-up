@@ -133,6 +133,14 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .side{display:flex;flex-direction:column;align-items:center;gap:12px}
 .side .vinyl{width:clamp(110px,14vw,200px)}
 .side .mas{width:clamp(170px,21vw,290px)}
+.pullbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;text-align:center;gap:2px;width:clamp(150px,15vw,210px);padding:14px 12px 16px;border-radius:22px;background:var(--hib);color:#fff;font-family:var(--f-display);font-size:clamp(20px,2vw,26px);line-height:1;box-shadow:0 7px 0 #a3203f,0 14px 30px rgba(255,79,123,.35);transition:transform .08s,box-shadow .08s}
+.pullbtn small{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.pullbtn:hover{filter:brightness(1.08)}
+.pullbtn:active,.pullbtn.go{transform:translateY(5px);box-shadow:0 2px 0 #a3203f}
+.pullbtn:disabled{cursor:default;opacity:.55}
+.pullbtn:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.vinyl.rew{animation:rew .5s linear infinite!important}
+@keyframes rew{to{transform:rotate(-360deg)}}
 .side .bubble{font-size:16px;min-height:2.4em;display:grid;place-items:center}
 .cone{will-change:transform}
 .center{text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -195,6 +203,10 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   .stagehost .mas{width:170px}
   .stage{grid-template-columns:minmax(0,1fr)}
   .side{display:none}
+  .side.r{display:block;position:fixed;right:14px;bottom:16px;z-index:15}
+  .side.r .cone{display:none}
+  .pullbtn{width:auto;padding:12px 18px 14px;font-size:20px}
+  #game .stage{padding-bottom:96px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -400,7 +412,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   <div class="su-go"><div class="wrap"><div class="in">
     <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
     <div class="sum" id="suSum"></div>
-    <button class="cta go" id="suGo" type="button">Pull up, DJ! ▶</button>
+    <button class="cta go" id="suGo" type="button">Run the track ▶</button>
   </div></div></div>
 </main>
 
@@ -422,9 +434,9 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
         <div class="board"><div class="rows" id="rows"></div></div>
         <div class="ball" id="ball"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 30L24 44" stroke="#17100b" stroke-width="9" stroke-linecap="round"/><path d="M24 30L24 44" stroke="#3a2618" stroke-width="5" stroke-linecap="round"/><rect x="17" y="27" width="14" height="5" rx="2" fill="#ffc93c" stroke="#17100b" stroke-width="2"/><circle cx="24" cy="16" r="13" fill="#fff4e0" stroke="#17100b" stroke-width="3"/><path d="M15 12L33 20M13 17L31 25M17 8L34 15M14 21L26 26M20 5L28 9M13 17L33 10M16 24L34 15" stroke="#b3a68f" stroke-width="1.2"/><circle cx="19" cy="11" r="2.5" fill="#fff"/></svg></div>
       </div>
-      <p class="hint">Rap or sing out loud. <b>Follow the mic</b> and land each bar on the word.</p>
+      <p class="hint">Rap or sing out loud. <b>Follow the mic</b> and land each bar on the word. Bars too hot? Hit <b>Pull up, DJ!</b> to run it from the top.</p>
     </div>
-    <div class="side" aria-hidden="true"><div class="cone"><div class="vinyl spin"><div class="lbl" id="gLbl"></div></div></div></div>
+    <div class="side r"><div class="cone" aria-hidden="true"><div class="vinyl spin" id="gVinyl"><div class="lbl" id="gLbl"></div></div></div><button class="pullbtn" id="pullBtn" type="button">Pull up, DJ!<small>From the top ↺</small></button></div>
   </div>
 </main>
 
@@ -913,7 +925,17 @@ $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); pai
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
 $('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; paintSetup(); });
 $('suBack').addEventListener('click',()=>{ pvStop(); renderTickets(); show('home'); });
-$('suGo').addEventListener('click',()=>{ pvHalt(); startGame(SEL.beat,SEL.theme,SEL.lv); });
+$('suGo').addEventListener('click',async()=>{ pvStop(); await introShout(); startGame(SEL.beat,SEL.theme,SEL.lv); });
+
+/* ================= SFX: DJ shouts, pull-ups, champion ================= */
+const SFX={intro:['sfx/intro-1.mp3','sfx/intro-2.mp3','sfx/intro-3.mp3'],champ:'sfx/champion.mp3',pulls:Array.from({length:67},(_,i)=>`sfx/pullups/pu-${String(i+1).padStart(2,'0')}.mp3`)};
+const SB={};
+function sfxLoad(src){ if(!SB[src]) SB[src]=fetch(src).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer();}).then(a=>ctx.decodeAudioData(a)).catch(()=>{delete SB[src]; return null;}); return SB[src]; }
+function sfxPlay(buf,t,gain=1){ if(!buf) return null; const s=ctx.createBufferSource(), g=ctx.createGain(); g.gain.value=gain; s.buffer=buf; s.connect(g); g.connect(master); s.start(t||ctx.currentTime); return s; }
+const pick=a=>a[Math.random()*a.length|0];
+let pullQ=[];
+function pullWarm(){ while(pullQ.length<3){ pullQ.push(sfxLoad(pick(SFX.pulls))); } }
+async function introShout(){ initAudio(); ctx.resume(); const b=await Promise.race([sfxLoad(pick(SFX.intro)),new Promise(r=>setTimeout(()=>r(null),1500))]); if(b) sfxPlay(b,ctx.currentTime+.02,1); }
 
 /* ================= GAME: the freestyle board ================= */
 let S=null, seq=null, raf=0;
@@ -965,6 +987,7 @@ async function startGame(id,themeId=SEL.theme,lvId=SEL.lv){
   const all=[...Array(countIn)].map(empty).concat(grid.rows,[empty(),empty(),empty()]);
   $('rows').innerHTML=all.map((row,i)=>`<div class="row"><span class="n">${i<countIn?i-countIn:(i-countIn<bars?i-countIn+1:'')}</span>${row.map(c=>c?`<span class="cell w${c.q?' q':''}" style="--wc:${c.c}">${c.q?'?':c.w}</span>`:'<span class="cell"></span>').join('')}</div>`).join('');
   $('rows').style.transform='translateY(0)';
+  pullWarm(); $('pullBtn').disabled=false; S.pulls=0;
   show('game');
   S.rh=$('rows').firstElementChild.offsetHeight;
   const st=ctx.currentTime+.15;
@@ -977,7 +1000,7 @@ function tick(){
   if(!seq||seq.done) return;
   const r=S.r, sd=S.beatDur/4;
   while(seq.next<ctx.currentTime+.12){
-    if(seq.bar>=S.totalBars){ const t=seq.next; I.kick(t,1,40,.8); I.horn(t+.02,bus); seq.done=true; clearInterval(seq.timer); return; }
+    if(seq.bar>=S.totalBars){ const t=seq.next; I.kick(t,1,40,.8); seq.done=true; clearInterval(seq.timer); return; }
     const s=seq.step,b=seq.bar; const t=seq.next+(s%2?r.swing*sd:0);
     if(!S.file) r.play(s,b,t,chordFor(b));
     seq.next+=sd; if(++seq.step===16){seq.step=0;seq.bar++;}
@@ -1046,13 +1069,34 @@ async function finish(){
       tk.innerHTML=`<b>Your take</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">Download your take</a> · it stays on your device.</p>`; }
     else tk.innerHTML=`<b>Keep your next take</b><p>Switch on <b style="color:#ff6b7f">REC</b> before you play to record your voice over the beat. Headphones sound best.</p>`;
     $('eRecap').innerHTML=S.grid.pairs.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
-    show('end');
+    show('end'); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
   },1300);
 }
 $('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.r.id,false); });
-$('again').addEventListener('click',()=>{ stopSeq(); startGame(S.r.id,S.th.id,S.lv.id); });
+$('again').addEventListener('click',async()=>{ stopSeq(); await introShout(); startGame(S.r.id,S.th.id,S.lv.id); });
 $('change').addEventListener('click',()=>{ stopSeq(); openSetup(S.r.id,false); });
 $('toHome').addEventListener('click',()=>{ stopSeq(); renderTickets(); show('home'); });
+
+/* Pull up, DJ!: stop the beat, play a pull-up drop, run the track from the top */
+async function pullUp(){
+  if(!S||S.over||S.pulling||!seq) return;
+  S.pulling=true; const btn=$('pullBtn'); btn.disabled=true; btn.classList.add('go'); setTimeout(()=>btn.classList.remove('go'),150);
+  clearInterval(seq.timer); seq.done=true; if(S.src){try{S.src.stop()}catch(e){} S.src=null;} killBus(); cancelAnimationFrame(raf);
+  const prev=$('rows').querySelector('.cell.hot'); if(prev) prev.classList.remove('hot');
+  $('gVinyl').classList.add('rew'); react('happy','Pull up! Wheel it!'); stamp('From the top!'); if(!reduce) confetti();
+  pullWarm(); const b=await Promise.race([pullQ.shift(),new Promise(r=>setTimeout(()=>r(null),2000))]); pullWarm();
+  if(!S||S.over) return;
+  const dur=b?Math.min(b.duration,6.2):1.2; if(b) sfxPlay(b,ctx.currentTime+.02,1);
+  setTimeout(()=>{ if(!S||S.over) return; $('gVinyl').classList.remove('rew'); restartRound(); },dur*1000-80);
+}
+function restartRound(){
+  newBus(); S.pulls++; S.lastB=-1; S.lastBar=-1; S.pulling=false; $('pullBtn').disabled=false;
+  [...$('rows').children].forEach(el=>el.classList.remove('past'));
+  const st=ctx.currentTime+.08; if(S.file) S.src=playFile(S.r.id,st);
+  seq={step:0,bar:0,next:st,start:st,timer:setInterval(tick,25),done:false}; tick();
+  raf=requestAnimationFrame(frame);
+}
+$('pullBtn').addEventListener('click',pullUp);
 
 renderTickets();
 </script>
