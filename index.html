@@ -216,6 +216,46 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .take p{margin:0;font-size:14px;color:var(--mute)}
 .take a{color:var(--mango);font-weight:700}
 /* ---------- SETUP ---------- */
+.gtabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px;margin:0 0 8px;border-bottom:2px solid var(--line)}
+.gtab{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:5px 11px 5px 5px;border-radius:12px;background:var(--card);border:2px solid transparent;white-space:nowrap}
+.gtab i{width:22px;height:22px;border-radius:6px;overflow:hidden;display:block}
+.gtab i svg{width:100%;height:100%;display:block}
+.gtab em{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--mute)}
+.gtab.on{border-color:var(--mango);background:#4a3020}
+.gtab:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tpick{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:stretch}
+.arr{all:unset;cursor:pointer;display:grid;place-items:center;font-family:var(--f-display);font-size:22px;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--card-edge)}
+.arr:hover{background:#4a3020}
+.arr:focus-visible,.tcard:focus-visible,.topt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tcard{all:unset;box-sizing:border-box;cursor:pointer;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:18px;background:var(--card);border:2px solid var(--mango);box-shadow:0 4px 0 var(--card-edge)}
+.tcard .te{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:var(--bg2)}
+.tcard b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.1}
+.tcard small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.tcard .chev{font-family:var(--f-mono);font-size:12px;color:var(--mango);text-align:right;line-height:1.3}
+.tmenu{position:absolute;left:52px;right:52px;top:calc(100% + 8px);z-index:30;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:6px;max-height:340px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.topt{all:unset;box-sizing:border-box;cursor:pointer;text-align:left;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:12px}
+.topt:hover,.topt.on{background:var(--card)}
+.topt.on{box-shadow:inset 0 0 0 2px var(--mango)}
+.topt>span:first-child{font-size:22px;text-align:center}
+.topt b{display:block;font-weight:700;font-size:15px}
+.topt small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wnote{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.sel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:700;font-size:16px;color:var(--cream);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffc93c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:2px solid var(--line);border-radius:14px;padding:.65rem 2.4rem .65rem .9rem;box-shadow:0 4px 0 var(--card-edge);cursor:pointer;width:100%}
+.sel:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sel option{background:var(--bg2);color:var(--cream)}
+.fdesc{margin:10px 0 12px;font-size:14px;color:var(--mute)}
+.fdesc b{color:var(--mango);font-weight:700}
+.mini{display:grid;gap:6px;background:var(--bg);border-radius:16px;padding:10px}
+.mini div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mini span{height:34px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-family:var(--f-display);font-size:15px;color:var(--bg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
+.mini span.w{background:var(--wc)}
+.mini span.q,.cell.q{background:transparent;box-shadow:inset 0 0 0 3px var(--wc);color:var(--wc)}
+.cell.q.hot{background:color-mix(in srgb,var(--wc) 30%,transparent)}
+@media (max-width:560px){.fields{grid-template-columns:1fr}.tmenu{left:0;right:0}.tpick{grid-template-columns:34px minmax(0,1fr) 34px;gap:6px}.tcard{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:8px 10px 8px 8px}.tcard .te{width:40px;height:40px;font-size:24px}.tcard b{font-size:19px}.tcard small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tcard .cnt{display:none}.tcard .chev{font-size:16px}}
+
 #setup{min-height:100vh;min-height:100dvh;padding-bottom:120px;background:radial-gradient(ellipse 70% 50% at 50% 0%,#3a2414,transparent 70%),var(--bg)}
 .su-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:calc(env(safe-area-inset-top,0px) + 16px) 10px}
 .su-top h2{font-size:clamp(26px,3.6vw,38px)}
@@ -225,7 +265,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .panel h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-family:var(--f-display);font-weight:400;font-size:21px}
 .panel h3 i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--mango);color:var(--bg);font-size:17px}
 .panel h3 small{margin-left:auto;font-family:var(--f-body);font-size:13px;color:var(--mute);font-weight:500}
-.beatlist{display:grid;gap:6px;max-height:430px;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.beatlist{display:grid;gap:6px;max-height:360px;align-content:start;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .brow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px 6px 6px;border-radius:14px;border:2px solid transparent}
 .brow:hover{background:var(--card)}
 .brow.on{background:var(--card);border-color:var(--mango)}
@@ -331,20 +371,29 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   <div class="wrap su-grid">
     <section class="panel" aria-labelledby="h1b">
       <h3 id="h1b"><i>1</i>Pick your beat<small>Tap to hear it</small></h3>
+      <div class="gtabs" id="suGen" role="tablist" aria-label="Genres"></div>
       <div class="beatlist" id="suBeats" role="listbox" aria-label="Beats"></div>
       <div class="nowp" id="suNow"></div>
     </section>
     <div class="su-col">
       <section class="panel" aria-labelledby="h2b">
         <h3 id="h2b"><i>2</i>Pick your words</h3>
-        <div class="themes" id="suThemes"></div>
-        <div class="words" id="suWords"></div>
+        <div class="tpick">
+          <button class="arr" id="thPrev" type="button" aria-label="Previous theme">‹</button>
+          <button class="tcard" id="thOpen" type="button" aria-haspopup="listbox" aria-expanded="false"></button>
+          <button class="arr" id="thNext" type="button" aria-label="Next theme">›</button>
+          <div class="tmenu" id="thMenu" role="listbox" aria-label="Word themes" hidden></div>
+        </div>
         <p class="wnote" id="suWnote"></p>
       </section>
       <section class="panel" aria-labelledby="h3b">
-        <h3 id="h3b"><i>3</i>Pick your level</h3>
-        <div class="levels" id="suLevels"></div>
-        <div class="durs" id="suDur"></div>
+        <h3 id="h3b"><i>3</i>Set the challenge</h3>
+        <div class="fields">
+          <label class="field"><span>Words shown</span><select class="sel" id="suFill"></select></label>
+          <label class="field"><span>Length</span><select class="sel" id="suLen"></select></label>
+        </div>
+        <p class="fdesc" id="suFdesc"></p>
+        <div class="mini" id="suMini" aria-label="Board preview"></div>
       </section>
     </div>
   </div>
@@ -520,6 +569,7 @@ const third=c=>c.q==='m'?3:4;
 const has=(a,s)=>a.includes(s);
 
 /* ================= RIDDIMS ================= */
+var STYLE={bouyon:'bars',zouk:'wheel',rnb:'stripes',reggae:'grid',hiphop:'grid',grime:'grid',afro:'wheel',soca:'wheel',kompa:'wheel',amapiano:'bars',trap:'bars',dancehall:'stripes',coupe:'stripes',baile:'stripes'};
 const RIDDIMS=[
  {id:'dancehall',region:'Caribbean',miss:'Dat nuh rhyme!',name:'Dancehall',city:'Kingston, JA',bpm:96,swing:0,col:'#ff2e88',ink:'#120f0b',key:33,
   desc:'Dembow kick, snare on the off, bass that hits you in the chest.',
@@ -631,7 +681,27 @@ const RIDDIMS=[
    if(s===0) I.pad(t,sev(c,36),60/78*4-.05,.04); if(s===0||s===8) I.keys(t,sev(c,24),.9,.045); if(s===14) I.pluck(t,c.r+48+third(c),.06);}
  }
 ];
-const R=Object.fromEntries(RIDDIMS.map(r=>[r.id,r]));
+/* ===== Real beats: drop licensed audio files in /beats and list them under their genre =====
+   bpm = the track's tempo, offset = seconds until the first downbeat.
+   e.g.  dancehall:[{name:'Night Shift',src:'beats/dancehall-night-shift.mp3',bpm:96,offset:0.12}],   */
+const BEAT_FILES={
+};
+const BEAT_NAMES={dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],reggae:['Roots Rock','Sunday Skank','One Drop Dub'],
+  soca:['Soca Carnival','Jump & Wave','Jouvert Morning'],hiphop:['Boom Bap','Cypher Night','Basement Tape'],afro:['Afrobeats','Owambe Ready','Sunset Groove'],
+  coupe:['Coupé-Décalé','Maquis Night','Décalé Fever'],kompa:['Kompa','Sweet Kompa','Kompa Love'],trap:['Trap','Midnight Trap','Bounce Trap'],
+  bouyon:['Bouyon','Fete Mode','Jump Up'],zouk:['Zouk','Slow Zouk','Zouk Love'],rnb:['R&B','Slow Jam','Late Night R&B']};
+const VARS=[{},{bpm:-4,key:-2,rot:1,sw:.04},{bpm:5,key:3,rev:1}];
+const STY4=['grid','wheel','bars','stripes'];
+const BEATS=[];
+RIDDIMS.forEach(g=>{
+  const nm=BEAT_NAMES[g.id]||[g.name,g.name+' II',g.name+' III'], base=STY4.indexOf(STYLE[g.id]||'grid');
+  VARS.forEach((v,k)=>{ const prog=v.rot?[...g.prog.slice(1),g.prog[0]]:v.rev?[...g.prog].reverse():g.prog;
+    BEATS.push(Object.assign({},g,{id:k?`${g.id}-${k+1}`:g.id,gid:g.id,genre:g.name,name:nm[k],bpm:g.bpm+(v.bpm||0),key:g.key+(v.key||0),prog,swing:Math.min(.3,g.swing+(v.sw||0)),sty:STY4[(base+k)%4]})); });
+  (BEAT_FILES[g.id]||[]).forEach((f,i)=>BEATS.push(Object.assign({},g,{id:`${g.id}-f${i+1}`,gid:g.id,genre:g.name,name:f.name,bpm:f.bpm,file:f,sty:STY4[(base+i)%4]})));
+});
+RIDDIMS.forEach(g=>{g.gid=g.id; g.genre=g.name;});
+const R=Object.fromEntries(BEATS.map(r=>[r.id,r]));
+const GENRES=RIDDIMS.map(g=>({id:g.id,name:g.name,col:g.col,beats:BEATS.filter(b=>b.gid===g.id)}));
 
 /* ================= STORAGE ================= */
 function getBest(){try{return JSON.parse(localStorage.getItem('pullup.best')||'{}')}catch(e){return {}}}
@@ -645,7 +715,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= SLEEVE ART (drawn from each beat's own pattern) ================= */
 const ROWS=['kick','sub','snare','clap','rim','hat','shaker','bell','conga','log','bass','sq','pluck','pan','keys','chord','pad'];
-const STYLE={bouyon:'bars',zouk:'wheel',rnb:'stripes',reggae:'grid',hiphop:'grid',grime:'grid',afro:'wheel',soca:'wheel',kompa:'wheel',amapiano:'bars',trap:'bars',dancehall:'stripes',coupe:'stripes',baile:'stripes'};
 function patternOf(r){
   const rec={}, saved={}; let cur=0;
   for(const k of Object.keys(I)){saved[k]=I[k]; I[k]=()=>{(rec[k]||(rec[k]=new Set())).add(cur);};}
@@ -656,7 +725,7 @@ function patternOf(r){
 const ART={};
 function art(r){
   if(ART[r.id]) return ART[r.id];
-  const rows=patternOf(r), n=rows.length, f=r.ink, st=STYLE[r.id]||'grid'; let g='';
+  const rows=patternOf(r), n=rows.length, f=r.ink, st=r.sty||STYLE[r.id]||'grid'; let g='';
   const op=j=>j%2?' fill-opacity=".5"':'';
   if(st==='grid'){
     rows.forEach((h,j)=>{const y=32+j*(56/Math.max(1,n-1));
@@ -739,7 +808,7 @@ function renderTickets(){
     return `<button class="ticket" data-id="${r.id}" style="--c:${r.col}" type="button">
       <span class="sleeve">${art(r)}<span class="num">${String(k+1).padStart(2,'0')}</span><span class="diff ${dc}">${dl} · ${r.bpm}</span></span>
       <span class="t-body"><span class="t-name">${r.name}</span><span class="t-desc">${r.desc}</span>
-      <span class="t-foot"><span class="t-best">${BEAT_FILES[r.id]?'Studio beat':'Live beat'}</span><span class="t-play">Play ▶</span></span></span>
+      <span class="t-foot"><span class="t-best">${GENRES.find(g=>g.id===r.id).beats.length} beats</span><span class="t-play">Play ▶</span></span></span>
     </button>`;}).join('');
 }
 $('heroMas').innerHTML=mascot();
@@ -752,35 +821,36 @@ $('tickets').addEventListener('click',e=>{const b=e.target.closest('.ticket'); i
 
 /* ================= SETUP: beat → theme → level ================= */
 const THEMES=[
-  {id:'beat',e:'🎧',name:'Beat vibe',words:null},
-  {id:'battle',e:'🎤',name:'Rap battle',words:['MIC','CROWN','KING','FLOW','BARS','CLASH']},
-  {id:'love',e:'💘',name:'Love',words:['LOVE','HEART','KISS','QUEEN','SHINE','NIGHT']},
-  {id:'party',e:'🎉',name:'Party',words:['DANCE','BOUNCE','FIRE','BASS','VIBE','SOUND']},
-  {id:'nature',e:'🌿',name:'Nature',words:['RAIN','SKY','SEA','TREE','STONE','SUN']},
-  {id:'food',e:'🍲',name:'Food',words:['RICE','CAKE','BREAD','MEAT','JUICE','SPICE']},
-  {id:'hustle',e:'💰',name:'Hustle',words:['GOLD','CASH','DRIP','KING','CROWN','STREET']}];
-const LVS=[
-  {id:'chill',name:'Chill',mode:'half',d:'A word every other bar. Room to breathe.',tag:'1 word / 2 bars'},
-  {id:'normal',name:'Normal',mode:'bar',d:'A word on every bar, rhyming in pairs.',tag:'1 word / bar'},
-  {id:'wild',name:'Wild',mode:'double',d:'Two words in every bar. Pure speed.',tag:'2 words / bar'}];
-const DURS=[8,16,32];
-const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(LVS.map(l=>[l.id,l]));
-let SEL={beat:'afro',theme:'beat',lv:'normal',bars:16,rec:false};
+  {id:'beat',e:'🎧',name:'Beat vibe',d:'Words picked to match the beat',words:null},
+  {id:'battle',e:'🎤',name:'Rap battle',d:'Step up and take the crown',words:['MIC','CROWN','KING','FLOW','BARS','CLASH']},
+  {id:'love',e:'💘',name:'Love',d:'Sing it to somebody',words:['LOVE','HEART','KISS','QUEEN','SHINE','NIGHT']},
+  {id:'party',e:'🎉',name:'Party',d:'Hands up, it’s a function',words:['DANCE','BOUNCE','FIRE','BASS','VIBE','SOUND']},
+  {id:'dream',e:'🌟',name:'Dream big',d:'From the bottom to the top',words:['SHINE','GOLD','CROWN','SKY','FREE','KING']},
+  {id:'hustle',e:'💰',name:'Hustle',d:'Money talks, you rap back',words:['GOLD','CASH','DRIP','KING','CROWN','STREET']},
+  {id:'street',e:'🌃',name:'After dark',d:'Streetlights and late nights',words:['STREET','ROAD','NIGHT','CASH','DRIP','SOUND']},
+  {id:'carnival',e:'🥁',name:'Carnival',d:'Drums, waist and sunshine',words:['DRUM','WAIST','DANCE','BOUNCE','FIRE','SUN']},
+  {id:'blessed',e:'🙏',name:'Blessed',d:'Grateful bars, good energy',words:['BLESS','ZION','FREE','HEART','SHINE','SUN']},
+  {id:'nature',e:'🌿',name:'Nature',d:'Rain, sea and sky',words:['RAIN','SKY','SEA','TREE','STONE','SUN']},
+  {id:'food',e:'🍲',name:'Food',d:'Rap about what’s on the plate',words:['RICE','CAKE','BREAD','MEAT','JUICE','SPICE']}];
+const FILLS=[
+  {id:'all',name:'All words',lvl:'Easy',d:'Every word is on the board. Land each bar on it.'},
+  {id:'first',name:'First word only',lvl:'Medium',d:'You see the first word of each pair. Find its rhyme yourself.'},
+  {id:'last',name:'Last word only',lvl:'Medium',d:'The first word is hidden. Set it up yourself, then land on the shown rhyme.'},
+  {id:'random',name:'Random words',lvl:'Hard',d:'Words show up or hide at random. Stay ready.'},
+  {id:'none',name:'No words',lvl:'Expert',d:'Only the coloured slots. Pure freestyle on the beat.'}];
+const DURS=[8,16,32,64];
+const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(FILLS.map(l=>[l.id,l]));
+let SEL={beat:'afro',theme:'beat',lv:'all',bars:16,rec:false};
 try{Object.assign(SEL,JSON.parse(localStorage.getItem('pullup.setup')||'{}'))}catch(e){}
-if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='normal'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false;
+if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false;
 function saveSel(){try{localStorage.setItem('pullup.setup',JSON.stringify(SEL))}catch(e){}}
 const themeWords=(t,r)=>t.words||r.words;
 
-/* ===== Real beats: drop licensed audio files in /beats and list them here =====
-   bpm = the track's tempo, offset = seconds until the first downbeat.
-   e.g.  dancehall:{src:'beats/dancehall.mp3',bpm:96,offset:0.12},            */
-const BEAT_FILES={
-};
 const BUF={};
-async function loadBuf(id){ const f=BEAT_FILES[id]; if(!f) return null; if(id in BUF) return BUF[id];
+async function loadBuf(id){ const f=R[id]&&R[id].file; if(!f) return null; if(id in BUF) return BUF[id];
   try{ const res=await fetch(f.src); if(!res.ok) throw 0; BUF[id]=await ctx.decodeAudioData(await res.arrayBuffer()); }catch(e){ BUF[id]=null; } return BUF[id]; }
-const bpmOf=r=>BUF[r.id]&&BEAT_FILES[r.id]?BEAT_FILES[r.id].bpm:r.bpm;
-function playFile(id,t){ const f=BEAT_FILES[id], b=BUF[id]; const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; s.loopStart=f.offset||0; s.loopEnd=b.duration; s.connect(bus); s.start(t,f.offset||0); return s; }
+const bpmOf=r=>r.bpm;
+function playFile(id,t){ const f=R[id].file, b=BUF[id]; const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; s.loopStart=f.offset||0; s.loopEnd=b.duration; s.connect(bus); s.start(t,f.offset||0); return s; }
 
 /* beat preview loop */
 let pv=null;
@@ -790,37 +860,57 @@ function pvTick(){ if(!pv||pv.src) return; const r=pv.r, sd=60/r.bpm/4;
 function pvHalt(){ if(!pv) return; clearInterval(pv.timer); if(pv.src) try{pv.src.stop()}catch(e){} pv=null; }
 async function pvStart(id){ initAudio(); ctx.resume(); if(pv) pvHalt(); else if(seq&&!seq.done) stopSeq(); newBus();
   const me={r:R[id],step:0,bar:0,next:ctx.currentTime+.08,timer:0,src:null}; pv=me; paintBeats();
-  if(BEAT_FILES[id]) await loadBuf(id);
+  if(R[id].file) await loadBuf(id);
   if(pv!==me) return;
   if(BUF[id]) me.src=playFile(id,ctx.currentTime+.05); else { me.next=ctx.currentTime+.05; me.timer=setInterval(pvTick,25); pvTick(); } }
 function pvStop(){ if(pv){pvHalt(); killBus();} paintBeats(); }
 
+let gview=null;
 function paintBeats(){
-  const best=getBest(); const playing=pv&&pv.r.id;
-  $('suBeats').innerHTML=CRATE.map(r=>`<button class="brow${r.id===SEL.beat?' on':''}" data-id="${r.id}" role="option" aria-selected="${r.id===SEL.beat}" type="button">
-    <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.bpm} BPM · ${diff(r.bpm)[1]}</small></span>
-    <span class="t-best">${BEAT_FILES[r.id]?'Studio':''}</span></button>`).join('');
-  const r=R[SEL.beat], on=playing===r.id;
-  $('suNow').innerHTML=`<span class="th">${art(r)}</span><span><span class="k">${on?'Now playing':'Your beat'}</span><b>${r.name}</b><p>${r.desc}</p></span>
+  const playing=pv&&pv.r.id, cur=R[SEL.beat]; if(!gview) gview=cur.gid;
+  $('suGen').innerHTML=GENRES.map(g=>`<button class="gtab${g.id===gview?' on':''}" data-g="${g.id}" role="tab" aria-selected="${g.id===gview}" type="button"><i>${art(R[g.id])}</i>${g.name}<em>${g.beats.length}</em></button>`).join('');
+  const G=GENRES.find(g=>g.id===gview);
+  $('suBeats').innerHTML=G.beats.map(r=>`<button class="brow${r.id===SEL.beat?' on':''}" data-id="${r.id}" role="option" aria-selected="${r.id===SEL.beat}" type="button">
+    <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.genre} · ${r.bpm} BPM · ${diff(r.bpm)[1]}</small></span>
+    <span class="t-best">${r.file?'Studio':''}</span></button>`).join('');
+  const on=playing===cur.id;
+  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?'Now playing':'Your beat'}</span><b>${cur.name}</b><p>${cur.genre} · ${cur.bpm} BPM. ${cur.desc}</p></span>
     <button class="pbtn" id="suPlay" type="button" aria-label="${on?'Pause preview':'Play preview'}">${on?'❚❚':'▶'}</button>`;
+}
+function previewGrid(t,r,fill){
+  const ws=themeWords(t,r).slice(0,2).map(w=>w.toLowerCase()); const used=new Set(ws);
+  const pr=ws.map(w=>[w,rhymeFor(w.toUpperCase(),used)]);
+  const rows=[[pr[0][0],0,0],[pr[0][1],0,1],[pr[1][0],1,0],[pr[1][1],1,1]];
+  const hidden=(pi,k)=>fill==='none'||(fill==='first'&&k===1)||(fill==='last'&&k===0)||(fill==='random'&&((pi===0&&k===1)||(pi===1&&k===0)));
+  return rows.map(([w,pi,k])=>{const c=PAIRC[pi], h=hidden(pi,k); return `<div><span></span><span></span><span></span><span class="w${h?' q':''}" style="--wc:${c}">${h?'?':w}</span></div>`;}).join('');
 }
 function paintSetup(){
   paintBeats();
-  const r=R[SEL.beat], t=TH[SEL.theme], l=LV[SEL.lv];
-  $('suThemes').innerHTML=THEMES.map(x=>`<button class="chipb${x.id===SEL.theme?' on':''}" data-id="${x.id}" type="button" aria-pressed="${x.id===SEL.theme}">${x.e} ${x.name}</button>`).join('');
-  $('suWords').innerHTML=themeWords(t,r).map(w=>`<span>${w.toLowerCase()}</span>`).join('');
-  $('suWnote').textContent=`Each word drops with a rhyming partner${t.id==='beat'?`, picked to match ${r.name}`:''}.`;
-  $('suDur').innerHTML='<span>Length</span>'+DURS.map(n=>`<button class="chipb${n===SEL.bars?' on':''}" data-n="${n}" type="button" aria-pressed="${n===SEL.bars}">${n} bars</button>`).join('');
+  const r=R[SEL.beat], t=TH[SEL.theme], l=LV[SEL.lv], ti=THEMES.indexOf(t);
+  $('thOpen').innerHTML=`<span class="te">${t.e}</span><span><b>${t.name}</b><small>${themeWords(t,r).slice(0,4).map(w=>w.toLowerCase()).join(', ')}…</small></span><span class="chev"><span class="cnt">${ti+1} of ${THEMES.length}<br>All themes </span>▾</span>`;
+  $('thMenu').innerHTML=THEMES.map(x=>`<button class="topt${x.id===t.id?' on':''}" data-id="${x.id}" role="option" aria-selected="${x.id===t.id}" type="button"><span>${x.e}</span><span><b>${x.name}</b><small>${x.d} · ${themeWords(x,r).slice(0,4).map(w=>w.toLowerCase()).join(', ')}</small></span></button>`).join('');
+  $('suWnote').textContent=t.id==='beat'?`${t.d}: ${r.genre}. Every word drops with a rhyming partner.`:`${t.d}. Every word drops with a rhyming partner.`;
+  $('suFill').innerHTML=FILLS.map(f=>`<option value="${f.id}"${f.id===l.id?' selected':''}>${f.name} · ${f.lvl}</option>`).join('');
+  $('suLen').innerHTML=DURS.map(n=>`<option value="${n}"${n===SEL.bars?' selected':''}>${n} bars</option>`).join('');
+  $('suFdesc').innerHTML=`<b>${l.lvl}.</b> ${l.d}`;
+  $('suMini').innerHTML=previewGrid(t,r,l.id);
   const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
-  $('suLevels').innerHTML=LVS.map(x=>`<button class="lvb${x.id===SEL.lv?' on':''}" data-id="${x.id}" type="button" aria-pressed="${x.id===SEL.lv}"><b>${x.name}</b><small>${x.d}</small><em>${x.tag}</em></button>`).join('');
   $('suSum').innerHTML=`<b>${r.name}</b> · ${t.e} ${t.name} · ${l.name} · ${SEL.bars} bars${SEL.rec?' · <b style="color:#ff6b7f">REC</b>':''}`;
 }
-function openSetup(id,preview){ if(id) SEL.beat=id; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup'); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
+function openSetup(id,preview){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup'); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
 $('suBeats').addEventListener('click',e=>{const b=e.target.closest('.brow'); if(!b) return; SEL.beat=b.dataset.id; saveSel(); paintSetup(); pvStart(SEL.beat);});
 $('suNow').addEventListener('click',e=>{ if(!e.target.closest('#suPlay')) return; if(pv&&pv.r.id===SEL.beat) pvStop(); else pvStart(SEL.beat); });
-$('suThemes').addEventListener('click',e=>{const b=e.target.closest('.chipb'); if(!b) return; SEL.theme=b.dataset.id; saveSel(); paintSetup();});
-$('suLevels').addEventListener('click',e=>{const b=e.target.closest('.lvb'); if(!b) return; SEL.lv=b.dataset.id; saveSel(); paintSetup();});
-$('suDur').addEventListener('click',e=>{const b=e.target.closest('[data-n]'); if(!b) return; SEL.bars=+b.dataset.n; saveSel(); paintSetup();});
+$('suGen').addEventListener('click',e=>{const b=e.target.closest('.gtab'); if(!b) return; gview=b.dataset.g; paintBeats(); $('suBeats').scrollTop=0;});
+const thMenu=(open)=>{ $('thMenu').hidden=!open; $('thOpen').setAttribute('aria-expanded',open); if(open){ const o=$('thMenu').querySelector('.on')||$('thMenu').firstElementChild; o.focus(); } };
+const thStep=d=>{ const i=THEMES.indexOf(TH[SEL.theme]); SEL.theme=THEMES[(i+d+THEMES.length)%THEMES.length].id; saveSel(); paintSetup(); };
+$('thPrev').addEventListener('click',()=>thStep(-1));
+$('thNext').addEventListener('click',()=>thStep(1));
+$('thOpen').addEventListener('click',()=>thMenu($('thMenu').hidden));
+$('thMenu').addEventListener('click',e=>{const b=e.target.closest('.topt'); if(!b) return; SEL.theme=b.dataset.id; saveSel(); thMenu(false); paintSetup(); $('thOpen').focus();});
+document.addEventListener('click',e=>{ if(!$('thMenu').hidden&&!e.target.closest('.tpick')) thMenu(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thMenu').hidden){ thMenu(false); $('thOpen').focus(); } });
+$('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); paintSetup(); });
+$('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
 $('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; paintSetup(); });
 $('suBack').addEventListener('click',()=>{ pvStop(); renderTickets(); show('home'); });
 $('suGo').addEventListener('click',()=>{ pvHalt(); startGame(SEL.beat,SEL.theme,SEL.lv); });
@@ -832,13 +922,16 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.rando
 const PAIRC=['#ff8a1f','#3ec5ff','#ffc93c','#20c77a','#ff4f7b','#fff4e0'];
 function rhymeFor(key,used){ const all=[...BOOK[key].full]; const pool=all.slice(0,14).filter(w=>!used.has(w)&&w.length<=9);
   const w=pool.length?pool[Math.random()*pool.length|0]:(all.find(x=>!used.has(x))||all[0]); used.add(w); return w; }
-function buildGrid(th,r,lv,bars){
+function buildGrid(th,r,fill,bars){
   const keys=shuffle(themeWords(th,r)), used=new Set(), pairs=[]; let k=0;
   const rows=[...Array(bars)].map(()=>[null,null,null,null]);
-  const next=()=>{ const key=keys[k++%keys.length]; const a=key.toLowerCase(); used.add(a); const b=rhymeFor(key,used); const p=Math.random()<.5?[a,b]:[b,a]; pairs.push(p); return [p,PAIRC[(pairs.length-1)%PAIRC.length]]; };
-  if(lv.mode==='double'){ for(let i=0;i<bars;i++){ const [p,c]=next(); rows[i][1]={w:p[0],c}; rows[i][3]={w:p[1],c,end:true}; } }
-  else { const slots=[]; for(let i=lv.mode==='half'?1:0;i<bars;i+=lv.mode==='half'?2:1) slots.push(i);
-    for(let j=0;j+1<slots.length;j+=2){ const [p,c]=next(); rows[slots[j]][3]={w:p[0],c}; rows[slots[j+1]][3]={w:p[1],c,end:true}; } }
+  for(let i=0;i+1<bars;i+=2){
+    const key=keys[k++%keys.length]; const a=key.toLowerCase(); used.add(a); const b=rhymeFor(key,used);
+    const p=Math.random()<.5?[a,b]:[b,a]; pairs.push(p); const c=PAIRC[(pairs.length-1)%PAIRC.length];
+    const rnd=Math.random()*3|0;
+    const hide=[fill==='none'||fill==='last'||(fill==='random'&&rnd===1), fill==='none'||fill==='first'||(fill==='random'&&rnd===2)];
+    rows[i][3]={w:p[0],c,q:hide[0]}; rows[i+1][3]={w:p[1],c,end:true,q:hide[1]};
+  }
   return {rows,pairs};
 }
 
@@ -859,18 +952,18 @@ function stopRec(keep){ return new Promise(res=>{ if(!REC) return res(null); con
 
 async function startGame(id,themeId=SEL.theme,lvId=SEL.lv){
   initAudio(); ctx.resume(); pvHalt(); if(seq&&!seq.done) stopSeq();
-  if(BEAT_FILES[id]) await loadBuf(id);
+  if(R[id].file) await loadBuf(id);
   const recOn=SEL.rec?await startRec():false;
   newBus();
-  const r=R[id], th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.normal, bars=SEL.bars, countIn=2, bpm=bpmOf(r);
-  const grid=buildGrid(th,r,lv,bars);
+  const r=R[id], th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.all, bars=SEL.bars, countIn=2, bpm=bpmOf(r);
+  const grid=buildGrid(th,r,lv.id,bars);
   S={r,th,lv,bars,countIn,bpm,beatDur:60/bpm,grid,totalBars:countIn+bars,file:!!BUF[id],src:null,over:false,lastB:-1,lastBar:-1,rec:recOn,words:grid.pairs.length*2};
   document.documentElement.style.setProperty('--acc',r.col);
   $('gChip').textContent=`${r.name} · ${th.e} ${th.name} · ${lv.name}`; $('gArt').innerHTML=art(r); $('gLbl').innerHTML=art(r);
   $('gRec').hidden=!recOn; $('gSay').textContent=SEL.rec&&!recOn?'No mic, just vibe!':'Ready? Here we go!';
   const empty=()=>[null,null,null,null];
   const all=[...Array(countIn)].map(empty).concat(grid.rows,[empty(),empty(),empty()]);
-  $('rows').innerHTML=all.map((row,i)=>`<div class="row"><span class="n">${i<countIn?i-countIn:(i-countIn<bars?i-countIn+1:'')}</span>${row.map(c=>c?`<span class="cell w" style="--wc:${c.c}">${c.w}</span>`:'<span class="cell"></span>').join('')}</div>`).join('');
+  $('rows').innerHTML=all.map((row,i)=>`<div class="row"><span class="n">${i<countIn?i-countIn:(i-countIn<bars?i-countIn+1:'')}</span>${row.map(c=>c?`<span class="cell w${c.q?' q':''}" style="--wc:${c.c}">${c.q?'?':c.w}</span>`:'<span class="cell"></span>').join('')}</div>`).join('');
   $('rows').style.transform='translateY(0)';
   show('game');
   S.rh=$('rows').firstElementChild.offsetHeight;
@@ -927,8 +1020,8 @@ function onBeat(b){
   const bar=b>>2, i=bar-S.countIn;
   if(i<0){ $('gSay').textContent=['One','Two','Three','Four'][b&3]+(bar===S.countIn-1&&(b&3)===3?'… go!':'…'); return; }
   const cell=S.grid.rows[i]&&S.grid.rows[i][b&3];
-  if(cell&&cell.end){ const h=S.r.hype; react('happy',h[Math.random()*h.length|0]); }
-  else if(cell) $('gSay').textContent=`${cell.w.toUpperCase()}!`;
+  if(cell&&cell.end&&!cell.q){ const h=S.r.hype; react('happy',h[Math.random()*h.length|0]); }
+  else if(cell) $('gSay').textContent=cell.q?'Your word!':`${cell.w.toUpperCase()}!`;
 }
 function react(mood,say){
   const m=$('gMas').querySelector('.mas'); if(!m) return;
