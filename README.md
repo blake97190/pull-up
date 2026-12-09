@@ -14,3 +14,9 @@ Perfect rhymes score full, slant rhymes half. Enter right on the beat for up to 
 
 ## Tech
 One `index.html`, no build step and no dependencies. Every beat is synthesized live with the Web Audio API, the rhyme book is built in, and the sleeve art is drawn from each beat's own drum pattern. Best scores stay in your browser (localStorage).
+
+## How a round works
+
+Pick a beat, a word theme, a level (Chill, Normal, Wild) and a length (8, 16 or 32 bars). Words drop on beat 4 of each bar in rhyming colour pairs, and a bouncing mic hops tile to tile on every beat. Nothing to type: rap or sing out loud and land each bar on the word. Turn on REC to record your voice over the beat and download the take.
+
+Studio beats: see `beats/README.md`.
