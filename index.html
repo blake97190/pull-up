@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Thirteen genres from Afrobeats to Zouk.">
+<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Ten genres from Afrobeats to Drill.">
 <meta name="theme-color" content="#17100b">
 <meta property="og:title" content="Pull Up! The rhyme game on the beat">
 <meta property="og:description" content="We bring the beat, you bring the flow. Become the star you've always been.">
@@ -161,6 +161,12 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .hint{margin:4px 0 0;font-size:14px;color:var(--mute);max-width:30rem}
 .hint b{color:var(--cream)}
 
+.rvote{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(23,16,11,.88);padding:20px}
+.rvote[hidden]{display:none}
+.rv-in{background:var(--bg2);border:3px solid var(--mango);border-radius:26px;padding:28px 26px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 var(--card-edge)}
+.rv-in h2{font-family:var(--f-display);font-size:clamp(30px,6vw,46px);margin:.2rem 0 .4rem;line-height:1}
+.rv-in .rvs{font-family:var(--f-display);font-size:22px;color:var(--mango);margin:0 0 1rem}
+.rv-in .actions{justify-content:center;flex-wrap:wrap}
 .stamp{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;overflow:hidden}
 .stamp span{position:relative;font-family:var(--f-display);font-size:clamp(64px,14vw,170px);background:var(--hib);color:#fff;-webkit-text-stroke:0;padding:.1em .35em .15em;border-radius:.25em;line-height:.9;text-align:center;transform:rotate(-5deg);box-shadow:0 .08em 0 #a81e44,0 30px 80px rgba(0,0,0,.6);text-shadow:0 .05em 0 var(--bg),0 0 .3em rgba(0,0,0,.4)}
 .stamp span small{display:block;font-size:.2em;margin-top:.35em}
@@ -309,6 +315,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .field>span{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
 .sel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:700;font-size:16px;color:var(--cream);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffc93c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:2px solid var(--line);border-radius:14px;padding:.65rem 2.4rem .65rem .9rem;box-shadow:0 4px 0 var(--card-edge);cursor:pointer;width:100%}
 .sel:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sel.lang{width:auto;font-size:14px;padding:7px 34px 7px 12px;border-radius:999px;background-position:right 12px center}
 .sel option{background:var(--bg2);color:var(--cream)}
 .fdesc{margin:10px 0 12px;font-size:14px;color:var(--mute)}
 .fdesc b{color:var(--mango);font-weight:700}
@@ -474,7 +481,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     <div class="wrap">
       <div class="topbar">
         <span class="mono" style="color:var(--mute)">Pull Up! · Sound on, mic optional</span>
-        <nav class="nav" aria-label="Main"><button class="cta sm ghost" data-nav="battle" type="button">⚔ Battle a friend</button><button class="cta sm ghost" data-nav="beats" type="button">Community beats</button><button class="cta sm pink" data-nav="submit" type="button">Submit your beat</button><span class="acct"></span></nav>
+        <nav class="nav" aria-label="Main"><button class="cta sm ghost" data-nav="battle" type="button">⚔ Battle a friend</button><button class="cta sm ghost" data-nav="beats" type="button">Community beats</button><button class="cta sm pink" data-nav="submit" type="button">Submit your beat</button><span class="acct"></span><select class="sel lang" data-lang aria-label="Language"></select></nav>
       </div>
       <div class="lockup">
         <div class="dj bob" id="heroMas"></div>
@@ -501,8 +508,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff8ac8">Zouk</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#b6f03c">Bouyon</span><span style="background:#20c77a">Reggae</span><span style="background:#ff5a2a">Coupé-Décalé</span></div></div>
-        <h3><i>1</i>Pick the beat</h3><p>Thirteen genres, several beats each. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#20c77a">Reggae</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Ten genres, several beats each. Tap one to hear it before you jump in.</p></div>
       <div class="step"><div class="viz"><div class="rpairs">
           <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
           <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
@@ -533,13 +540,13 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     </div>
     <div class="home-go"><button class="cta go" id="quick2" type="button">Run the track ▶</button></div>
   </section>
-  <footer class="wrap foot mono">Pull Up! · A rhyme game on the beat · Studio beats: “Go Big Or Go Home” by Otto, “Epic Win” by Moire, “To The Moon” by 21 On The Block, “UK Drill” by Vandaboie Muzik, “Island Vibes” by Alex Morgan · Producers: <a href="#submit" style="color:var(--mango)">submit your beat</a></footer>
+  <footer class="wrap foot mono">Pull Up! · A rhyme game on the beat · Studio beats: “Go Big Or Go Home” by Otto, “Epic Win” by Moire, “To The Moon” by 21 On The Block, “UK Drill” by Vandaboie Muzik, “Island Vibes” by Alex Morgan · Producers: <a href="#/submit" style="color:var(--mango)">submit your beat</a></footer>
 </main>
 
 <main id="setup" hidden>
   <div class="wrap su-top">
     <h2>Set up your round</h2>
-    <div class="nav"><button class="cta sm ghost" data-nav="beats" type="button">Community beats</button><button class="cta sm pink" data-nav="submit" type="button">Submit your beat</button><button class="cta sm ghost" id="suBack" type="button">← Home</button></div>
+    <div class="nav"><button class="cta sm ghost" data-nav="beats" type="button">Community beats</button><button class="cta sm pink" data-nav="submit" type="button">Submit your beat</button><button class="cta sm ghost" id="suBack" type="button">← Home</button><select class="sel lang" data-lang aria-label="Language"></select></div>
   </div>
   <div class="wrap su-grid">
     <section class="panel" aria-labelledby="h1b">
@@ -562,6 +569,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <section class="panel" aria-labelledby="h3b">
         <h3 id="h3b"><i>3</i>Set the challenge</h3>
         <label class="field full"><span>Mode</span><select class="sel" id="suMode"><option value="solo">Solo</option><option value="same">⚔ Battle · same rhymes for both</option><option value="diff">⚔ Battle · different rhymes each</option></select></label>
+        <div class="fields" id="suBattle" hidden><label class="field"><span>Rounds</span><select class="sel" id="suRounds"><option value="1">1 round</option><option value="2">2 rounds</option></select></label><label class="field"><span>Beats</span><select class="sel" id="suBmode"><option value="same">Same beat for both · new beat each round</option><option value="diff">Each rapper gets their own beat</option></select></label></div>
         <div class="fields pn" id="suNames" hidden><label class="field"><span>Left board</span><input class="inp" id="suPa" maxlength="16" placeholder="Player A" autocomplete="off"></label><label class="field"><span>Right board</span><input class="inp" id="suPb" maxlength="16" placeholder="Player B" autocomplete="off"></label></div>
         <div class="fields">
           <label class="field"><span>Rhymes shown</span><select class="sel" id="suFill"></select></label>
@@ -605,6 +613,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </div>
 </main>
 
+<div class="rvote" id="rVote" hidden role="dialog" aria-modal="true" aria-labelledby="rvH"><div class="rv-in"><p class="mono" id="rvT">Round 1</p><h2 id="rvH">Who took round 1?</h2><p class="rvs" id="rvScore"></p><div class="actions" id="rvBtns"></div></div></div>
+
 <main id="end" class="wrap" hidden>
   <div class="trophy">
     <div class="trim" aria-hidden="true"></div>
@@ -640,7 +650,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
 <main id="crew" hidden>
   <div class="wrap su-top">
     <h2>Community beats</h2>
-    <div class="nav"><span class="acct"></span><button class="cta sm ghost" id="crBack" type="button">← Home</button></div>
+    <div class="nav"><span class="acct"></span><button class="cta sm ghost" id="crBack" type="button">← Home</button><select class="sel lang" data-lang aria-label="Language"></select></div>
   </div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="ctabs" role="tablist" aria-label="Community">
@@ -692,7 +702,22 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
+<script src="i18n.js"></script>
 <script>
+/* ================= LANGUAGE ================= */
+const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
+const I18N=window.I18N||{};
+let LANG=(()=>{ try{ const q=new URLSearchParams(location.search).get('lang'); if(LANGS.some(l=>l.id===q)) return q; const s=localStorage.getItem('pullup.lang'); if(LANGS.some(l=>l.id===s)) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||'en'])){ const x=(l||'').toLowerCase(); if(x.startsWith('fr')) return 'fr'; if(x.startsWith('es')) return 'es'; if(x.startsWith('pt')) return 'pt'; if(/^en-(gb|ie|au|nz|za|in)/.test(x)) return 'gb'; if(x.startsWith('en')) return 'us'; } return 'us'; })();
+const T=(k,v)=>{ let o=(I18N[LANG]&&I18N[LANG][k])||k; if(v) o=o.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m); return o; };
+const LOC=()=>LANGS.find(l=>l.id===LANG).h;
+const I18K=new Set(Object.values(I18N).flatMap(d=>Object.keys(d)));
+const STAT=[], STATA=[];
+(()=>{ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); while(w.nextNode()){ const n=w.currentNode, p=n.parentElement; if(!p||p.closest('script,style,svg')) continue; const k=n.nodeValue.replace(/\s+/g,' ').trim(); if(k&&I18K.has(k)) STAT.push([n,k]); }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(a=>{ const k=el.getAttribute(a); if(k&&I18K.has(k)) STATA.push([el,a,k]); })); })();
+function applyLang(){ document.documentElement.lang=LOC(); STAT.forEach(([n,k])=>{ n.nodeValue=n.nodeValue.replace(/\S[\s\S]*\S|\S/,T(k)); }); STATA.forEach(([el,a,k])=>el.setAttribute(a,T(k)));
+  document.querySelectorAll('[data-lang]').forEach(el=>{ el.innerHTML=LANGS.map(l=>`<option value="${l.id}"${l.id===LANG?' selected':''}>${l.f} ${l.n}</option>`).join(''); }); }
+applyLang();
 /* ================= RHYME BOOK ================= */
 // fam(word, perfect rhymes, slant rhymes, spelling tails that count as perfect, words that look right but don't rhyme)
 function fam(w, full, slant, tails, ex, stails){
@@ -864,16 +889,6 @@ const RIDDIMS=[
    const arp=[c.r+24,c.r+24+third(c),c.r+31,c.r+36]; const pm={0:0,3:1,6:2,10:3,12:2,14:1}; if(s in pm) I.pluck(t,arp[pm[s]],.13);
    if(has([0,7,10,14],s)) I.bass(t,c.r-12+12,.2,.5);}
  },
- {id:'coupe',region:'Africa',miss:'Ça rime pas!',name:'Coupé-Décalé',city:'Abidjan, CI',bpm:124,swing:0,col:'#ff5a1f',ink:'#120f0b',key:41,
-  desc:'Four on the floor, talking drum answers and a guitar line that never stops.',
-  prog:[[0,'M'],[-3,'m'],[5,'M'],[7,'M']],
-  words:['SHINE','DANCE','GOLD','VIBE','QUEEN','BOUNCE'],
-  hype:['C’est gâté!','Décale!','Atalaku!','On est ensemble!','C’est chaud!','Ça c’est fort!'],
-  play(s,b,t,c){ if(s%4===0) I.kick(t,.85); if(s===4||s===12) I.snare(t,.33); I.hat(t,s%2?.08:.04);
-   if(has([3,7,10,14],s)) I.conga(t,has([3,10],s)?180:240,.26);
-   const arp=[c.r+36,c.r+36+third(c),c.r+43,c.r+48]; if(s%2===0||s===7||s===15) I.pluck(t,arp[(s>>1)%4],.11);
-   if(has([0,6,8,14],s)) I.bass(t,c.r+12,.16,.5);}
- },
  {id:'kompa',region:'Caribbean',miss:'Sa pa fè rim!',name:'Kompa',city:'Port-au-Prince, HT',bpm:98,swing:.04,col:'#00a6a6',ink:'#120f0b',key:36,
   desc:'The kata bell keeps time, warm keys on the off, a slow gouyad sway.',
   prog:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],
@@ -909,25 +924,6 @@ const RIDDIMS=[
    if(has([0,3,6,9,12],s)) I.pluck(t,c.r+48+[0,3,7,10,7][[0,3,6,9,12].indexOf(s)],.06);
    if(s===0&&b%2===0) I.pad(t,tri(c,24),sd*30,.035);}
  },
-  {id:'bouyon',region:'Caribbean',miss:'Sa pa ka rimé!',name:'Bouyon',city:'Roseau, DM',bpm:156,swing:0,col:'#b8f53a',ink:'#120f0b',key:38,
-  desc:'Jump-up tempo. A kick on every beat and a synth bass that will not sit still.',
-  prog:[[0,'m'],[-4,'M'],[-2,'M'],[0,'m']],
-  words:['BOUNCE','FIRE','WAIST','DANCE','ROAD','FREE'],
-  hype:['Jump!','Lévé lanmen!','Bouyon!','An nou ay!','Fè yo sauté!','Wouy!'],
-  play(s,b,t,c){ if(s%4===0) I.kick(t,.95,48,.25); if(s===4||s===12) I.clap(t,.4); if(s%4===2) I.hat(t,.09,true); else if(s%2===0) I.hat(t,.04);
-   if(has([0,3,6,8,11,14],s)) I.sq(t,c.r+12+(has([6,14],s)?12:0),.09,.15);
-   if(has([2,7,10,15],s)) I.pluck(t,c.r+48+(s===7?third(c):s===15?7:0),.1);
-   if(b%2&&s===14) I.snare(t,.25);}
- },
- {id:'zouk',region:'Caribbean',miss:'Ça rime pas, doudou!',name:'Zouk',city:'Pointe-à-Pitre, GP',bpm:92,swing:.06,col:'#ff8fc7',ink:'#120f0b',key:36,
-  desc:'Sweet and slow. A rolling tibwa pattern, warm pads and a bass that sways.',
-  prog:[[0,'M'],[9,'m'],[2,'m'],[7,'M']],
-  words:['LOVE','HEART','NIGHT','QUEEN','SHINE','SUN'],
-  hype:['Doudou!','Kolé séré!','Mi bel!','Sa bon!','Lanmou!','Woy!'],
-  play(s,b,t,c){ if(s===0||s===8) I.kick(t,.8,48,.35); if(s===4||s===12) I.snare(t,.22); if(has([0,3,6,10,12],s)) I.rim(t,s===0?.22:.14);
-   I.shaker(t,s%2?.03:.05); if(has([0,6,10],s)) I.bass(t,c.r+(s===10?7:0),.28,.55);
-   if(s===0) I.pad(t,sev(c,36),60/92*4-.05,.04); if(has([3,11],s)) I.keys(t,tri(c,36),.25,.035);}
- },
  {id:'rnb',region:'The Americas',miss:'Baby, that don’t rhyme.',name:'R&B',city:'Los Angeles, CA',bpm:78,swing:.14,col:'#f0a868',ink:'#120f0b',key:37,
   desc:'Slow jam. Silky chords, finger snaps and an 808 that hugs the low end.',
   prog:[[0,'M'],[4,'m'],[9,'m'],[5,'M']],
@@ -953,8 +949,8 @@ const BEAT_FILES={
 };
 const BEAT_NAMES={rap:['Rap','Cypher Heat','Late Bars'],drill:['Drill','Night Slide','Cold Road'],dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],reggae:['Roots Rock','Sunday Skank','One Drop Dub'],
   soca:['Soca Carnival','Jump & Wave','Jouvert Morning'],hiphop:['Boom Bap','Cypher Night','Basement Tape'],afro:['Afrobeats','Owambe Ready','Sunset Groove'],
-  coupe:['Coupé-Décalé','Maquis Night','Décalé Fever'],kompa:['Kompa','Sweet Kompa','Kompa Love'],trap:['Trap','Midnight Trap','Bounce Trap'],
-  bouyon:['Bouyon','Fete Mode','Jump Up'],zouk:['Zouk','Slow Zouk','Zouk Love'],rnb:['R&B','Slow Jam','Late Night R&B']};
+  kompa:['Kompa','Sweet Kompa','Kompa Love'],trap:['Trap','Midnight Trap','Bounce Trap'],
+  rnb:['R&B','Slow Jam','Late Night R&B']};
 const VARS=[{},{bpm:-4,key:-2,rot:1,sw:.04},{bpm:5,key:3,rev:1}];
 const STY4=['grid','wheel','bars','stripes'];
 const BEATS=[];
@@ -976,12 +972,17 @@ function setBest(id,v){try{const b=getBest();if(!b[id]||v>b[id]){b[id]=v;localSt
 /* ================= UI REFS ================= */
 const $=id=>document.getElementById(id);
 const scr={home:$('home'),setup:$('setup'),game:$('game'),end:$('end'),crew:$('crew')};
-function show(k){ if(k!=='crew'&&!scr.crew.hidden&&typeof pv!=='undefined'&&pv){ pvHalt(); killBus(); }
+/* every screen has its own URL, so the browser Back button returns to the previous screen */
+const ROUTE={home:'#/',setup:'#/setup',game:'#/play',end:'#/results'};
+let NAV=false;
+const hashFor=k=>k==='crew'?(crTab==='submit'?'#/submit':'#/beats'):ROUTE[k];
+function setURL(h,replace){ if(NAV||location.hash===h) return; history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+h); }
+function show(k,o={}){ if(k!=='crew'&&!scr.crew.hidden&&typeof pv!=='undefined'&&pv){ pvHalt(); killBus(); }
   for(const n in scr) scr[n].hidden=(n!==k); window.scrollTo(0,0);
-  if(k!=='crew'&&/^#(beats|submit)$/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search); }
+  setURL(hashFor(k),o.replace); }
 const API='https://api-production-6afe1bd3.up.railway.app';
 const CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.4-1.1L20.5 8H6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg>';
-function commActs(r){ const c=r.comm; return `<span class="cacts">${c.buy?`<a class="buy" href="${esc(c.buy)}" target="_blank" rel="noopener">${CART}<span>Buy this beat</span></a>`:''}<button class="vote${c.voted?' on':''}" type="button" data-vote="${c.id}" aria-pressed="${c.voted}" aria-label="Vote for ${esc(c.title)}">♥ <span>${c.votes}</span></button>${c.instagram?`<a class="ig" href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.link?`<a class="ig" href="${esc(c.link)}" target="_blank" rel="noopener">More from ${esc(c.artist)}</a>`:''}</span>`; }
+function commActs(r){ const c=r.comm; return `<span class="cacts">${c.buy?`<a class="buy" href="${esc(c.buy)}" target="_blank" rel="noopener">${CART}<span>${T('Buy this beat')}</span></a>`:''}<button class="vote${c.voted?' on':''}" type="button" data-vote="${c.id}" aria-pressed="${c.voted}" aria-label="Vote for ${esc(c.title)}">♥ <span>${c.votes}</span></button>${c.instagram?`<a class="ig" href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.link?`<a class="ig" href="${esc(c.link)}" target="_blank" rel="noopener">More from ${esc(c.artist)}</a>`:''}</span>`; }
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1113,29 +1114,34 @@ const DURS=[8,16,32,64];
 const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(FILLS.map(l=>[l.id,l]));
 let SEL={beat:'afro',theme:'beat',lv:'all',bars:16,rec:false};
 try{Object.assign(SEL,JSON.parse(localStorage.getItem('pullup.setup')||'{}'))}catch(e){}
-if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo';
+if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
 function saveSel(){try{localStorage.setItem('pullup.setup',JSON.stringify(SEL))}catch(e){}}
 const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
-let RH=null;
-fetch('rhymes.json').then(r=>r.ok?r.json():null).then(j=>{ if(j){ RH=j; if(!scr.setup.hidden) paintSetup(); } }).catch(()=>{});
+let RH=null; const RHC={}, RHP={};
+function loadRH(){ const L=LANG; RH=RHC[L]||null; if(RH) return Promise.resolve(RH);
+  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json':`rhymes-${L}.json`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
+loadRH();
+function setLang(l){ if(!LANGS.some(x=>x.id===l)||l===LANG) return; LANG=l; try{localStorage.setItem('pullup.lang',l)}catch(e){} applyLang(); loadRH();
+  paintSetup(); renderTickets(); paintAcct(); paintCats(); if(!scr.crew.hidden) paintCrew(); if(typeof paintDlg==='function') paintDlg(); }
+document.addEventListener('change',e=>{ if(e.target.matches('[data-lang]')) setLang(e.target.value); });
 const SEEN=(()=>{try{return JSON.parse(localStorage.getItem('pullup.seen')||'{}')}catch(e){return {}}})();
 function markSeen(tid,pairs){ const a=(SEEN[tid]=SEEN[tid]||[]); pairs.forEach(p=>a.push(p.join('|'))); if(a.length>4000) a.splice(0,a.length-4000); try{localStorage.setItem('pullup.seen',JSON.stringify(SEEN))}catch(e){} }
 function drawPairs(t,r,n,record){
-  const fam=RH&&RH[t.id], out=[], used=new Set();
+  const fam=RH&&RH[t.id], out=[], used=new Set(), sk=LANG==='us'?t.id:LANG+':'+t.id;
   if(fam){
-    const keys=shuffle(Object.keys(fam)); let seen=new Set(SEEN[t.id]||[]);
+    const keys=shuffle(Object.keys(fam)); let seen=new Set(SEEN[sk]||[]);
     for(let pass=0;pass<2&&out.length<n;pass++){
       for(const k of keys){ if(out.length>=n) break; if(used.has(k)) continue;
         const opts=fam[k].filter(x=>!used.has(x)&&!seen.has([k,x].sort().join('|'))); if(!opts.length) continue;
         const b=opts[Math.random()*opts.length|0]; used.add(k); used.add(b); out.push(Math.random()<.5?[k,b]:[b,k]); }
-      if(out.length<n){ SEEN[t.id]=[]; seen=new Set(); }   // pool used up: start over
+      if(out.length<n){ SEEN[sk]=[]; seen=new Set(); }   // pool used up: start over
     }
   }else{
     const keys=shuffle(themeWords(t,r)); let i=0;
     while(out.length<n){ const key=keys[i++%keys.length]; const a=key.toLowerCase(); used.add(a); const b=rhymeFor(key,used); out.push(Math.random()<.5?[a,b]:[b,a]); }
   }
-  if(record) markSeen(t.id,out.map(p=>[...p].sort()));
+  if(record) markSeen(sk,out.map(p=>[...p].sort()));
   return out;
 }
 const sampleWords=(t,r,n)=>RH&&RH[t.id]?shuffle(Object.keys(RH[t.id])).slice(0,n):themeWords(t,r).slice(0,n).map(w=>w.toLowerCase());
@@ -1168,8 +1174,8 @@ function paintBeats(){
     <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.file?`${r.file.by} · `:''}${r.genre} · ${r.bpm} BPM</small></span>
     <span class="t-best">${r.comm?`♥ ${r.comm.votes}`:r.file?'★ Studio':''}</span></button>`).join('');
   const on=playing===cur.id;
-  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?'Now playing':'Your beat'}</span><b>${cur.name}</b><p>${cur.comm?`Community beat by ${esc(cur.file.by)}. ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?`Studio beat by ${cur.file.by}. ${cur.genre} · ${cur.bpm} BPM.`:`${cur.genre} · ${cur.bpm} BPM. ${cur.desc}`}</p>${cur.comm?commActs(cur):''}</span>
-    <button class="pbtn" id="suPlay" type="button" aria-label="${on?'Pause preview':'Play preview'}">${on?'❚❚':'▶'}</button>`;
+  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?T('Now playing'):T('Your beat')}</span><b>${cur.name}</b><p>${cur.comm?T('Community beat by {by}.',{by:esc(cur.file.by)})+` ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?T('Studio beat by {by}.',{by:cur.file.by})+` ${cur.genre} · ${cur.bpm} BPM.`:`${cur.genre} · ${cur.bpm} BPM.${LANG==='us'||LANG==='gb'?' '+cur.desc:''}`}</p>${cur.comm?commActs(cur):''}</span>
+    <button class="pbtn" id="suPlay" type="button" aria-label="${on?T('Pause preview'):T('Play preview')}">${on?'❚❚':'▶'}</button>`;
 }
 function previewGrid(t,r,fill){
   const pr=drawPairs(t,r,2,false);
@@ -1180,20 +1186,20 @@ function previewGrid(t,r,fill){
 function paintSetup(){
   paintBeats();
   const r=R[SEL.beat], t=TH[SEL.theme], l=LV[SEL.lv], ti=THEMES.indexOf(t);
-  $('thOpen').innerHTML=`<span class="te">${t.e}</span><span><b>${t.name}</b><small>${sampleWords(t,r,4).join(', ')}…</small></span><span class="chev"><span class="cnt">${ti+1} of ${THEMES.length}<br>All themes </span>▾</span>`;
-  $('thMenu').innerHTML=THEMES.map(x=>`<button class="topt${x.id===t.id?' on':''}" data-id="${x.id}" role="option" aria-selected="${x.id===t.id}" type="button"><span>${x.e}</span><span><b>${x.name}</b><small>${x.d} · ${sampleWords(x,r,4).join(', ')}</small></span></button>`).join('');
-  $('suWnote').textContent=`${t.d}. ${RH&&RH[t.id]?`${Object.values(RH[t.id]).reduce((a,v)=>a+v.length,0).toLocaleString('en')} rhyme pairs, new ones every round.`:'Every rhyme drops with its partner.'}`;
-  $('suFill').innerHTML=FILLS.map(f=>`<option value="${f.id}"${f.id===l.id?' selected':''}>${f.name} · ${f.lvl}</option>`).join('');
+  $('thOpen').innerHTML=`<span class="te">${t.e}</span><span><b>${T(t.name)}</b><small>${sampleWords(t,r,4).join(', ')}…</small></span><span class="chev"><span class="cnt">${T('{i} of {n}',{i:ti+1,n:THEMES.length})}<br>${T('All themes')} </span>▾</span>`;
+  $('thMenu').innerHTML=THEMES.map(x=>`<button class="topt${x.id===t.id?' on':''}" data-id="${x.id}" role="option" aria-selected="${x.id===t.id}" type="button"><span>${x.e}</span><span><b>${T(x.name)}</b><small>${T(x.d)} · ${sampleWords(x,r,4).join(', ')}</small></span></button>`).join('');
+  $('suWnote').textContent=`${T(t.d)}. ${RH&&RH[t.id]?T('{n} rhyme pairs, new ones every round.',{n:Object.values(RH[t.id]).reduce((a,v)=>a+v.length,0).toLocaleString(LOC())}):T('Every rhyme drops with its partner.')}`;
+  $('suFill').innerHTML=FILLS.map(f=>`<option value="${f.id}"${f.id===l.id?' selected':''}>${T(f.name)} · ${T(f.lvl)}</option>`).join('');
   const bt=SEL.mode!=='solo';
-  $('suMode').value=SEL.mode; $('suNames').hidden=!bt;
+  $('suMode').value=SEL.mode; $('suNames').hidden=!bt; $('suBattle').hidden=!bt; $('suRounds').value=SEL.rounds; $('suBmode').value=SEL.bmode;
   if(document.activeElement!==$('suPa')) $('suPa').value=SEL.pa||''; if(document.activeElement!==$('suPb')) $('suPb').value=SEL.pb||'';
-  $('suLen').innerHTML=DURS.map(n=>`<option value="${n}"${n===SEL.bars?' selected':''}>${n} bars${bt?' each':''}</option>`).join('');
-  $('suFdesc').innerHTML=`<b>${l.lvl}.</b> ${l.d}${bt?` <b>Battle:</b> the left board raps first, then the right board takes over. ${SEL.mode==='same'?'Same rhymes for both, so the crowd can compare.':'Each side gets its own rhymes.'} Pull up restarts the current turn.`:''}`;
+  $('suLen').innerHTML=DURS.map(n=>`<option value="${n}"${n===SEL.bars?' selected':''}>${T(bt?'{n} bars each':'{n} bars',{n})}</option>`).join('');
+  $('suFdesc').innerHTML=`<b>${T(l.lvl)}.</b> ${T(l.d)}${bt?` <b>${T('Battle:')}</b> ${T('the left board raps first, then the right board takes over.')} ${SEL.mode==='same'?T('Same rhymes for both, so the crowd can compare.'):T('Each side gets its own rhymes.')} ${SEL.rounds>1?T('Two rounds, the crowd picks a winner after each one. Tied at 1–1? Play a decider.'):T('The crowd picks the winner at the end.')} ${SEL.bmode==='same'?T('Both rappers share the beat, and it changes every round.'):T('Each rapper gets their own beat.')}`:''}`;
   $('suMini').innerHTML=previewGrid(t,r,l.id);
   const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
-  $('suSum').innerHTML=`<b>${esc(r.name)}</b> · ${bt?'⚔ Battle · ':''}${t.e} ${t.name} · ${l.name} · ${SEL.bars} bars${SEL.rec?' · <b style="color:#ff6b7f">REC</b>':''}`;
+  $('suSum').innerHTML=`<b>${esc(r.name)}</b> · ${bt?`⚔ ${T('Battle')} · ${T(SEL.rounds>1?'{n} rounds':'{n} round',{n:SEL.rounds})} · `:''}${t.e} ${T(t.name)} · ${T(l.name)} · ${T('{n} bars',{n:SEL.bars})}${SEL.rec?' · <b style="color:#ff6b7f">REC</b>':''}`;
 }
-function openSetup(id,preview){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup'); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
+function openSetup(id,preview,o){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup',o); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
 $('suBeats').addEventListener('click',e=>{const b=e.target.closest('.brow'); if(!b) return; SEL.beat=b.dataset.id; saveSel(); paintSetup(); pvStart(SEL.beat);});
 $('suNow').addEventListener('click',e=>{ if(!e.target.closest('#suPlay')) return; if(pv&&pv.r.id===SEL.beat) pvStop(); else pvStart(SEL.beat); });
 $('suGen').addEventListener('click',e=>{const b=e.target.closest('.gtab'); if(!b) return; gview=b.dataset.g; paintBeats(); $('suBeats').scrollTop=0;});
@@ -1209,6 +1215,8 @@ $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); pai
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
 $('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; paintSetup(); });
 $('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); });
+$('suRounds').addEventListener('change',e=>{ SEL.rounds=+e.target.value; saveSel(); paintSetup(); });
+$('suBmode').addEventListener('change',e=>{ SEL.bmode=e.target.value; saveSel(); paintSetup(); });
 ['suPa','suPb'].forEach((k,i)=>$(k).addEventListener('input',e=>{ SEL[i?'pb':'pa']=e.target.value.trim().slice(0,16); saveSel(); }));
 $('suBack').addEventListener('click',()=>{ pvStop(); renderTickets(); show('home'); });
 $('suGo').addEventListener('click',async()=>{ pvStop(); await introShout(); startGame(SEL.beat,SEL.theme,SEL.lv,SEL.mode); });
@@ -1269,31 +1277,80 @@ function layoutGame(bt){
 const rowsHTML=(grid,countIn,bars)=>{ const empty=()=>[null,null,null,null], all=[...Array(countIn)].map(empty).concat(grid.rows,[empty(),empty(),empty()]);
   return all.map((row,i)=>`<div class="row"><span class="n">${i<countIn?i-countIn:(i-countIn<bars?i-countIn+1:'')}</span>${row.map(c=>c?`<span class="cell w${c.q?' q':''}" style="--wc:${c.c}">${c.q?'?':c.w}</span>`:'<span class="cell"></span>').join('')}</div>`).join(''); };
 const sideOf=bar=>S.battle&&bar>=S.L?1:0, localOf=bar=>bar-sideOf(bar)*S.L;
-function setBuy(el,r){ const u=r&&r.comm&&r.comm.buy; el.hidden=!u; if(u){ el.href=u; el.innerHTML=`${CART}<span>Buy this beat</span>`; } }
-async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
-  initAudio(); ctx.resume(); pvHalt(); if(seq&&!seq.done) stopSeq();
-  if(R[id].file) await loadBuf(id);
-  const recOn=SEL.rec?await startRec():false;
-  newBus();
-  const r=R[id], th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.all, bars=SEL.bars, countIn=2, bpm=bpmOf(r);
-  const battle=(mode==='same'||mode==='diff')?{same:mode==='same',names:[SEL.pa||'Player A',SEL.pb||'Player B']}:null;
-  const grid=buildGrid(th,r,lv.id,bars), gridB=battle?(battle.same?grid:buildGrid(th,r,lv.id,bars)):null, L=countIn+bars;
-  S={r,th,lv,bars,countIn,bpm,beatDur:60/bpm,grid,grids:[grid,gridB],battle,mode,L,totalBars:battle?2*L:L,file:!!BUF[id],src:null,over:false,lastB:-1,lastBar:-1,turn:0,minB:0,rec:recOn,
-    words:(grid.pairs.length+(gridB&&!battle.same?gridB.pairs.length:0))*2};
+function setBuy(el,r){ const u=r&&r.comm&&r.comm.buy; el.hidden=!u; if(u){ el.href=u; el.innerHTML=`${CART}<span>${T('Buy this beat')}</span>`; } }
+function pickBeats(first,n){
+  const r0=R[first], same=shuffle(BEATS.filter(b=>b.gid===r0.gid&&b.id!==first)), rest=shuffle(BEATS.filter(b=>b.gid!==r0.gid&&!b.comm));
+  const pool=[...same,...rest], out=[r0]; let i=0; while(out.length<n&&pool.length) out.push(pool[i++%pool.length]); return out;
+}
+function useBeat(r){ S.r=r; S.bpm=bpmOf(r); S.beatDur=60/S.bpm; S.file=!!BUF[r.id];
   document.documentElement.style.setProperty('--acc',r.col);
-  $('gChip').textContent=`${r.name} · ${battle?'⚔ Battle · ':''}${th.e} ${th.name} · ${lv.name}`; $('gArt').innerHTML=art(r); $('gLbl').innerHTML=art(r);
-  setBuy($('gBuy'),r);
-  $('gRec').hidden=!recOn; $('gSay').textContent=SEL.rec&&!recOn?'No mic, just vibe!':battle?`${battle.names[0]} goes first!`:'Ready? Here we go!';
+  $('gChip').textContent=`${r.name} · ${S.battle?`⚔ ${S.battle.rounds>1||S.round>0?`Round ${S.round+1} · `:'Battle · '}`:''}${S.th.e} ${S.th.name} · ${S.lv.name}`; $('gArt').innerHTML=art(r); $('gLbl').innerHTML=art(r);
+  setBuy($('gBuy'),r); }
+async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
+  await loadRH();
+  initAudio(); ctx.resume(); pvHalt(); if(seq&&!seq.done) stopSeq(); $('rVote').hidden=true;
+  const th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.all, bars=SEL.bars, countIn=2, L=countIn+bars;
+  const battle=(mode==='same'||mode==='diff')?{same:mode==='same',names:[SEL.pa||'Player A',SEL.pb||'Player B'],rounds:SEL.rounds,bmode:SEL.bmode}:null;
+  const per=battle&&battle.bmode==='diff'?2:1, plan=pickBeats(id,battle?(battle.rounds+1)*per:1);
+  await Promise.all(plan.filter(b=>b.file).map(b=>loadBuf(b.id)));
+  const recOn=SEL.rec?await startRec():false;
+  S={th,lv,bars,countIn,battle,mode,L,totalBars:battle?2*L:L,plan,per,src:null,over:false,lastB:-1,lastBar:-1,turn:0,minB:0,rec:recOn,round:0,score:[0,0],words:0,pulls:0};
+  $('gRec').hidden=!recOn;
   layoutGame(battle);
   S.boards=[{rows:$('rows'),bw:$('bw'),col:$('pcA')},{rows:$('rowsB'),bw:$('bwB'),col:$('pcB')}];
-  $('rows').innerHTML=rowsHTML(grid,countIn,bars); $('rows').style.transform='translateY(0)';
-  $('rowsB').innerHTML=battle?rowsHTML(gridB,countIn,bars):''; $('rowsB').style.transform='translateY(0)';
-  turnUI(0);
-  pullWarm(); $('pullBtn').disabled=false; S.pulls=0;
-  show('game');
-  S.rh=$('rows').firstElementChild.offsetHeight;
-  runFrom(0,ctx.currentTime+.15);
+  pullWarm();
+  show('game',{replace:!scr.end.hidden||!scr.game.hidden});
+  startRound(0,SEL.rec&&!recOn?T('No mic, just vibe!'):null);
 }
+function startRound(k,say){
+  const bt=S.battle; S.round=k; S.voting=false; $('rVote').hidden=true;
+  const rA=S.plan[(k*S.per)%S.plan.length]; S.rB=bt?S.plan[(k*S.per+S.per-1)%S.plan.length]:rA;
+  S.over=false; newBus(); useBeat(rA);
+  const grid=buildGrid(S.th,rA,S.lv.id,S.bars), gridB=bt?(bt.same?grid:buildGrid(S.th,S.rB,S.lv.id,S.bars)):null;
+  S.grid=grid; S.grids=[grid,gridB]; S.words+=(grid.pairs.length+(gridB&&!bt.same?gridB.pairs.length:0))*2;
+  S.endBar=bt&&bt.bmode==='diff'?S.L:S.totalBars;
+  $('gSay').textContent=say||(bt?(k?T('Round {n}!',{n:k+1})+' '+T('{name} goes first!',{name:bt.names[0]}):T('{name} goes first!',{name:bt.names[0]})):T('Ready? Here we go!'));
+  $('rows').innerHTML=rowsHTML(grid,S.countIn,S.bars); $('rows').style.transform='translateY(0)';
+  $('rowsB').innerHTML=bt?rowsHTML(gridB,S.countIn,S.bars):''; $('rowsB').style.transform='translateY(0)';
+  turnUI(0); $('pullBtn').disabled=false;
+  S.rh=$('rows').firstElementChild.offsetHeight;
+  if(k) stamp(T('Round {n}',{n:k+1}));
+  runFrom(0,ctx.currentTime+(k?.9:.15));
+}
+/* end of a run: next rapper's beat, the round vote, or the end */
+function endOfRun(){
+  const bt=S.battle; cancelAnimationFrame(raf);
+  if(!bt) return finish();
+  if(S.endBar===S.L){ // own-beat battle: switch to B's beat
+    if(S.src){try{S.src.stop()}catch(e){} S.src=null;} if(seq){clearInterval(seq.timer); seq.done=true;} killBus(); newBus();
+    useBeat(S.rB); S.endBar=S.totalBars; S.lastBar=-1;
+    react('happy',T('{name}, your beat!',{name:bt.names[1]}));
+    runFrom(S.L,ctx.currentTime+.5); return;
+  }
+  if(S.src){try{S.src.stop()}catch(e){} S.src=null;} if(seq){clearInterval(seq.timer); seq.done=true;} killBus();
+  S.voting=true; $('pullBtn').disabled=true; roundVote();
+}
+function roundVote(){
+  const bt=S.battle, k=S.round, decider=k>=bt.rounds;
+  $('rvT').textContent=decider?T('Decider round'):bt.rounds>1?T('Round {n} of {t}',{n:k+1,t:bt.rounds}):T('Battle over');
+  $('rvH').textContent=decider?T('Who took the decider?'):bt.rounds>1?T('Who took round {n}?',{n:k+1}):T('Who took it? Crowd decides');
+  $('rvScore').textContent=k?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
+  $('rvBtns').innerHTML=bt.names.map((n,i)=>`<button class="cta${i?' pink':''}" data-rw="${i}" type="button">${esc(n)}</button>`).join('');
+  $('rVote').hidden=false; $('rvBtns').firstElementChild.focus();
+}
+$('rVote').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rw],[data-rnext]'); if(!b||!S||!S.battle) return; const bt=S.battle;
+  if(b.dataset.rnext==='decider') return startRound(S.round+1);
+  if(b.dataset.rnext==='draw'){ S.result='draw'; $('rVote').hidden=true; return finish(); }
+  const w=+b.dataset.rw; S.score[w]++; confetti(); sfxLoad(SFX.champ).then(x=>sfxPlay(x,0,.8));
+  const played=S.round+1, decider=S.round>=bt.rounds;
+  if(!decider&&played<bt.rounds){ stamp(T('{name} takes round {n}!',{name:bt.names[w],n:played})); setTimeout(()=>startRound(played),1500); $('rVote').hidden=true; return; }
+  if(!decider&&S.score[0]===S.score[1]){
+    $('rvT').textContent=`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`; $('rvH').textContent=T('It’s a tie!'); $('rvScore').textContent=T('One more round to settle it?');
+    $('rvBtns').innerHTML=`<button class="cta" data-rnext="decider" type="button">${T('Decider round')}</button><button class="cta ghost" data-rnext="draw" type="button">${T('Call it a draw')}</button>`; return;
+  }
+  S.result=S.score[0]>S.score[1]?0:1; $('rVote').hidden=true; finish();
+});
 function runFrom(startBar,st){
   S.lastB=-1; S.lastBar=-1; S.minB=startBar*4;
   if(S.file) S.src=playFile(S.r.id,st);
@@ -1310,7 +1367,7 @@ function tick(){
   if(!seq||seq.done) return;
   const r=S.r, sd=S.beatDur/4;
   while(seq.next<ctx.currentTime+.12){
-    if(seq.bar>=S.totalBars){ const t=seq.next; I.kick(t,1,40,.8); seq.done=true; clearInterval(seq.timer); return; }
+    if(seq.bar>=S.endBar){ const t=seq.next; if(!S.file) I.kick(t,1,40,.8); seq.done=true; clearInterval(seq.timer); return; }
     const s=seq.step,b=seq.bar; const t=seq.next+(s%2?r.swing*sd:0);
     if(!S.file) r.play(s,b,t,chordFor(b));
     seq.next+=sd; if(++seq.step===16){seq.step=0;seq.bar++;}
@@ -1323,7 +1380,7 @@ const cellAt=b=>{ const bar=b>>2; if(bar>=S.totalBars) return null; const row=S.
 function frame(){
   if(!S||S.over) return;
   const now=ctx.currentTime-lat(), pos=(now-seq.start)/S.beatDur;
-  if(pos>=S.totalBars*4){ finish(); return; }
+  if(pos>=S.endBar*4){ endOfRun(); return; }
   const b=Math.max(S.minB,Math.floor(pos)), f=pos<S.minB?0:pos-b, bar=b>>2;
   if(bar!==S.lastBar){ S.lastBar=bar; setRow(bar); }
   if(pos>=S.minB&&b!==S.lastB){ S.lastB=b; onBeat(b); }
@@ -1345,15 +1402,15 @@ function setRow(bar){
   rows.style.transform=`translateY(${-local*S.rh}px)`;
   [...rows.children].forEach((el,i)=>el.classList.toggle('past',i<local));
   const n=local-S.countIn+1, who=S.battle?`<b>${esc(S.battle.names[side])}</b> · `:'';
-  if(n<1){ $('label').innerHTML=`${who}Get ready · <b>${S.countIn-local}</b>`; $('gBar').textContent=n-1; $('gLeft').textContent=S.bars; }
-  else { $('label').innerHTML=`${who}Bar <b>${n}</b> of ${S.bars} · land it on the rhyme`; $('gBar').textContent=n; $('gLeft').textContent=S.bars-n+1; }
+  if(n<1){ $('label').innerHTML=`${who}${T('Get ready')} · <b>${S.countIn-local}</b>`; $('gBar').textContent=n-1; $('gLeft').textContent=S.bars; }
+  else { $('label').innerHTML=`${who}${T('Bar <b>{n}</b> of {t} · land it on the rhyme',{n,t:S.bars})}`; $('gBar').textContent=n; $('gLeft').textContent=S.bars-n+1; }
 }
 function onBeat(b){
   document.querySelectorAll('#game .cell.hot').forEach(x=>x.classList.remove('hot'));
   const c=cellAt(b); if(c) c.classList.add('hot');
   if(!reduce) cones.forEach(el=>el.animate([{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out'}));
   const bar=b>>2, side=sideOf(bar), local=localOf(bar), i=local-S.countIn;
-  if(i<0){ $('gSay').textContent=['One','Two','Three','Four'][b&3]+(local===S.countIn-1&&(b&3)===3?'… go!':'…'); return; }
+  if(i<0){ $('gSay').textContent=T(['One','Two','Three','Four'][b&3])+(local===S.countIn-1&&(b&3)===3?T('… go!'):'…'); return; }
   const g=S.grids[side], cell=g.rows[i]&&g.rows[i][b&3];
   if(cell&&cell.end&&!cell.q){ const h=S.r.hype; react('happy',h[Math.random()*h.length|0]); }
   else if(cell) $('gSay').textContent=cell.q?'Your rhyme!':`${cell.w.toUpperCase()}!`;
@@ -1369,34 +1426,35 @@ function stamp(sub){ const st=$('stamp'); $('stampSub').textContent=sub; st.hidd
 const WRAPS=['That’s a wrap!','Big tune!','Pull up!','Crowd went wild!','Star behaviour!'];
 async function finish(){
   if(S.over) return; S.over=true; cancelAnimationFrame(raf);
-  const r=S.r, bt=S.battle; react('happy',r.hype[0]); stamp(bt?`${S.bars} bars each · ${r.name}`:`${S.bars} bars · ${r.name}`); confetti();
+  const r=S.r, bt=S.battle; react('happy',r.hype[0]); stamp(bt?(S.result==='draw'?T('Draw!'):T('{name} wins!',{name:bt.names[S.result]})):`${T('{n} bars',{n:S.bars})} · ${r.name}`); confetti();
   const blob=await stopRec(true);
   setTimeout(()=>{ stopSeq();
-    $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?'⚔ Battle · ':''}${S.th.e} ${S.th.name} · ${S.lv.name}`;
-    $('eRank').textContent=bt?'Battle over!':WRAPS[Math.random()*WRAPS.length|0];
-    $('eVerdict').textContent=bt?`${bt.names[0]} vs ${bt.names[1]}, ${S.bars} bars each over ${r.name}. Who took it? Let the crowd decide, then run it back.`:`${S.bars} bars over ${r.name}. ${r.hype[1]} Run it back with new rhymes, or switch the beat.`;
-    $('eBars').textContent=bt?`${S.bars}×2`:S.bars; $('eWords').textContent=S.words; $('eBpm').textContent=S.bpm; $('eTakeS').textContent=blob?'Yes':'No';
+    $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?`⚔ ${T('Battle')} · `:''}${S.th.e} ${T(S.th.name)} · ${T(S.lv.name)}`;
+    const sc=bt?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
+    $('eRank').textContent=bt?(S.result==='draw'?T('It’s a draw!'):T('{name} wins!',{name:bt.names[S.result]})):T(WRAPS[Math.random()*WRAPS.length|0]);
+    $('eVerdict').textContent=bt?`${sc}. ${S.round+1>1?T('{n} rounds',{n:S.round+1}):T('One round')}, ${T('{n} bars each',{n:S.bars})}. ${T('Run it back with new rhymes, or switch the beat.')}`:`${T('{n} bars over {beat}.',{n:S.bars,beat:r.name})} ${LANG==='us'||LANG==='gb'?r.hype[1]+' ':''}${T('Run it back with new rhymes, or switch the beat.')}`;
+    $('eBars').textContent=bt?`${S.bars}×2`:S.bars; $('eWords').textContent=S.words; $('eBpm').textContent=S.bpm; $('eTakeS').textContent=blob?T('Yes'):T('No');
     const tk=$('eTake'); if(tk._url){URL.revokeObjectURL(tk._url); tk._url=null;}
     if(blob){ const url=URL.createObjectURL(blob); tk._url=url; const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
-      tk.innerHTML=`<b>Your take</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">Download your take</a> · it stays on your device.</p>`; }
-    else tk.innerHTML=`<b>Keep your next take</b><p>Switch on <b style="color:#ff6b7f">REC</b> before you play to record your voice over the beat. Headphones sound best.</p>`;
+      tk.innerHTML=`<b>${T('Your take')}</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">${T('Download your take')}</a> · ${T('it stays on your device.')}</p>`; }
+    else tk.innerHTML=`<b>${T('Keep your next take')}</b><p>${T('Switch on <b style="color:#ff6b7f">REC</b> before you play to record your voice over the beat. Headphones sound best.')}</p>`;
     const rc=ps=>ps.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
     $('eRecap').innerHTML=bt&&!bt.same?`<p class="rh">${esc(bt.names[0])}</p>${rc(S.grid.pairs)}<p class="rh">${esc(bt.names[1])}</p>${rc(S.grids[1].pairs)}`:rc(S.grid.pairs);
-    $('eWin').hidden=!bt; if(bt) $('eWin').querySelectorAll('[data-w]').forEach(x=>{ x.textContent=`${bt.names[+x.dataset.w]} took it`; });
+    $('eWin').hidden=true; if(bt) $('eWin').querySelectorAll('[data-w]').forEach(x=>{ x.textContent=T('{name} took it',{name:bt.names[+x.dataset.w]}); });
     setBuy($('eBuy'),r);
-    show('end'); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
+    show('end',{replace:true}); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
   },1300);
 }
-$('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.r.id,false); });
-$('again').addEventListener('click',async()=>{ stopSeq(); await introShout(); startGame(S.r.id,S.th.id,S.lv.id,S.mode); });
+$('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.plan[0].id,false,{replace:true}); });
+$('again').addEventListener('click',async()=>{ stopSeq(); await introShout(); startGame(S.plan[0].id,S.th.id,S.lv.id,S.mode); });
 $('eWin').addEventListener('click',e=>{ const x=e.target.closest('[data-w]'); if(!x||!S||!S.battle) return; const n=S.battle.names[+x.dataset.w];
-  $('eRank').textContent=`${n} takes it!`; stamp(`${n} takes it!`); confetti(); sfxLoad(SFX.champ).then(b=>sfxPlay(b,0,1)); });
-$('change').addEventListener('click',()=>{ stopSeq(); openSetup(S.r.id,false); });
+  $('eRank').textContent=T('{name} takes it!',{name:n}); stamp(T('{name} takes it!',{name:n})); confetti(); sfxLoad(SFX.champ).then(b=>sfxPlay(b,0,1)); });
+$('change').addEventListener('click',()=>{ stopSeq(); openSetup(S.plan[0].id,false); });
 $('toHome').addEventListener('click',()=>{ stopSeq(); renderTickets(); show('home'); });
 
 /* Pull up, DJ!: stop the beat, play a pull-up drop, run the track from the top */
 async function pullUp(){
-  if(!S||S.over||S.pulling||!seq) return;
+  if(!S||S.over||S.pulling||S.voting||!seq) return;
   S.pulling=true; const btn=$('pullBtn'); btn.disabled=true; btn.classList.add('go'); setTimeout(()=>btn.classList.remove('go'),150);
   clearInterval(seq.timer); seq.done=true; if(S.src){try{S.src.stop()}catch(e){} S.src=null;} killBus(); cancelAnimationFrame(raf);
   document.querySelectorAll('#game .cell.hot').forEach(x=>x.classList.remove('hot'));
@@ -1435,7 +1493,7 @@ async function api(path,o={}){
   const h={}; if(AUTH) h.Authorization='Bearer '+AUTH.token; let body=o.body;
   if(o.json){ h['Content-Type']='application/json'; body=JSON.stringify(o.json); }
   const r=await fetch(API+path,{method:o.method||'GET',headers:h,body}); let j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok) throw Object.assign(new Error((j&&j.error)||'Something went wrong. Try again.'),{status:r.status});
+  if(!r.ok) throw Object.assign(new Error((j&&j.error)||T('Something went wrong. Try again.')),{status:r.status});
   return j;
 }
 let COMM=[], COMM_ERR=false;
@@ -1463,12 +1521,12 @@ async function loadCommunity(){
   if(!scr.crew.hidden) paintCrew(); if(!scr.setup.hidden) paintBeats();
 }
 function setAuth(a){ AUTH=a; try{ a?localStorage.setItem('pullup.auth',JSON.stringify(a)):localStorage.removeItem('pullup.auth'); }catch(e){} paintAcct(); }
-function paintAcct(){ document.querySelectorAll('.acct').forEach(el=>{ el.innerHTML=AUTH?`<span>@${esc(AUTH.username)}</span><button type="button" class="lnk" data-logout>Log out</button>`:`<button type="button" class="lnk" data-login>Log in</button>`; }); }
+function paintAcct(){ document.querySelectorAll('.acct').forEach(el=>{ el.innerHTML=AUTH?`<span>@${esc(AUTH.username)}</span><button type="button" class="lnk" data-logout>${T('Log out')}</button>`:`<button type="button" class="lnk" data-login>${T('Log in')}</button>`; }); }
 let acMode='login', acThen=null;
 function paintDlg(){ const up=acMode==='signup';
-  $('acT').textContent=up?'Create your account':'Log in to vote';
-  $('acSub').textContent=up?'Pick a username and a password (8 characters or more). No email needed.':'Vote for your favourite beats. One vote per beat, tap again to take it back.';
-  $('acGo').textContent=up?'Create account':'Log in'; $('acSwitch').textContent=up?'Have an account? Log in':'New here? Create an account';
+  $('acT').textContent=up?T('Create your account'):T('Log in to vote');
+  $('acSub').textContent=up?T('Pick a username and a password (8 characters or more). No email needed.'):T('Vote for your favourite beats. One vote per beat, tap again to take it back.');
+  $('acGo').textContent=up?T('Create account'):T('Log in'); $('acSwitch').textContent=up?T('Have an account? Log in'):T('New here? Create an account');
   $('acP').autocomplete=up?'new-password':'current-password'; }
 function openAcct(mode,then){ acMode=mode||'login'; acThen=then||null; paintDlg(); $('acErr').textContent=''; $('acct').showModal(); $('acU').focus(); }
 $('acSwitch').addEventListener('click',()=>{ acMode=acMode==='login'?'signup':'login'; paintDlg(); $('acErr').textContent=''; });
@@ -1491,8 +1549,7 @@ async function vote(cid,onlyOn){
 
 /* the chart + submit page */
 let crTab='chart', crGen='';
-function openCrew(tab){ crTab=tab==='submit'?'submit':'chart'; if(seq&&!seq.done) stopSeq(); show('crew');
-  history.replaceState(null,'','#'+(crTab==='submit'?'submit':'beats')); paintCrew(); loadCommunity(); }
+function openCrew(tab,o){ crTab=tab==='submit'?'submit':'chart'; if(seq&&!seq.done) stopSeq(); show('crew',o); paintCrew(); loadCommunity(); }
 function paintCrew(){
   document.querySelectorAll('.ctab').forEach(b=>{ const on=b.dataset.t===crTab; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
   $('crChart').hidden=crTab!=='chart'; $('crSubmit').hidden=crTab!=='submit';
@@ -1504,11 +1561,11 @@ function paintCrew(){
     return `<div class="crow"><span class="rk">${i+1}</span><button class="cplay" type="button" data-cplay="${r.id}" aria-label="${on?'Pause':'Play'} ${esc(c.title)}"><span class="th">${art(r)}</span><span class="pi">${on?'❚❚':'▶'}</span></button>
       <div class="ci"><b>${esc(c.title)}</b><small>${esc(c.artist)} · ${esc(r.genre)} · ${Math.round(c.bpm)} BPM${c.instagram?` · <a href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.link?` · <a href="${esc(c.link)}" target="_blank" rel="noopener">More</a>`:''}</small></div>
       <button class="vote${c.voted?' on':''}" type="button" data-vote="${c.id}" aria-pressed="${c.voted}" aria-label="Vote for ${esc(c.title)}">♥ <span>${c.votes}</span></button>
-      ${c.buy?`<a class="buy" href="${esc(c.buy)}" target="_blank" rel="noopener" aria-label="Buy ${esc(c.title)}">${CART}<span>Buy</span></a>`:'<span></span>'}
+      ${c.buy?`<a class="buy" href="${esc(c.buy)}" target="_blank" rel="noopener" aria-label="Buy ${esc(c.title)}">${CART}<span>${T('Buy')}</span></a>`:'<span></span>'}
       <button class="cta sm" type="button" data-rap="${r.id}">Rap on it ▶</button></div>`; }).join('')
-    :`<div class="cempty"><b>${COMM_ERR?'Can’t reach the chart right now':'No community beats yet'}</b><p>${COMM_ERR?'Check your connection and try again in a moment.':'Producers, this spot is yours. Be the first beat on the chart.'}</p><button class="cta pink sm" type="button" data-nav="submit">Submit your beat</button></div>`;
+    :`<div class="cempty"><b>${COMM_ERR?T('Can’t reach the chart right now'):T('No community beats yet')}</b><p>${COMM_ERR?T('Check your connection and try again in a moment.'):T('Producers, this spot is yours. Be the first beat on the chart.')}</p><button class="cta pink sm" type="button" data-nav="submit">${T('Submit your beat')}</button></div>`;
 }
-document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>{ crTab=b.dataset.t; history.replaceState(null,'','#'+(crTab==='submit'?'submit':'beats')); paintCrew(); }));
+document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>{ crTab=b.dataset.t; setURL(hashFor('crew'),true); paintCrew(); }));
 $('crBack').addEventListener('click',()=>show('home'));
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-nav],[data-vote],[data-cplay],[data-rap],[data-cg],[data-login],[data-logout]'); if(!t) return;
@@ -1558,32 +1615,32 @@ async function detectBeat(file){
   return {bpm:Math.round(rb*100)/100,offset:Math.round(t0)/100,dur:n/sr};
 }
 let SF={file:null,offset:0};
-$('sfCat').innerHTML='<option value="">Pick one</option>'+RIDDIMS.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')+'<option value="custom">Not listed? Add your own category</option>';
+const paintCats=()=>{ const v=$('sfCat').value; $('sfCat').innerHTML=`<option value="">${T('Pick one')}</option>`+RIDDIMS.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')+`<option value="custom">${T('Not listed? Add your own category')}</option>`; $('sfCat').value=v; }; paintCats();
 $('sfCat').addEventListener('change',()=>{ const on=$('sfCat').value==='custom'; $('sfNewF').hidden=!on; if(on) $('sfNew').focus(); });
 const sfErr=m=>{ $('sfErr').textContent=m; return false; };
 const mmss=d=>`${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,'0')}`;
 async function pickFile(f){
   if(!f) return; sfErr('');
-  if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name)) return sfErr('That isn’t an audio file. Use MP3, WAV or M4A.');
-  if(f.size>25*1048576) return sfErr('That file is over 25 MB. Export an MP3 and try again.');
-  SF={file:f,offset:0}; $('drop').classList.add('has'); $('dropT').textContent=f.name; $('dropS').textContent='Listening for the tempo…';
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name)) return sfErr(T('That isn’t an audio file. Use MP3, WAV or M4A.'));
+  if(f.size>25*1048576) return sfErr(T('That file is over 25 MB. Export an MP3 and try again.'));
+  SF={file:f,offset:0}; $('drop').classList.add('has'); $('dropT').textContent=f.name; $('dropS').textContent=T('Listening for the tempo…');
   if(!$('sfTitle').value) $('sfTitle').value=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim().slice(0,80);
   try{ const d=await detectBeat(f); if(SF.file!==f) return; SF.offset=d.offset; $('sfBpm').value=d.bpm;
-    $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · ${mmss(d.dur)} · we hear about ${Math.round(d.bpm)} BPM`; }
-  catch(e){ if(SF.file!==f) return; $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · type the BPM below`; }
+    $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · ${mmss(d.dur)} · ${T('we hear about {n} BPM',{n:Math.round(d.bpm)})}`; }
+  catch(e){ if(SF.file!==f) return; $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · ${T('type the BPM below')}`; }
 }
 $('sfFile').addEventListener('change',e=>pickFile(e.target.files[0]));
 ['dragenter','dragover'].forEach(k=>$('drop').addEventListener(k,e=>{ e.preventDefault(); $('drop').classList.add('over'); }));
 ['dragleave','drop'].forEach(k=>$('drop').addEventListener(k,e=>{ e.preventDefault(); $('drop').classList.remove('over'); if(k==='drop') pickFile(e.dataTransfer.files[0]); }));
 $('subForm').addEventListener('submit',e=>{
   e.preventDefault();
-  if(!SF.file) return sfErr('Add your beat first.');
-  if(!$('sfCat').value) return sfErr('Pick a music category.');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('sfMail').value.trim())) return sfErr('Add your email so we can tell you when your beat is live.');
-  const newCat=$('sfNew').value.trim(); if($('sfCat').value==='custom'&&newCat.length<2) return sfErr('Type the name of your category.');
-  const artist=$('sfArtist').value.trim(); if(!artist) return sfErr('Add your producer or artist name.');
-  const bpm=+$('sfBpm').value; if(!(bpm>=50&&bpm<=200)) return sfErr('Add the BPM (between 50 and 200).');
-  if(!$('sfRights').checked) return sfErr('Tick the box to confirm the beat is yours to share.');
+  if(!SF.file) return sfErr(T('Add your beat first.'));
+  if(!$('sfCat').value) return sfErr(T('Pick a music category.'));
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('sfMail').value.trim())) return sfErr(T('Add your email so we can tell you when your beat is live.'));
+  const newCat=$('sfNew').value.trim(); if($('sfCat').value==='custom'&&newCat.length<2) return sfErr(T('Type the name of your category.'));
+  const artist=$('sfArtist').value.trim(); if(!artist) return sfErr(T('Add your producer or artist name.'));
+  const bpm=+$('sfBpm').value; if(!(bpm>=50&&bpm<=200)) return sfErr(T('Add the BPM (between 50 and 200).'));
+  if(!$('sfRights').checked) return sfErr(T('Tick the box to confirm the beat is yours to share.'));
   sfErr('');
   const fd=new FormData(); fd.append('title',$('sfTitle').value.trim()||SF.file.name.replace(/\.[^.]+$/,'').slice(0,80)); fd.append('genre',$('sfCat').value); if($('sfCat').value==='custom') fd.append('custom_genre',newCat);
   fd.append('artist',artist); fd.append('bpm',bpm); fd.append('offset',SF.offset||0); fd.append('instagram',$('sfIg').value); fd.append('buy',$('sfBuy').value);
@@ -1592,19 +1649,32 @@ $('subForm').addEventListener('submit',e=>{
   const x=new XMLHttpRequest(); x.open('POST',API+'/api/beats');
   x.upload.onprogress=ev=>{ if(ev.lengthComputable) go.textContent=`Uploading… ${Math.round(ev.loaded/ev.total*100)}%`; };
   x.onload=()=>{ let j={}; try{ j=JSON.parse(x.responseText); }catch(e){} done();
-    if(x.status>=200&&x.status<300){ $('subForm').hidden=true; $('sfDone').hidden=false; confetti(); } else sfErr(j.error||'Upload failed. Try again.'); };
-  x.onerror=()=>{ done(); sfErr('Upload failed. Check your connection and try again.'); };
+    if(x.status>=200&&x.status<300){ $('subForm').hidden=true; $('sfDone').hidden=false; confetti(); } else sfErr(j.error||T('Upload failed. Try again.')); };
+  x.onerror=()=>{ done(); sfErr(T('Upload failed. Check your connection and try again.')); };
   x.send(fd);
 });
-$('sfAgain').addEventListener('click',()=>{ $('subForm').reset(); $('sfNewF').hidden=true; SF={file:null,offset:0}; $('drop').classList.remove('has'); $('dropT').textContent='Drop your beat here';
-  $('dropS').textContent='or tap to choose · MP3, WAV or M4A · up to 25 MB'; $('subForm').hidden=false; $('sfDone').hidden=true; });
+$('sfAgain').addEventListener('click',()=>{ $('subForm').reset(); $('sfNewF').hidden=true; SF={file:null,offset:0}; $('drop').classList.remove('has'); $('dropT').textContent=T('Drop your beat here');
+  $('dropS').textContent=T('or tap to choose · MP3, WAV or M4A · up to 25 MB'); $('subForm').hidden=false; $('sfDone').hidden=true; });
 
 paintAcct();
 let commReady=null;
-const route=async()=>{ const h=location.hash, m=h.match(/^#beat-(\d+)$/);
-  if(h==='#submit') openCrew('submit'); else if(h==='#beats') openCrew('chart');
-  else if(m){ await commReady; if(R['c'+m[1]]) openSetup('c'+m[1],true); else openCrew('chart'); } };
-commReady=loadCommunity(); window.addEventListener('hashchange',route); route();
+const gameLive=()=>S&&!S.over&&!scr.game.hidden;
+async function leaveGame(){ $('rVote').hidden=true; if(!S) return; if(!S.over){ S.over=true; await stopRec(false); } stopSeq(); }
+async function route(){
+  const h=location.hash||'#/', m=h.match(/^#\/?beat[-\/](\d+)$/);
+  NAV=true;
+  try{
+    if(h!=='#/play'&&gameLive()) await leaveGame();
+    if(h==='#/submit'||h==='#submit') openCrew('submit');
+    else if(h==='#/beats'||h==='#beats') openCrew('chart');
+    else if(m){ await commReady; NAV=false; if(R['c'+m[1]]) openSetup('c'+m[1],true,{replace:true}); else openCrew('chart',{replace:true}); }
+    else if(h==='#/setup'){ if(!scr.end.hidden&&S) stopSeq(); pvStop(); openSetup(null,false); }
+    else if(h==='#/play'){ if(!gameLive()){ NAV=false; openSetup(null,false,{replace:true}); } }
+    else if(h==='#/results'){ if(!(S&&S.over&&$('eRank').textContent)){ NAV=false; openSetup(null,false,{replace:true}); } else show('end'); }
+    else { pvStop(); renderTickets(); show('home'); }
+  } finally { NAV=false; }
+}
+commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
 </body>
 </html>

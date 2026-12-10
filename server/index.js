@@ -17,7 +17,7 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').toLowerCase();
 const SITE = process.env.SITE_URL || 'https://pulluprhymes.com';
 const MAILER_URL = process.env.MAILER_URL || '', MAILER_KEY = process.env.MAILER_KEY || '';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
-const GENRES = ['dancehall','reggae','soca','hiphop','rap','afro','coupe','kompa','trap','drill','bouyon','zouk','rnb'];
+const GENRES = ['dancehall','reggae','soca','hiphop','rap','afro','kompa','trap','drill','rnb'];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes('railway.internal') ? false : (process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false) });
 const q = (text, params) => pool.query(text, params);
@@ -223,7 +223,7 @@ app.post('/api/admin/beats/:id/:action(approve|reject)', async (req, res) => {
   const b = r.rows[0]; if (!b) return res.sendStatus(404);
   let emailed = false;
   if (approve && !b.notified_at && isEmail(b.contact)) {
-    const link = `${SITE}/#beat-${b.id}`, share = encodeURIComponent(`My beat "${b.title}" is live on Pull Up! Come rap on it 🎤🔥`);
+    const link = `${SITE}/#/beat/${b.id}`, share = encodeURIComponent(`My beat "${b.title}" is live on Pull Up! Come rap on it 🎤🔥`);
     emailed = await sendMail(b.contact, `🔥 ${b.title} is live on Pull Up!`,
       shell('Your beat is live', `<p style="font-size:26px;font-weight:900;margin:0 0 6px;color:#ffc93c">Big tune, ${H(b.artist)}! 🎉</p>
 <p>Your beat <b>“${H(b.title)}”</b> just pulled up on <b>Pull Up!</b> Rappers and singers can now spit bars on it, vote for it${b.buy_link ? ' and buy it straight from you' : ''}.</p>
