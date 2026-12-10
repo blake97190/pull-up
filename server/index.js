@@ -14,7 +14,7 @@ const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
-const GENRES = ['dancehall','reggae','soca','hiphop','afro','coupe','kompa','trap','drill','bouyon','zouk','rnb'];
+const GENRES = ['dancehall','reggae','soca','hiphop','rap','afro','coupe','kompa','trap','drill','bouyon','zouk','rnb'];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes('railway.internal') ? false : (process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false) });
 const q = (text, params) => pool.query(text, params);
@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS beats(
   id SERIAL PRIMARY KEY, title TEXT NOT NULL, genre TEXT NOT NULL, artist TEXT NOT NULL, real_name TEXT,
   instagram TEXT, link TEXT, buy_link TEXT, contact TEXT, bpm REAL NOT NULL, beat_offset REAL DEFAULT 0,
   file TEXT NOT NULL, mime TEXT, size INT, status TEXT DEFAULT 'pending', ip TEXT, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS custom_genre TEXT;
 CREATE TABLE IF NOT EXISTS votes(
   user_id INT REFERENCES users(id) ON DELETE CASCADE, beat_id INT REFERENCES beats(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(user_id, beat_id));
@@ -100,7 +101,7 @@ const upload = multer({
   limits: { fileSize: 25 * 1024 * 1024, files: 1 },
   fileFilter: (req, f, cb) => cb(null, /^audio\//.test(f.mimetype) || /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.originalname)),
 });
-const pub = (b, mine) => ({ id: b.id, title: b.title, genre: b.genre, artist: b.artist, instagram: b.instagram, link: b.link, buy: b.buy_link,
+const pub = (b, mine) => ({ id: b.id, title: b.title, genre: b.genre, genre_name: b.genre === 'custom' ? b.custom_genre : null, artist: b.artist, instagram: b.instagram, link: b.link, buy: b.buy_link,
   bpm: b.bpm, offset: b.beat_offset, votes: Number(b.votes || 0), voted: !!(mine && mine.has(b.id)), audio: `/api/beats/${b.id}/audio`, created: b.created_at });
 
 app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async (req, res) => {
@@ -110,12 +111,13 @@ app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async
   const title = clean(b.title, 80), artist = clean(b.artist, 60), genre = clean(b.genre, 20);
   const bpm = Number(b.bpm), offset = Math.max(0, Number(b.offset) || 0);
   if (!title || !artist) { drop(); return res.status(400).json({ error: 'Beat title and artist name are required.' }); }
-  if (!GENRES.includes(genre)) { drop(); return res.status(400).json({ error: 'Pick a music category.' }); }
+  const customGenre = genre === 'custom' ? clean(b.custom_genre, 30).replace(/[<>&"]/g, '') : '';
+  if (!GENRES.includes(genre) && !(genre === 'custom' && customGenre.length >= 2)) { drop(); return res.status(400).json({ error: 'Pick a music category, or type your own.' }); }
   if (!(bpm >= 50 && bpm <= 200)) { drop(); return res.status(400).json({ error: 'BPM should be between 50 and 200.' }); }
   if (b.rights !== 'yes') { drop(); return res.status(400).json({ error: 'Please confirm the beat is yours to share.' }); }
-  const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
-    [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip]);
+  const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip, custom_genre)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+    [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip, customGenre || null]);
   res.json({ id: r.rows[0].id, status: 'pending' });
 });
 
@@ -166,8 +168,9 @@ app.patch('/api/admin/beats/:id', async (req, res) => {
   const bpm = Number(b.bpm), offset = Number(b.offset);
   if (!(bpm >= 50 && bpm <= 200) || !(offset >= 0 && offset < 600)) return res.status(400).json({ error: 'BPM 50-200 and a start time in seconds.' });
   const title = clean(b.title, 80), genre = clean(b.genre, 20);
-  await q(`UPDATE beats SET bpm=$1, beat_offset=$2, title=COALESCE(NULLIF($3,''), title), genre=CASE WHEN $4 = ANY($5::text[]) THEN $4 ELSE genre END WHERE id=$6`,
-    [bpm, offset, title, genre, GENRES, id]);
+  await q(`UPDATE beats SET bpm=$1, beat_offset=$2, title=COALESCE(NULLIF($3,''), title), genre=CASE WHEN $4 = ANY($5::text[]) THEN $4 ELSE genre END,
+    custom_genre=CASE WHEN $4 = ANY($5::text[]) THEN NULL WHEN $7 <> '' THEN $7 ELSE custom_genre END WHERE id=$6`,
+    [bpm, offset, title, genre, GENRES, id, clean(b.custom_genre, 30).replace(/[<>&"]/g, '')]);
   res.json({ ok: true });
 });
 app.delete('/api/admin/beats/:id', async (req, res) => {
