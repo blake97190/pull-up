@@ -40,10 +40,12 @@ input,select,button{font:inherit;color:inherit}
 <div class="wrap">
   <h1>Beat inbox</h1>
   <p class="help">Listen to each beat with the click track on. The red dot is beat 1 of the bar: it should land on the kick that starts the loop, and every click should sit on the beat. Nudge it until it does, Save, then Approve to put it on the community chart.</p>
-  <div class="bar">
-    <input class="inp" id="key" type="password" placeholder="Admin key" autocomplete="off" style="flex:1;min-width:220px">
-    <button class="btn y" id="load" type="button">Load beats</button>
-  </div>
+  <form class="bar" id="login" hidden>
+    <input class="inp" id="mail" type="email" placeholder="Your admin email" autocomplete="email" required style="flex:1;min-width:220px">
+    <button class="btn y" type="submit">Email me a login link</button>
+  </form>
+  <p class="help" id="sent" hidden>Check your inbox: the login link works once, for 20 minutes.</p>
+  <div class="bar" id="who" hidden><span class="help" style="margin:0">Signed in as admin.</span><button class="btn" id="out" type="button">Log out</button></div>
   <div class="bar tabs" id="tabs">
     <button class="btn on" data-s="pending" type="button">Waiting</button>
     <button class="btn" data-s="approved" type="button">Live</button>
@@ -57,17 +59,28 @@ const API='https://api-production-6afe1bd3.up.railway.app';
 const GENRES={dancehall:'Dancehall',reggae:'Roots Reggae',soca:'Soca Carnival',hiphop:'Hip Hop',rap:'Rap',afro:'Afrobeats',coupe:'Coupé-Décalé',kompa:'Kompa',trap:'Trap',drill:'Drill',bouyon:'Bouyon',zouk:'Zouk',rnb:'R&B'};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let KEY=localStorage.getItem('pullup.admin')||'', BEATS=[], TAB='pending', ctx=null, play=null;
-$('key').value=KEY;
+let TOK=localStorage.getItem('pullup.adminTok')||'', BEATS=[], TAB='pending', ctx=null, play=null;
 async function call(path,o={}){
-  const h={'X-Admin-Key':KEY}; if(o.json){h['Content-Type']='application/json';}
+  const h={Authorization:'Bearer '+TOK}; if(o.json){h['Content-Type']='application/json';}
   const r=await fetch(API+path,{method:o.method||'GET',headers:h,body:o.json?JSON.stringify(o.json):undefined});
-  if(r.status===401) throw new Error('Wrong admin key.');
+  if(r.status===401){ signOut(); throw new Error('Your session ended. Ask for a new login link.'); }
   if(!r.ok){ let j={}; try{j=await r.json()}catch(e){} throw new Error(j.error||'Request failed ('+r.status+').'); }
   return o.raw?r:r.json();
 }
 async function load(){ $('err').textContent=''; try{ BEATS=await call('/api/admin/beats'); paint(); }catch(e){ $('err').textContent=e.message; } }
-$('load').onclick=()=>{ KEY=$('key').value.trim(); localStorage.setItem('pullup.admin',KEY); load(); };
+function gate(){ $('login').hidden=!!TOK; $('who').hidden=!TOK; $('tabs').hidden=!TOK; if(!TOK){ BEATS=[]; $('list').innerHTML=''; } }
+function signOut(){ TOK=''; localStorage.removeItem('pullup.adminTok'); gate(); }
+$('out').onclick=signOut;
+$('login').onsubmit=async e=>{ e.preventDefault(); $('err').textContent='';
+  await fetch(API+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('mail').value.trim()})}).catch(()=>{});
+  $('login').hidden=true; $('sent').hidden=false; };
+async function boot(){
+  const m=location.hash.match(/^#login=(lnk_[a-f0-9]+)$/);
+  if(m){ history.replaceState(null,'',location.pathname);
+    const r=await fetch(API+'/api/admin/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:m[1]})});
+    const j=await r.json().catch(()=>({})); if(r.ok&&j.token){ TOK=j.token; localStorage.setItem('pullup.adminTok',TOK); } else $('err').textContent=j.error||'That link did not work. Ask for a new one.'; }
+  gate(); if(TOK) load();
+}
 $('tabs').onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; TAB=b.dataset.s; [...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b)); paint(); };
 function paint(){
   const list=BEATS.filter(b=>b.status===TAB);
@@ -122,14 +135,14 @@ $('list').onclick=async e=>{
   try{
     const gen=el.querySelector('[data-f=genre]').value, body={bpm:+bpmI.value,offset:+offI.value,genre:gen};
     if(a==='save') await call(`/api/admin/beats/${id}`,{method:'PATCH',json:body});
-    if(a==='approve'){ await call(`/api/admin/beats/${id}`,{method:'PATCH',json:body}); await call(`/api/admin/beats/${id}/approve`,{method:'POST'}); }
+    if(a==='approve'){ await call(`/api/admin/beats/${id}`,{method:'PATCH',json:body}); const ok=await call(`/api/admin/beats/${id}/approve`,{method:'POST'}); setTimeout(()=>alert(ok.emailed?'Live! The artist just got the congrats email.':ok.hasEmail?'Live, but the email could not be sent.':'Live. No email on this submission, so no email sent.'),50); }
     if(a==='reject') await call(`/api/admin/beats/${id}/reject`,{method:'POST'});
     if(a==='del'){ if(!confirm('Delete this beat and its file for good?')) return; await call(`/api/admin/beats/${id}`,{method:'DELETE'}); }
     if(was) stop(); await load();
     if(a==='save'){ $('err').textContent='Saved.'; }
   }catch(err){ $('err').textContent=err.message; }
 };
-if(KEY) load();
+boot();
 </script>
 </body>
 </html>

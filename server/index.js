@@ -13,6 +13,9 @@ const DATA_DIR = process.env.DATA_DIR || './data';
 const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').toLowerCase();
+const SITE = process.env.SITE_URL || 'https://pulluprhymes.com';
+const MAILER_URL = process.env.MAILER_URL || '', MAILER_KEY = process.env.MAILER_KEY || '';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
 const GENRES = ['dancehall','reggae','soca','hiphop','rap','afro','coupe','kompa','trap','drill','bouyon','zouk','rnb'];
 
@@ -29,6 +32,9 @@ CREATE TABLE IF NOT EXISTS beats(
   instagram TEXT, link TEXT, buy_link TEXT, contact TEXT, bpm REAL NOT NULL, beat_offset REAL DEFAULT 0,
   file TEXT NOT NULL, mime TEXT, size INT, status TEXT DEFAULT 'pending', ip TEXT, created_at TIMESTAMPTZ DEFAULT now());
 ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS custom_genre TEXT;
+ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS admin_links(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL, used BOOLEAN DEFAULT false);
+CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL);
 CREATE TABLE IF NOT EXISTS votes(
   user_id INT REFERENCES users(id) ON DELETE CASCADE, beat_id INT REFERENCES beats(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(user_id, beat_id));
@@ -65,7 +71,32 @@ async function userFrom(req) {
   const r = await q('SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = $1', [t]);
   return r.rows[0] || null;
 }
-const isAdmin = req => ADMIN_KEY && req.headers['x-admin-key'] === ADMIN_KEY;
+const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+async function isAdmin(req) {
+  if (ADMIN_KEY && req.headers['x-admin-key'] === ADMIN_KEY) return true;
+  const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!t.startsWith('adm_')) return false;
+  const r = await q('SELECT 1 FROM admin_sessions WHERE token=$1 AND expires > now()', [sha(t)]);
+  return !!r.rows[0];
+}
+const H = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isEmail = v => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v || '');
+async function sendMail(to, subject, html, text) {
+  if (!MAILER_URL || !MAILER_KEY) { console.warn('mailer not configured'); return false; }
+  try {
+    const r = await fetch(MAILER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-mailer-key': MAILER_KEY }, body: JSON.stringify({ to, subject, html, text }) });
+    if (!r.ok) console.error('mail failed', r.status, await r.text());
+    return r.ok;
+  } catch (e) { console.error('mail error', e); return false; }
+}
+const shell = (title, body) => `<!doctype html><html><body style="margin:0;background:#17100b;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#fff4e0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#261a11;border-radius:22px;border:2px solid #4a3222">
+<tr><td style="padding:28px 26px 8px;text-align:center"><div style="font-size:34px;font-weight:900;color:#ffc93c;letter-spacing:1px">PULL UP!</div>
+<div style="font-size:13px;color:#cbb59a;margin-top:4px">We bring the beat, you bring the flow.</div></td></tr>
+<tr><td style="padding:10px 26px 28px;font-size:16px;line-height:1.55">${body}</td></tr></table>
+<p style="font-size:12px;color:#8a7560;margin:16px 0 0">Pull Up! · <a href="${SITE}" style="color:#8a7560">pulluprhymes.com</a></p></td></tr></table></body></html>`;
+const btn = (href, label, bg = '#ff4f7b', fg = '#ffffff') => `<a href="${href}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;margin:4px">${label}</a>`;
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
@@ -115,10 +146,16 @@ app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async
   if (!GENRES.includes(genre) && !(genre === 'custom' && customGenre.length >= 2)) { drop(); return res.status(400).json({ error: 'Pick a music category, or type your own.' }); }
   if (!(bpm >= 50 && bpm <= 200)) { drop(); return res.status(400).json({ error: 'BPM should be between 50 and 200.' }); }
   if (b.rights !== 'yes') { drop(); return res.status(400).json({ error: 'Please confirm the beat is yours to share.' }); }
+  if (!isEmail(clean(b.contact, 120))) { drop(); return res.status(400).json({ error: 'Add your email so we can tell you when your beat is live.' }); }
   const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip, custom_genre)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
     [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip, customGenre || null]);
   res.json({ id: r.rows[0].id, status: 'pending' });
+  if (ADMIN_EMAIL) sendMail(ADMIN_EMAIL, `New beat to review: ${title} by ${artist}`,
+    shell('New beat', `<p style="font-size:20px;font-weight:800;margin:0 0 8px">New beat in the inbox 🎧</p>
+<p><b>${H(title)}</b> by <b>${H(artist)}</b> · ${H(genre === 'custom' ? customGenre + ' (new category)' : genre)} · ${Math.round(bpm)} BPM</p>
+<p style="text-align:center;margin:22px 0 6px">${btn(SITE + '/admin.html', 'Review it', '#ffc93c', '#17100b')}</p>`),
+    `New beat to review: ${title} by ${artist}. Review it at ${SITE}/admin.html`);
 });
 
 app.get('/api/beats', async (req, res) => {
@@ -134,7 +171,7 @@ app.get('/api/beats', async (req, res) => {
 app.get('/api/beats/:id/audio', async (req, res) => {
   const r = await q('SELECT file, mime, status FROM beats WHERE id=$1', [Number(req.params.id) || 0]);
   const b = r.rows[0];
-  if (!b || (b.status !== 'approved' && !isAdmin(req))) return res.sendStatus(404);
+  if (!b || (b.status !== 'approved' && !(await isAdmin(req)))) return res.sendStatus(404);
   res.set('Cache-Control', 'public, max-age=86400');
   res.type(b.mime || 'audio/mpeg');
   res.sendFile(path.resolve(AUDIO_DIR, b.file));
@@ -151,19 +188,58 @@ app.post('/api/beats/:id/vote', async (req, res) => {
   res.json({ voted: !del.rowCount, votes: Number(c.rows[0].count) });
 });
 
+// ---- admin login: a one-time link sent to ADMIN_EMAIL
+app.post('/api/admin/login', limit('adminlogin', 5, 900e3), async (req, res) => {
+  const email = clean(req.body?.email, 120).toLowerCase();
+  res.json({ ok: true }); // same answer whatever the email, so it can't be probed
+  if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) return;
+  const t = 'lnk_' + crypto.randomBytes(24).toString('hex');
+  await q("INSERT INTO admin_links(token, expires) VALUES($1, now() + interval '20 minutes')", [sha(t)]);
+  const link = `${SITE}/admin.html#login=${t}`;
+  await sendMail(ADMIN_EMAIL, 'Your Pull Up! admin login link',
+    shell('Admin login', `<p>Tap to open the beat inbox. The link works once, for 20 minutes.</p><p style="text-align:center;margin:22px 0">${btn(link, 'Open the beat inbox', '#ffc93c', '#17100b')}</p><p style="font-size:13px;color:#cbb59a">Didn’t ask for this? Ignore it, nothing happens.</p>`),
+    `Open the Pull Up! beat inbox (works once, 20 minutes): ${link}`);
+});
+app.post('/api/admin/verify', limit('adminverify', 20, 900e3), async (req, res) => {
+  const t = clean(req.body?.token, 100);
+  const r = await q('UPDATE admin_links SET used=true WHERE token=$1 AND used=false AND expires > now() RETURNING token', [sha(t)]);
+  if (!r.rows[0]) return res.status(401).json({ error: 'That link has expired or was already used. Ask for a new one.' });
+  const s = 'adm_' + crypto.randomBytes(24).toString('hex');
+  await q("INSERT INTO admin_sessions(token, expires) VALUES($1, now() + interval '30 days')", [sha(s)]);
+  res.json({ token: s });
+});
+app.get('/api/admin/me', async (req, res) => res.json({ admin: await isAdmin(req) }));
+
 // ---- admin (moderation)
 app.get('/api/admin/beats', async (req, res) => {
-  if (!isAdmin(req)) return res.sendStatus(401);
+  if (!(await isAdmin(req))) return res.sendStatus(401);
   const r = await q(`SELECT b.*, (SELECT count(*) FROM votes v WHERE v.beat_id=b.id) AS votes FROM beats b ORDER BY b.status='pending' DESC, b.created_at DESC LIMIT 300`);
   res.json(r.rows.map(b => ({ ...pub(b), status: b.status, real_name: b.real_name, contact: b.contact, size: b.size })));
 });
 app.post('/api/admin/beats/:id/:action(approve|reject)', async (req, res) => {
-  if (!isAdmin(req)) return res.sendStatus(401);
-  await q('UPDATE beats SET status=$1 WHERE id=$2', [req.params.action === 'approve' ? 'approved' : 'rejected', Number(req.params.id) || 0]);
-  res.json({ ok: true });
+  if (!(await isAdmin(req))) return res.sendStatus(401);
+  const id = Number(req.params.id) || 0, approve = req.params.action === 'approve';
+  const r = await q('UPDATE beats SET status=$1 WHERE id=$2 RETURNING *', [approve ? 'approved' : 'rejected', id]);
+  const b = r.rows[0]; if (!b) return res.sendStatus(404);
+  let emailed = false;
+  if (approve && !b.notified_at && isEmail(b.contact)) {
+    const link = `${SITE}/#beat-${b.id}`, share = encodeURIComponent(`My beat "${b.title}" is live on Pull Up! Come rap on it 🎤🔥`);
+    emailed = await sendMail(b.contact, `🔥 ${b.title} is live on Pull Up!`,
+      shell('Your beat is live', `<p style="font-size:26px;font-weight:900;margin:0 0 6px;color:#ffc93c">Big tune, ${H(b.artist)}! 🎉</p>
+<p>Your beat <b>“${H(b.title)}”</b> just pulled up on <b>Pull Up!</b> Rappers and singers can now spit bars on it, vote for it${b.buy_link ? ' and buy it straight from you' : ''}.</p>
+<p>The more votes it gets, the higher it climbs the community chart. So get your people on it 👇</p>
+<p style="text-align:center;margin:22px 0 10px">${btn(link, '▶ Hear it on Pull Up!')}</p>
+<p style="text-align:center;font-size:14px;color:#cbb59a;margin:0 0 6px">Share it everywhere:</p>
+<p style="text-align:center;margin:0 0 14px">${btn('https://wa.me/?text=' + share + '%20' + encodeURIComponent(link), 'WhatsApp', '#20c77a', '#0b1a10')}${btn('https://twitter.com/intent/tweet?text=' + share + '&url=' + encodeURIComponent(link), 'X', '#fff4e0', '#17100b')}${btn('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), 'Facebook', '#3b6bff')}</p>
+<p style="font-size:14px;color:#cbb59a">Your link: <a href="${link}" style="color:#ffc93c">${link}</a><br>Drop it in your Instagram bio and stories so your fans can vote.</p>
+<p>Keep cooking 🔥<br><b>The Pull Up! crew</b></p>`),
+      `Big tune, ${b.artist}! Your beat "${b.title}" is live on Pull Up!\nHear it, vote and share: ${link}\nKeep cooking, the Pull Up! crew`);
+    if (emailed) await q('UPDATE beats SET notified_at=now() WHERE id=$1', [b.id]);
+  }
+  res.json({ ok: true, emailed, hasEmail: isEmail(b.contact) });
 });
 app.patch('/api/admin/beats/:id', async (req, res) => {
-  if (!isAdmin(req)) return res.sendStatus(401);
+  if (!(await isAdmin(req))) return res.sendStatus(401);
   const b = req.body || {}, id = Number(req.params.id) || 0;
   const bpm = Number(b.bpm), offset = Number(b.offset);
   if (!(bpm >= 50 && bpm <= 200) || !(offset >= 0 && offset < 600)) return res.status(400).json({ error: 'BPM 50-200 and a start time in seconds.' });
@@ -174,14 +250,14 @@ app.patch('/api/admin/beats/:id', async (req, res) => {
   res.json({ ok: true });
 });
 app.delete('/api/admin/beats/:id', async (req, res) => {
-  if (!isAdmin(req)) return res.sendStatus(401);
+  if (!(await isAdmin(req))) return res.sendStatus(401);
   const r = await q('DELETE FROM beats WHERE id=$1 RETURNING file', [Number(req.params.id) || 0]);
   if (r.rows[0]) fs.rm(path.resolve(AUDIO_DIR, r.rows[0].file), () => {});
   res.json({ ok: true });
 });
 
 app.delete('/api/admin/users/:username', async (req, res) => {
-  if (!isAdmin(req)) return res.sendStatus(401);
+  if (!(await isAdmin(req))) return res.sendStatus(401);
   const r = await q('DELETE FROM users WHERE lower(username) = lower($1) RETURNING username', [clean(req.params.username, 24)]);
   res.json({ deleted: r.rows.length });
 });

@@ -668,7 +668,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
           <label class="field"><span>Buy link</span><input class="inp" id="sfBuy" maxlength="400" placeholder="BeatStars, your shop…" inputmode="url"></label>
           <label class="field"><span>Other link</span><input class="inp" id="sfLink" maxlength="400" placeholder="YouTube, Spotify, SoundCloud…" inputmode="url"></label>
           <label class="field"><span>Your name <small style="text-transform:none;letter-spacing:0">(private)</small></span><input class="inp" id="sfName" maxlength="80" autocomplete="name"></label>
-          <label class="field"><span>Email <small style="text-transform:none;letter-spacing:0">(private, to reach you)</small></span><input class="inp" id="sfMail" type="email" maxlength="120" autocomplete="email"></label>
+          <label class="field"><span>Email <small style="text-transform:none;letter-spacing:0">(private, we email you when it’s live)</small></span><input class="inp" id="sfMail" type="email" maxlength="120" autocomplete="email" required></label>
         </div>
         <label class="chk"><input type="checkbox" id="sfRights"><span>This beat is mine (or I have the rights to it), and Pull Up! can play it in the game.</span></label>
         <p class="ferr" id="sfErr" role="alert"></p>
@@ -1579,6 +1579,7 @@ $('subForm').addEventListener('submit',e=>{
   e.preventDefault();
   if(!SF.file) return sfErr('Add your beat first.');
   if(!$('sfCat').value) return sfErr('Pick a music category.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('sfMail').value.trim())) return sfErr('Add your email so we can tell you when your beat is live.');
   const newCat=$('sfNew').value.trim(); if($('sfCat').value==='custom'&&newCat.length<2) return sfErr('Type the name of your category.');
   const artist=$('sfArtist').value.trim(); if(!artist) return sfErr('Add your producer or artist name.');
   const bpm=+$('sfBpm').value; if(!(bpm>=50&&bpm<=200)) return sfErr('Add the BPM (between 50 and 200).');
@@ -1599,8 +1600,11 @@ $('sfAgain').addEventListener('click',()=>{ $('subForm').reset(); $('sfNewF').hi
   $('dropS').textContent='or tap to choose · MP3, WAV or M4A · up to 25 MB'; $('subForm').hidden=false; $('sfDone').hidden=true; });
 
 paintAcct();
-const route=()=>{ if(location.hash==='#submit') openCrew('submit'); else if(location.hash==='#beats') openCrew('chart'); };
-window.addEventListener('hashchange',route); route(); loadCommunity();
+let commReady=null;
+const route=async()=>{ const h=location.hash, m=h.match(/^#beat-(\d+)$/);
+  if(h==='#submit') openCrew('submit'); else if(h==='#beats') openCrew('chart');
+  else if(m){ await commReady; if(R['c'+m[1]]) openSetup('c'+m[1],true); else openCrew('chart'); } };
+commReady=loadCommunity(); window.addEventListener('hashchange',route); route();
 </script>
 </body>
 </html>
