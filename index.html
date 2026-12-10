@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Eleven live beats from Afrobeats to Zouk.">
+<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Twelve genres from Afrobeats to Zouk.">
 <meta name="theme-color" content="#17100b">
 <meta property="og:title" content="Pull Up! The rhyme game on the beat">
 <meta property="og:description" content="We bring the beat, you bring the flow. Become the star you've always been.">
@@ -417,8 +417,8 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
       <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#e9e4da">Trap</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff8ac8">Zouk</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#b6f03c">Bouyon</span><span style="background:#20c77a">Reggae</span><span style="background:#ff5a2a">Coupé-Décalé</span></div></div>
-        <h3><i>1</i>Pick the beat</h3><p>Eleven genres, several beats each. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff8ac8">Zouk</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#b6f03c">Bouyon</span><span style="background:#20c77a">Reggae</span><span style="background:#ff5a2a">Coupé-Décalé</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Twelve genres, several beats each. Tap one to hear it before you jump in.</p></div>
       <div class="step"><div class="viz"><div class="rpairs">
           <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
           <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
@@ -658,7 +658,7 @@ const third=c=>c.q==='m'?3:4;
 const has=(a,s)=>a.includes(s);
 
 /* ================= RIDDIMS ================= */
-var STYLE={bouyon:'bars',zouk:'wheel',rnb:'stripes',reggae:'grid',hiphop:'grid',grime:'grid',afro:'wheel',soca:'wheel',kompa:'wheel',amapiano:'bars',trap:'bars',dancehall:'stripes',coupe:'stripes',baile:'stripes'};
+var STYLE={drill:'stripes',bouyon:'bars',zouk:'wheel',rnb:'stripes',reggae:'grid',hiphop:'grid',grime:'grid',afro:'wheel',soca:'wheel',kompa:'wheel',amapiano:'bars',trap:'bars',dancehall:'stripes',coupe:'stripes',baile:'stripes'};
 const RIDDIMS=[
  {id:'dancehall',region:'Caribbean',miss:'Dat nuh rhyme!',name:'Dancehall',city:'Kingston, JA',bpm:96,swing:0,col:'#ff2e88',ink:'#120f0b',key:33,
   desc:'Dembow kick, snare on the off, bass that hits you in the chest.',
@@ -742,6 +742,19 @@ const RIDDIMS=[
    if(s%2===0) I.hat(t,.08); if(b%2&&s>=12){I.hat(t,.06);I.hat(t+sd/2,.05);}
    if(has([0,3,6],s)) I.pluck(t,[c.r+48,c.r+51,c.r+55][[0,3,6].indexOf(s)],.08);}
  },
+ {id:'drill',region:'Europe',miss:'Nah, that don’t rhyme, fam.',name:'Drill',city:'London, UK',bpm:142,swing:0,col:'#5ad1e6',ink:'#120f0b',key:30,
+  desc:'Sliding 808s, a skippy hi-hat and that late snare. Cold and dark.',
+  prog:[[0,'m'],[-2,'M'],[-4,'M'],[-5,'m']],
+  words:['STREET','ROAD','NIGHT','COLD','CASH','CROWN'],
+  hype:['Mad ting!','Too cold!','Bare heat!','Slide!','Peak!','Gang!'],
+  play(s,b,t,c){ const sd=15/142;
+   if(s===0||(b%2===0&&s===6)||(b%2&&s===10)){I.kick(t,.85,46,.22);}
+   if(s===0) I.sub(t,c.r,.55,.6); if(s===6) I.sub(t,c.r-2,.3,.5); if(b%2&&s===10) I.sub(t,c.r+3,.45,.55); if(b%2===0&&s===11) I.sub(t,c.r+5,.3,.45);
+   if(s===8){I.snare(t,.32);I.clap(t,.35);} if(b%2&&s===15) I.snare(t,.22); if(b%2===0&&s===13) I.rim(t,.12);
+   if(has([0,3,6,10,12,14],s)) I.hat(t,s===3||s===10?.1:.065); if(b%4===3&&s>=12){I.hat(t+sd/3,.05);I.hat(t+2*sd/3,.045);}
+   if(has([0,3,6,9,12],s)) I.pluck(t,c.r+48+[0,3,7,10,7][[0,3,6,9,12].indexOf(s)],.06);
+   if(s===0&&b%2===0) I.pad(t,tri(c,24),sd*30,.035);}
+ },
   {id:'bouyon',region:'Caribbean',miss:'Sa pa ka rimé!',name:'Bouyon',city:'Roseau, DM',bpm:156,swing:0,col:'#b8f53a',ink:'#120f0b',key:38,
   desc:'Jump-up tempo. A kick on every beat and a synth bass that will not sit still.',
   prog:[[0,'m'],[-4,'M'],[-2,'M'],[0,'m']],
@@ -778,12 +791,13 @@ const BEAT_FILES={
     {name:'Go Big Or Go Home',by:'Otto',src:'beats/go-big-or-go-home.mp3',bpm:80,offset:2.953},
     {name:'Epic Win',by:'Moire',src:'beats/epic-win.mp3',bpm:90,offset:0.292}],
   trap:[
-    {name:'To The Moon',by:'21 On The Block',src:'beats/to-the-moon.mp3',bpm:82,offset:1.875},
+    {name:'To The Moon',by:'21 On The Block',src:'beats/to-the-moon.mp3',bpm:82,offset:1.875}],
+  drill:[
     {name:'UK Drill',by:'Vandaboie Muzik',src:'beats/uk-drill.mp3',bpm:71.5,offset:13.428}],
   reggae:[
     {name:'Island Vibes',by:'Alex Morgan',src:'beats/island-vibes.mp3',bpm:79.15,offset:0.521}],
 };
-const BEAT_NAMES={dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],reggae:['Roots Rock','Sunday Skank','One Drop Dub'],
+const BEAT_NAMES={drill:['Drill','Night Slide','Cold Road'],dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],reggae:['Roots Rock','Sunday Skank','One Drop Dub'],
   soca:['Soca Carnival','Jump & Wave','Jouvert Morning'],hiphop:['Boom Bap','Cypher Night','Basement Tape'],afro:['Afrobeats','Owambe Ready','Sunset Groove'],
   coupe:['Coupé-Décalé','Maquis Night','Décalé Fever'],kompa:['Kompa','Sweet Kompa','Kompa Love'],trap:['Trap','Midnight Trap','Bounce Trap'],
   bouyon:['Bouyon','Fete Mode','Jump Up'],zouk:['Zouk','Slow Zouk','Zouk Love'],rnb:['R&B','Slow Jam','Late Night R&B']};
