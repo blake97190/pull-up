@@ -227,6 +227,58 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .take audio{width:100%}
 .take p{margin:0;font-size:14px;color:var(--mute)}
 .take a{color:var(--mango);font-weight:700}
+/* ---------- HOME: concept ---------- */
+.concept{padding-block:56px 10px}
+.c-head{text-align:center;max-width:40rem;margin:0 auto 34px}
+.c-head .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mango)}
+.c-head h2{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1;margin:.3rem 0 .6rem}
+.c-head p{margin:0;color:var(--mute);font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.step{background:var(--card);border-radius:26px;padding:16px 16px 20px;box-shadow:0 7px 0 var(--card-edge);display:flex;flex-direction:column;gap:12px}
+.step:nth-child(2){transform:rotate(.8deg)} .step:nth-child(1){transform:rotate(-.8deg)}
+.step .viz{height:170px;border-radius:18px;background:var(--bg);display:grid;place-items:center;overflow:hidden;position:relative;padding:14px}
+.step h3{display:flex;align-items:center;gap:10px;margin:4px 0 0;font-family:var(--f-display);font-weight:400;font-size:26px}
+.step h3 i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--bg);font-size:19px;flex:none}
+.step:nth-child(1) h3 i{background:var(--mango)} .step:nth-child(2) h3 i{background:var(--palm)} .step:nth-child(3) h3 i{background:var(--sky)}
+.step p{margin:0;color:var(--mute);font-size:15.5px}
+.gcloud{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.gcloud span{font-weight:700;font-size:13.5px;padding:.3rem .65rem;border-radius:10px;color:var(--bg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.gcloud span:nth-child(3n+2){transform:rotate(-3deg)} .gcloud span:nth-child(4n+1){transform:rotate(2deg)}
+.rpairs{display:grid;gap:8px;width:100%}
+.rpairs div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpairs span{font-family:var(--f-display);font-size:19px;text-align:center;padding:.35rem 0 .45rem;border-radius:11px;color:var(--bg);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.demo{position:relative;width:100%}
+.demo .dr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:46px}
+.demo .dr span{height:52px;border-radius:12px;background:var(--card);box-shadow:0 4px 0 var(--card-edge);display:grid;place-items:center;font-family:var(--f-display);font-size:18px;color:var(--bg);animation:lit 2s steps(1) infinite}
+.demo .dr span:nth-child(2){animation-delay:.5s} .demo .dr span:nth-child(3){animation-delay:1s} .demo .dr span:nth-child(4){animation-delay:1.5s;background:var(--sun);--lc:#ffd19c}
+@keyframes lit{0%{background:var(--lc,var(--cream))}22%{background:var(--lc,var(--cream))}25%,100%{background:var(--lb,var(--card))}}
+.demo .dr span:nth-child(4){--lb:var(--sun)}
+.demo .dm{position:absolute;top:0;left:12.5%;width:44px;height:44px;margin-left:-22px;animation:hop 2s infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.demo .dm svg{width:100%;height:100%;display:block}
+@keyframes hop{0%{left:12.5%;top:8px;animation-timing-function:ease-out}12.5%{top:-14px;animation-timing-function:ease-in}25%{left:37.5%;top:8px;animation-timing-function:ease-out}37.5%{top:-14px;animation-timing-function:ease-in}50%{left:62.5%;top:8px;animation-timing-function:ease-out}62.5%{top:-14px;animation-timing-function:ease-in}75%{left:87.5%;top:8px;animation-timing-function:ease-out}87.5%{top:-22px;animation-timing-function:ease-in}100%{left:12.5%;top:8px}}
+.demo .dm{animation-timing-function:linear}
+.demo small{display:block;text-align:center;margin-top:12px;font-family:var(--f-mono);font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.pullup{margin-top:46px;position:relative;overflow:hidden;border-radius:32px;background:radial-gradient(ellipse 70% 90% at 85% 50%,rgba(255,201,60,.22),transparent 60%),var(--hib);color:#fff;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;box-shadow:0 9px 0 #a3203f}
+.pullup::before{content:"";position:absolute;inset:0;background:var(--wax) 0 0/140px 140px;opacity:.12;pointer-events:none}
+.pullup>*{position:relative}
+.pullup .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.pullup h2{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,6.5vw,84px);line-height:.92;margin:.4rem 0 .8rem;text-shadow:0 5px 0 rgba(0,0,0,.22)}
+.pullup h2 em{font-style:normal;color:var(--mango)}
+.pullup p{margin:0 0 .8rem;font-size:17px;max-width:32rem;color:#fff3f6}
+.pullup p b{color:#fff}
+.pu-rig{display:flex;flex-direction:column;align-items:center;gap:20px}
+.pu-rig .vinyl{width:min(230px,70%)}
+.pu-rig .pullbtn{background:var(--mango);color:var(--bg);box-shadow:0 7px 0 #b8780b,0 14px 30px rgba(0,0,0,.3);width:auto;padding:16px 28px 18px;font-size:clamp(24px,2.6vw,32px)}
+.pu-rig .pullbtn:active,.pu-rig .pullbtn.go{box-shadow:0 2px 0 #b8780b}
+.pu-say{font-family:var(--f-display);font-size:20px;min-height:1.3em;text-align:center}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.extra div{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.extra b{display:block;font-family:var(--f-display);font-weight:400;font-size:19px}
+.extra p{margin:0;color:var(--mute);font-size:14.5px}
+.extra .ic{font-size:26px;width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--card)}
+.home-go{display:flex;justify-content:center;padding:34px 0 6px}
+@media (max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}.step:nth-child(n){transform:none}.pullup{grid-template-columns:minmax(0,1fr)}.extra{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.demo .dm,.demo .dr span{animation:none}}
 /* ---------- SETUP ---------- */
 .gtabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px;margin:0 0 8px;border-bottom:2px solid var(--line)}
 .gtab{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:5px 11px 5px 5px;border-radius:12px;background:var(--card);border:2px solid transparent;white-space:nowrap}
@@ -351,26 +403,51 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
         <p class="tag">We bring the beat, <b>you bring the flow.</b> Rhymes drop on the beat and you rap or sing out loud, landing every bar on them. Become the star you’ve always been.</p>
         <div class="hero-btns">
           <button class="cta" id="quick" type="button">Play now ▶</button>
-          <button class="cta ghost" id="toCrate" type="button">Pick a beat</button>
+          <button class="cta ghost" id="toCrate" type="button">How it works</button>
         </div>
       </div>
     </div>
   </header>
   <div class="trim" aria-hidden="true"></div>
 
-  <section class="wrap" id="crate">
-    <div class="crate-head">
-      <h2>Choose your beat</h2>
-      <p>Eleven beats from chill to wild. Pick one, pick your rhymes, then rap or sing out loud on the beat.</p>
+  <section class="wrap concept" id="how" aria-labelledby="howH">
+    <div class="c-head">
+      <span class="k">How it works</span>
+      <h2 id="howH">Three steps to the stage</h2>
+      <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
-    <div class="tickets" id="tickets"></div>
-  </section>
+    <div class="steps">
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#e9e4da">Trap</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff8ac8">Zouk</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#b6f03c">Bouyon</span><span style="background:#20c77a">Reggae</span><span style="background:#ff5a2a">Coupé-Décalé</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Eleven genres, several beats each. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="rpairs">
+          <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
+          <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
+          <div><span style="background:#20c77a">fire</span><span style="background:#20c77a">higher</span></div></div></div>
+        <h3><i>2</i>Pick your rhymes</h3><p>Rap battle, Love, Party, Hustle… Rhymes come in colour pairs. Show them all, or hide some to make it harder.</p></div>
+      <div class="step"><div class="viz"><div class="demo" aria-hidden="true"><div class="dm" id="demoMic"></div>
+          <div class="dr"><span></span><span></span><span></span><span>crown</span></div><small>1 · 2 · 3 · rhyme!</small></div></div>
+        <h3><i>3</i>Rap on the beat</h3><p>The mic hops on every beat. Rap or sing out loud and land each bar right on the rhyme.</p></div>
+    </div>
 
-  <section class="wrap how" aria-label="How to play">
-    <div><i>1</i><b>Pick a beat</b><p>Eleven beats from R&amp;B to Bouyon. Tap one to hear it first.</p></div>
-    <div><i>2</i><b>Pick your rhymes</b><p>Rap battle, Love, Party, Food… Every rhyme comes with its partner.</p></div>
-    <div><i>3</i><b>Follow the mic</b><p>The mic hops on every beat. Rap or sing out loud and land each bar on the rhyme.</p></div>
-    <div><i>4</i><b>Keep your take</b><p>Switch on REC to record your voice over the beat, then play it back or download it.</p></div>
+    <div class="pullup">
+      <div>
+        <span class="k">The best part</span>
+        <h2>Smashing it?<br><em>Pull up!</em></h2>
+        <p>When a tune is too hot, the DJ pulls it back and runs it from the top. Hit <b>Pull up, DJ!</b> mid-round when somebody is killing it: the record rewinds, the selecta shouts, and the beat drops again from bar one.</p>
+        <p><b>Try it now.</b> Sound on.</p>
+      </div>
+      <div class="pu-rig">
+        <div class="vinyl spin" id="hVinyl" aria-hidden="true"><div class="lbl" id="hLbl"></div></div>
+        <button class="pullbtn" id="hPull" type="button">Pull up, DJ!<small>Tap for a rewind ↺</small></button>
+        <div class="pu-say" id="hSay" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="extra">
+      <div><span class="ic">🎙️</span><span><b>Keep your take</b><p>Switch on REC to record your voice over the beat, then play it back or download it.</p></span></div>
+      <div><span class="ic">🔥</span><span><b>Make it harder</b><p>Hide the first rhyme, the last one, random ones, or all of them for pure freestyle.</p></span></div>
+    </div>
+    <div class="home-go"><button class="cta go" id="quick2" type="button">Run the track ▶</button></div>
   </section>
   <footer class="wrap foot mono">Pull Up! · A rhyme game on the beat · Studio beats: “Go Big Or Go Home” by Otto, “Epic Win” by Moire, “To The Moon” by 21 On The Block</footer>
 </main>
@@ -821,7 +898,7 @@ const starRow=n=>'<b>★</b>'.repeat(n)+'★'.repeat(3-n);
 const LEVELS=[[0,'Open Mic'],[3,'Block Favourite'],[9,'Headliner'],[18,'Cypher Boss'],[28,'Living Legend']];
 const diff=bpm=>bpm<96?['chill','Chill']:bpm<125?['groovy','Groovy']:['wild','Wild'];
 
-function renderTickets(){
+function renderTickets(){ if(!$('tickets')) return;
   $('tickets').innerHTML=CRATE.map((r,k)=>{ const [dc,dl]=diff(r.bpm);
     return `<button class="ticket" data-id="${r.id}" style="--c:${r.col}" type="button">
       <span class="sleeve">${art(r)}<span class="num">${String(k+1).padStart(2,'0')}</span><span class="diff ${dc}">${dl} · ${r.bpm}</span></span>
@@ -834,8 +911,7 @@ $('gMas').innerHTML=mascot();
 const SAY=['Pick a beat, let’s go!',...RIDDIMS.map(r=>r.hype[0]),'Turn your sound up!','Five in a row? Pull up!'];
 let sayK=0; if(!reduce) setInterval(()=>{ if(!scr.home.hidden){ sayK=(sayK+1)%SAY.length; const m=$('heroMas').querySelector('.mas'); m.classList.add('happy'); const lg=$('logo'); lg.classList.remove('yell'); void lg.offsetWidth; lg.classList.add('yell'); setTimeout(()=>m.classList.remove('happy'),900);} },2600);
 $('quick').addEventListener('click',()=>openSetup(null,true));
-$('toCrate').addEventListener('click',()=>$('crate').scrollIntoView({behavior:reduce?'auto':'smooth'}));
-$('tickets').addEventListener('click',e=>{const b=e.target.closest('.ticket'); if(b) openSetup(b.dataset.id,true);});
+$('toCrate').addEventListener('click',()=>$('how').scrollIntoView({behavior:reduce?'auto':'smooth'}));
 
 /* ================= SETUP: beat → theme → level ================= */
 const THEMES=[
@@ -1103,6 +1179,21 @@ function restartRound(){
   raf=requestAnimationFrame(frame);
 }
 $('pullBtn').addEventListener('click',pullUp);
+
+/* home: demo mic + try-it pull up */
+$('demoMic').innerHTML=$('ball').innerHTML;
+$('hLbl').innerHTML=art(R.dancehall);
+$('quick2').addEventListener('click',()=>openSetup(null,true));
+const HSAY=['Wheel it, selecta!','From the top!','Pull up! Big tune!','Again! Again!','Rewind!'];
+let hBusy=false;
+$('hPull').addEventListener('click',async()=>{
+  if(hBusy) return; hBusy=true; initAudio(); ctx.resume();
+  const btn=$('hPull'); btn.classList.add('go'); setTimeout(()=>btn.classList.remove('go'),150);
+  $('hVinyl').classList.add('rew'); $('hSay').textContent=pick(HSAY); if(!reduce){ confetti(); const pu=document.querySelector('.pullup'); pu.classList.remove('shake'); void pu.offsetWidth; pu.classList.add('shake'); }
+  const b=await Promise.race([sfxLoad(pick(SFX.pulls)),new Promise(r=>setTimeout(()=>r(null),2500))]);
+  const d=b?Math.min(b.duration,6):1.2; if(b) sfxPlay(b,0,1);
+  setTimeout(()=>{ $('hVinyl').classList.remove('rew'); hBusy=false; },Math.min(d,2.5)*1000);
+});
 
 renderTickets();
 </script>
