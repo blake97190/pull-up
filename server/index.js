@@ -1,0 +1,189 @@
+// Pull Up! community API: beat submissions, accounts, votes.
+// Env: DATABASE_URL (Postgres), DATA_DIR (volume for audio, default ./data), ADMIN_KEY, ALLOWED_ORIGINS (comma list)
+import express from 'express';
+import multer from 'multer';
+import pg from 'pg';
+import bcrypt from 'bcryptjs';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PORT = process.env.PORT || 8080;
+const DATA_DIR = process.env.DATA_DIR || './data';
+const AUDIO_DIR = path.join(DATA_DIR, 'audio');
+fs.mkdirSync(AUDIO_DIR, { recursive: true });
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
+const GENRES = ['dancehall','reggae','soca','hiphop','afro','coupe','kompa','trap','drill','bouyon','zouk','rnb'];
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes('railway.internal') ? false : (process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false) });
+const q = (text, params) => pool.query(text, params);
+
+await q(`
+CREATE TABLE IF NOT EXISTS users(
+  id SERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, pass TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions(
+  token TEXT PRIMARY KEY, user_id INT REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS beats(
+  id SERIAL PRIMARY KEY, title TEXT NOT NULL, genre TEXT NOT NULL, artist TEXT NOT NULL, real_name TEXT,
+  instagram TEXT, link TEXT, buy_link TEXT, contact TEXT, bpm REAL NOT NULL, beat_offset REAL DEFAULT 0,
+  file TEXT NOT NULL, mime TEXT, size INT, status TEXT DEFAULT 'pending', ip TEXT, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS votes(
+  user_id INT REFERENCES users(id) ON DELETE CASCADE, beat_id INT REFERENCES beats(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(user_id, beat_id));
+`);
+
+const app = express();
+app.set('trust proxy', true);
+app.use(express.json({ limit: '50kb' }));
+app.use((req, res, next) => {
+  const o = req.headers.origin;
+  if (o && ORIGINS.includes(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); }
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Key');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
+// tiny per-IP rate limiter
+const hits = new Map();
+const limit = (key, max, windowMs) => (req, res, next) => {
+  const k = key + ':' + req.ip, now = Date.now();
+  const h = (hits.get(k) || []).filter(t => now - t < windowMs);
+  if (h.length >= max) return res.status(429).json({ error: 'Too many tries. Wait a bit and try again.' });
+  h.push(now); hits.set(k, h); next();
+};
+
+const clean = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const url = v => { const s = clean(v, 400); if (!s) return ''; const u = /^https?:\/\//i.test(s) ? s : 'https://' + s; try { const p = new URL(u); return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : ''; } catch { return ''; } };
+const ig = v => { const s = clean(v, 120).replace(/^@/, ''); if (!s) return ''; if (/^https?:\/\//i.test(s)) return url(s); return /^[A-Za-z0-9._]{1,30}$/.test(s) ? 'https://instagram.com/' + s : ''; };
+
+async function userFrom(req) {
+  const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!t) return null;
+  const r = await q('SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = $1', [t]);
+  return r.rows[0] || null;
+}
+const isAdmin = req => ADMIN_KEY && req.headers['x-admin-key'] === ADMIN_KEY;
+
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+// ---- accounts
+app.post('/api/signup', limit('signup', 10, 3600e3), async (req, res) => {
+  const username = clean(req.body?.username, 24), password = String(req.body?.password || '');
+  if (!/^[A-Za-z0-9_.]{3,24}$/.test(username)) return res.status(400).json({ error: 'Username: 3 to 24 letters, numbers, _ or .' });
+  if (password.length < 8) return res.status(400).json({ error: 'Password: at least 8 characters.' });
+  try {
+    const r = await q('INSERT INTO users(username, pass) VALUES($1,$2) RETURNING id, username', [username, await bcrypt.hash(password, 10)]);
+    const token = crypto.randomBytes(24).toString('hex');
+    await q('INSERT INTO sessions(token, user_id) VALUES($1,$2)', [token, r.rows[0].id]);
+    res.json({ token, username: r.rows[0].username });
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: 'That username is taken.' });
+    throw e;
+  }
+});
+app.post('/api/login', limit('login', 20, 900e3), async (req, res) => {
+  const username = clean(req.body?.username, 24), password = String(req.body?.password || '');
+  const r = await q('SELECT id, username, pass FROM users WHERE lower(username) = lower($1)', [username]);
+  if (!r.rows[0] || !(await bcrypt.compare(password, r.rows[0].pass))) return res.status(401).json({ error: 'Wrong username or password.' });
+  const token = crypto.randomBytes(24).toString('hex');
+  await q('INSERT INTO sessions(token, user_id) VALUES($1,$2)', [token, r.rows[0].id]);
+  res.json({ token, username: r.rows[0].username });
+});
+app.get('/api/me', async (req, res) => { const u = await userFrom(req); u ? res.json(u) : res.status(401).json({ error: 'Not logged in.' }); });
+app.post('/api/logout', async (req, res) => { const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, ''); if (t) await q('DELETE FROM sessions WHERE token=$1', [t]); res.json({ ok: true }); });
+
+// ---- beats
+const upload = multer({
+  storage: multer.diskStorage({ destination: AUDIO_DIR, filename: (req, f, cb) => cb(null, crypto.randomBytes(12).toString('hex') + (path.extname(f.originalname).toLowerCase().match(/^\.(mp3|wav|m4a|aac|ogg)$/) ? path.extname(f.originalname).toLowerCase() : '.mp3')) }),
+  limits: { fileSize: 25 * 1024 * 1024, files: 1 },
+  fileFilter: (req, f, cb) => cb(null, /^audio\//.test(f.mimetype) || /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.originalname)),
+});
+const pub = (b, mine) => ({ id: b.id, title: b.title, genre: b.genre, artist: b.artist, instagram: b.instagram, link: b.link, buy: b.buy_link,
+  bpm: b.bpm, offset: b.beat_offset, votes: Number(b.votes || 0), voted: !!(mine && mine.has(b.id)), audio: `/api/beats/${b.id}/audio`, created: b.created_at });
+
+app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async (req, res) => {
+  const f = req.file; const drop = () => f && fs.rm(f.path, () => {});
+  if (!f) return res.status(400).json({ error: 'Add an audio file (mp3, wav or m4a, up to 25 MB).' });
+  const b = req.body || {};
+  const title = clean(b.title, 80), artist = clean(b.artist, 60), genre = clean(b.genre, 20);
+  const bpm = Number(b.bpm), offset = Math.max(0, Number(b.offset) || 0);
+  if (!title || !artist) { drop(); return res.status(400).json({ error: 'Beat title and artist name are required.' }); }
+  if (!GENRES.includes(genre)) { drop(); return res.status(400).json({ error: 'Pick a music category.' }); }
+  if (!(bpm >= 50 && bpm <= 200)) { drop(); return res.status(400).json({ error: 'BPM should be between 50 and 200.' }); }
+  if (b.rights !== 'yes') { drop(); return res.status(400).json({ error: 'Please confirm the beat is yours to share.' }); }
+  const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+    [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip]);
+  res.json({ id: r.rows[0].id, status: 'pending' });
+});
+
+app.get('/api/beats', async (req, res) => {
+  const u = await userFrom(req);
+  const g = clean(req.query.genre, 20);
+  const r = await q(`SELECT b.*, (SELECT count(*) FROM votes v WHERE v.beat_id = b.id) AS votes FROM beats b
+    WHERE b.status = 'approved' ${GENRES.includes(g) ? 'AND b.genre = $1' : ''} ORDER BY votes DESC, b.created_at DESC LIMIT 200`, GENRES.includes(g) ? [g] : []);
+  let mine = null;
+  if (u) mine = new Set((await q('SELECT beat_id FROM votes WHERE user_id=$1', [u.id])).rows.map(x => x.beat_id));
+  res.json(r.rows.map(b => pub(b, mine)));
+});
+
+app.get('/api/beats/:id/audio', async (req, res) => {
+  const r = await q('SELECT file, mime, status FROM beats WHERE id=$1', [Number(req.params.id) || 0]);
+  const b = r.rows[0];
+  if (!b || (b.status !== 'approved' && !isAdmin(req))) return res.sendStatus(404);
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.type(b.mime || 'audio/mpeg');
+  res.sendFile(path.resolve(AUDIO_DIR, b.file));
+});
+
+app.post('/api/beats/:id/vote', async (req, res) => {
+  const u = await userFrom(req); if (!u) return res.status(401).json({ error: 'Log in to vote.' });
+  const id = Number(req.params.id) || 0;
+  const b = await q("SELECT id FROM beats WHERE id=$1 AND status='approved'", [id]);
+  if (!b.rows[0]) return res.sendStatus(404);
+  const del = await q('DELETE FROM votes WHERE user_id=$1 AND beat_id=$2', [u.id, id]);
+  if (!del.rowCount) await q('INSERT INTO votes(user_id, beat_id) VALUES($1,$2)', [u.id, id]);
+  const c = await q('SELECT count(*) FROM votes WHERE beat_id=$1', [id]);
+  res.json({ voted: !del.rowCount, votes: Number(c.rows[0].count) });
+});
+
+// ---- admin (moderation)
+app.get('/api/admin/beats', async (req, res) => {
+  if (!isAdmin(req)) return res.sendStatus(401);
+  const r = await q(`SELECT b.*, (SELECT count(*) FROM votes v WHERE v.beat_id=b.id) AS votes FROM beats b ORDER BY b.status='pending' DESC, b.created_at DESC LIMIT 300`);
+  res.json(r.rows.map(b => ({ ...pub(b), status: b.status, real_name: b.real_name, contact: b.contact, size: b.size })));
+});
+app.post('/api/admin/beats/:id/:action(approve|reject)', async (req, res) => {
+  if (!isAdmin(req)) return res.sendStatus(401);
+  await q('UPDATE beats SET status=$1 WHERE id=$2', [req.params.action === 'approve' ? 'approved' : 'rejected', Number(req.params.id) || 0]);
+  res.json({ ok: true });
+});
+app.patch('/api/admin/beats/:id', async (req, res) => {
+  if (!isAdmin(req)) return res.sendStatus(401);
+  const b = req.body || {}, id = Number(req.params.id) || 0;
+  const bpm = Number(b.bpm), offset = Number(b.offset);
+  if (!(bpm >= 50 && bpm <= 200) || !(offset >= 0 && offset < 600)) return res.status(400).json({ error: 'BPM 50-200 and a start time in seconds.' });
+  const title = clean(b.title, 80), genre = clean(b.genre, 20);
+  await q(`UPDATE beats SET bpm=$1, beat_offset=$2, title=COALESCE(NULLIF($3,''), title), genre=CASE WHEN $4 = ANY($5::text[]) THEN $4 ELSE genre END WHERE id=$6`,
+    [bpm, offset, title, genre, GENRES, id]);
+  res.json({ ok: true });
+});
+app.delete('/api/admin/beats/:id', async (req, res) => {
+  if (!isAdmin(req)) return res.sendStatus(401);
+  const r = await q('DELETE FROM beats WHERE id=$1 RETURNING file', [Number(req.params.id) || 0]);
+  if (r.rows[0]) fs.rm(path.resolve(AUDIO_DIR, r.rows[0].file), () => {});
+  res.json({ ok: true });
+});
+
+app.delete('/api/admin/users/:username', async (req, res) => {
+  if (!isAdmin(req)) return res.sendStatus(401);
+  const r = await q('DELETE FROM users WHERE lower(username) = lower($1) RETURNING username', [clean(req.params.username, 24)]);
+  res.json({ deleted: r.rows.length });
+});
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File too big: 25 MB max.' : 'Upload failed.' });
+  console.error(err); res.status(500).json({ error: 'Something went wrong. Try again.' });
+});
+app.listen(PORT, () => console.log('Pull Up API on', PORT));
