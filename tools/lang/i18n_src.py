@@ -1,7 +1,10 @@
 # Interface text, keyed by the English in index.html. Run: python3 tools/lang/i18n_src.py  -> ../../i18n.js
 import json, os
 D = {
-"Pull Up! · Sound on, mic optional": ("Pull Up! · Son à fond, micro en option","Pull Up! · Sube el volumen, micro opcional","Pull Up! · Som ligado, microfone opcional"),
+"Sound on, mic optional": ("Son à fond, micro en option","Sube el volumen, micro opcional","Som ligado, microfone opcional"),
+"Play": ("Jouer","Jugar","Jogar"),
+"Main": ("Principal","Principal","Principal"),
+"Menu": ("Menu","Menú","Menu"),
 "⚔ Battle a friend": ("⚔ Défie un pote","⚔ Reta a un amigo","⚔ Desafie um amigo"),
 "Community beats": ("Beats de la commu","Beats de la comunidad","Beats da comunidade"),
 "Submit your beat": ("Envoie ton beat","Sube tu beat","Envie seu beat"),
