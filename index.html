@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Ten genres from Afrobeats to Drill.">
+<meta name="description" content="Pull Up! A rhyme game on the beat. We bring the beat, you bring the flow. Dancehall, Hip Hop, Rap, Trap, Drill and R&amp;B.">
 <meta name="theme-color" content="#17100b">
 <meta property="og:title" content="Pull Up! The rhyme game on the beat">
 <meta property="og:description" content="We bring the beat, you bring the flow. Become the star you've always been.">
@@ -508,8 +508,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#ffc93c">Afrobeats</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#12a6a6">Kompa</span><span style="background:#ff7a1a">Soca</span><span style="background:#f0a96a">R&amp;B</span><span style="background:#20c77a">Reggae</span></div></div>
-        <h3><i>1</i>Pick the beat</h3><p>Ten genres, several beats each. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#f0a96a">R&amp;B</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Six genres, several beats each. Tap one to hear it before you jump in.</p></div>
       <div class="step"><div class="viz"><div class="rpairs">
           <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
           <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
@@ -540,7 +540,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     </div>
     <div class="home-go"><button class="cta go" id="quick2" type="button">Run the track ▶</button></div>
   </section>
-  <footer class="wrap foot mono">Pull Up! · A rhyme game on the beat · Studio beats: “Go Big Or Go Home” by Otto, “Epic Win” by Moire, “To The Moon” by 21 On The Block, “UK Drill” by Vandaboie Muzik, “Island Vibes” by Alex Morgan · Producers: <a href="#/submit" style="color:var(--mango)">submit your beat</a></footer>
+  <footer class="wrap foot mono">Pull Up! · A rhyme game on the beat · Studio beats: “Go Big Or Go Home” by Otto, “Epic Win” by Moire, “To The Moon” by 21 On The Block, “UK Drill” by Vandaboie Muzik · Producers: <a href="#/submit" style="color:var(--mango)">submit your beat</a></footer>
 </main>
 
 <main id="setup" hidden>
@@ -839,27 +839,6 @@ const RIDDIMS=[
    if(has([0,3,6,8,11,14],s)) I.bass(t,c.r+(has([6,14],s)?12:0),.18,.55);
    if(has([6,14],s)) I.chord(t,tri(c,24),.09,.07,'square',1500); if(s===15&&b%2) I.rim(t,.22);}
  },
- {id:'reggae',region:'Caribbean',miss:'Dat nuh rhyme, bredda.',name:'Roots Reggae',city:'Trench Town, JA',bpm:74,swing:.12,col:'#0f9a4a',ink:'#f6eedc',key:31,
-  desc:'One drop. Nothing on the one, everything on the three. Skank on the off.',
-  prog:[[0,'M'],[5,'M'],[0,'M'],[7,'M']],
-  words:['ZION','LOVE','FREE','SUN','BLESS','ROAD'],
-  hype:['Irie!','Bless up!','One love!','Seen!','Easy skanking!','Jah know!'],
-  play(s,b,t,c){ if(s===8){I.kick(t,1,44,.5);I.rim(t,.36);} if(s%2===0) I.hat(t,s%4===2?.09:.045); if(s===14) I.hat(t,.05);
-   if(s===4||s===12) I.chord(t,tri(c,24),.13,.11,'sawtooth',1300);
-   if(s===6||s===14) I.chord(t,tri(c,36),.07,.035,'triangle',2500);
-   const bl={2:0,4:0,7:third(c),10:7,12:12,14:7}; if(s in bl) I.bass(t,c.r+bl[s],.28,.6);}
- },
- {id:'soca',region:'Caribbean',miss:'Dat eh rhyme!',name:'Soca Carnival',city:'Port of Spain, TT',bpm:136,swing:0,col:'#ff7a00',ink:'#120f0b',key:36,
-  desc:'Road march tempo. Steel pan up top, iron and bass driving the mas.',
-  prog:[[0,'M'],[5,'M'],[7,'M'],[5,'M']],
-  words:['WAIST','ROAD','DANCE','SUN','FIRE','FREE'],
-  hype:['Wine it!','Jump and wave!','Leggo!','Play mas!','Fete!','Road march!'],
-  play(s,b,t,c){ if(s%4===0) I.kick(t,.9); if(s===4||s===12) I.clap(t,.4); if(s===15) I.snare(t,.2);
-   if(has([2,6,10,14],s)){I.hat(t,.08,true);I.bell(t,.07);} else I.hat(t,.04);
-   if(has([0,3,6,8,11,14],s)) I.bass(t,c.r+(has([3,11],s)?12:0),.14,.5);
-   const arp=[c.r+36,c.r+36+third(c),c.r+43,c.r+48,c.r+48+third(c)]; const pm={0:0,3:1,6:2,8:3,10:2,12:4,14:2};
-   if(s in pm && !(b%2&&s===12)) I.pan(t,arp[pm[s]],.14);}
- },
  {id:'hiphop',region:'The Americas',miss:'That don’t rhyme!',name:'Hip Hop',city:'The Bronx, NY',bpm:90,swing:.16,col:'#3b6bff',ink:'#f6eedc',key:38,
   desc:'Dusty keys, a kick that knocks and a snare that cracks on two and four.',
   prog:[[0,'m'],[-2,'M'],[-4,'M'],[-5,'M']],
@@ -877,28 +856,6 @@ const RIDDIMS=[
   play(s,b,t,c){ if(s===0||s===10||(b%2&&s===6)){I.kick(t,1,44,.38);I.sub(t,c.r,s===0?.5:.3,.5);}
    if(s===4||s===12){I.clap(t,.5);I.snare(t,.3);} if(s%2===0) I.hat(t,s%4?.06:.09); if(b%2&&s===14){I.hat(t,.05);I.hat(t+15/94/2,.04);}
    if(has([0,3,6],s)) I.pluck(t,[c.r+48,c.r+51,c.r+55][[0,3,6].indexOf(s)],.07); if(s===0&&b%2===0) I.keys(t,sev(c,24),2.2,.04);}
- },
- {id:'afro',region:'Africa',miss:'E no rhyme o!',name:'Afrobeats',city:'Lagos, NG',bpm:104,swing:.06,col:'#f7b500',ink:'#120f0b',key:40,
-  desc:'Shakers running, congas on the clave, a bouncy marimba line for the gbedu.',
-  prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],
-  words:['VIBE','SUN','DANCE','QUEEN','BLESS','LOVE'],
-  hype:['Odogwu!','E choke!','Gbedu!','Oshey!','No wahala!','Na fire!'],
-  play(s,b,t,c){ if(has([0,7,10],s)){I.kick(t,.9);} if(s===4||s===12) I.rim(t,.3); if(s===12) I.clap(t,.3);
-   I.shaker(t,s%2?.07:.035);
-   if(has([0,3,6,10,12],s)) I.conga(t,has([0,6,12],s)?196:262,.25);
-   const arp=[c.r+24,c.r+24+third(c),c.r+31,c.r+36]; const pm={0:0,3:1,6:2,10:3,12:2,14:1}; if(s in pm) I.pluck(t,arp[pm[s]],.13);
-   if(has([0,7,10,14],s)) I.bass(t,c.r-12+12,.2,.5);}
- },
- {id:'kompa',region:'Caribbean',miss:'Sa pa fè rim!',name:'Kompa',city:'Port-au-Prince, HT',bpm:98,swing:.04,col:'#00a6a6',ink:'#120f0b',key:36,
-  desc:'The kata bell keeps time, warm keys on the off, a slow gouyad sway.',
-  prog:[[0,'M'],[9,'m'],[5,'M'],[7,'M']],
-  words:['HEART','LOVE','QUEEN','DANCE','FREE','SHINE'],
-  hype:['Konpa!','Gouyad!','Bèl bagay!','Sak pase!','Woy!','Ayiti!'],
-  play(s,b,t,c){ if(s===0||s===8||(b%2&&s===6)) I.kick(t,.85); if(s===4||s===12) I.rim(t,.3);
-   if(has([0,2,3,5,6,8,10,11,13,14],s)) I.bell(t,has([0,3,6,10,13],s)?.07:.035);
-   if(has([2,6,10,14],s)) I.keys(t,tri(c,24),.22,.05);
-   if(has([1,5,9,13],s)) I.pluck(t,c.r+36+(s===9?7:third(c)),.07);
-   if(has([0,3,6,8,11],s)) I.bass(t,c.r+(s===6?7:0),.2,.55);}
  },
  {id:'trap',region:'The Americas',miss:'Nah, that don’t rhyme.',name:'Trap',city:'Atlanta, GA',bpm:140,swing:0,col:'#d6d0c4',ink:'#120f0b',key:33,
   desc:'Half-time snare, rattling hi-hat rolls and an 808 that shakes the trunk.',
@@ -944,12 +901,10 @@ const BEAT_FILES={
     {name:'To The Moon',by:'21 On The Block',src:'beats/to-the-moon.mp3',bpm:82,offset:1.875}],
   drill:[
     {name:'UK Drill',by:'Vandaboie Muzik',src:'beats/uk-drill.mp3',bpm:71.5,offset:13.428}],
-  reggae:[
-    {name:'Island Vibes',by:'Alex Morgan',src:'beats/island-vibes.mp3',bpm:79.15,offset:0.521}],
 };
-const BEAT_NAMES={rap:['Rap','Cypher Heat','Late Bars'],drill:['Drill','Night Slide','Cold Road'],dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],reggae:['Roots Rock','Sunday Skank','One Drop Dub'],
-  soca:['Soca Carnival','Jump & Wave','Jouvert Morning'],hiphop:['Boom Bap','Cypher Night','Basement Tape'],afro:['Afrobeats','Owambe Ready','Sunset Groove'],
-  kompa:['Kompa','Sweet Kompa','Kompa Love'],trap:['Trap','Midnight Trap','Bounce Trap'],
+const BEAT_NAMES={rap:['Rap','Cypher Heat','Late Bars'],drill:['Drill','Night Slide','Cold Road'],dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],
+  hiphop:['Boom Bap','Cypher Night','Basement Tape'],
+  trap:['Trap','Midnight Trap','Bounce Trap'],
   rnb:['R&B','Slow Jam','Late Night R&B']};
 const VARS=[{},{bpm:-4,key:-2,rot:1,sw:.04},{bpm:5,key:3,rev:1}];
 const STY4=['grid','wheel','bars','stripes'];
@@ -1112,9 +1067,9 @@ const FILLS=[
   {id:'none',name:'No rhymes',lvl:'Expert',d:'Only the coloured slots. Pure freestyle on the beat.'}];
 const DURS=[8,16,32,64];
 const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(FILLS.map(l=>[l.id,l]));
-let SEL={beat:'afro',theme:'beat',lv:'all',bars:16,rec:false};
+let SEL={beat:'hiphop',theme:'beat',lv:'all',bars:16,rec:false};
 try{Object.assign(SEL,JSON.parse(localStorage.getItem('pullup.setup')||'{}'))}catch(e){}
-if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='afro'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
+if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
 function saveSel(){try{localStorage.setItem('pullup.setup',JSON.stringify(SEL))}catch(e){}}
 const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */

@@ -17,7 +17,7 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').toLowerCase();
 const SITE = process.env.SITE_URL || 'https://pulluprhymes.com';
 const MAILER_URL = process.env.MAILER_URL || '', MAILER_KEY = process.env.MAILER_KEY || '';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
-const GENRES = ['dancehall','reggae','soca','hiphop','rap','afro','kompa','trap','drill','rnb'];
+const GENRES = ['dancehall','hiphop','rap','trap','drill','rnb'];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes('railway.internal') ? false : (process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false) });
 const q = (text, params) => pool.query(text, params);

@@ -5,7 +5,7 @@
 **Play:** https://blake97190.github.io/pull-up/
 
 ## How it works
-1. **Pick your beat**: Hip Hop, Trap, Afrobeats, Dancehall, Bouyon, Kompa, Zouk, R&B, Coupé-Décalé, Soca or Reggae. Tap one to hear it.
+1. **Pick your beat**: Dancehall, Hip Hop, Rap, Trap, Drill or R&B. Tap one to hear it.
 2. **Pick your theme**: Beat vibe, Rap battle, Love, Party, Nature, Food or Hustle.
 3. **Pick your level**: Chill, Normal or Wild.
 4. Hit **Pull up, DJ!**

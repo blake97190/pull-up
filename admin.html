@@ -56,7 +56,7 @@ input,select,button{font:inherit;color:inherit}
 </div>
 <script>
 const API='https://api-production-6afe1bd3.up.railway.app';
-const GENRES={dancehall:'Dancehall',reggae:'Roots Reggae',soca:'Soca Carnival',hiphop:'Hip Hop',rap:'Rap',afro:'Afrobeats',kompa:'Kompa',trap:'Trap',drill:'Drill',rnb:'R&B'};
+const GENRES={dancehall:'Dancehall',hiphop:'Hip Hop',rap:'Rap',trap:'Trap',drill:'Drill',rnb:'R&B'};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOK=localStorage.getItem('pullup.adminTok')||'', BEATS=[], TAB='pending', ctx=null, play=null;
