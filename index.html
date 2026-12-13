@@ -544,6 +544,25 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
 .recon{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);background:linear-gradient(#fff,#fff) 0 100%/calc(var(--lv,0)*100%) 4px no-repeat,#e0263f}
 .tkw{color:#ff9db0;font-weight:700}
 @media (max-width:560px){.microw{grid-column:1/-1;grid-row:2;flex-wrap:wrap}.microw .sel{max-width:100%;flex:1 1 100%;font-size:16px}}
+/* video takes */
+.recb svg{display:block}
+.vidrow{order:-2;flex:1 0 100%;display:flex;align-items:center;gap:14px;font-size:14px;line-height:1.35}
+.vidrow p{margin:0 0 4px;color:var(--cream)}
+#vc{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:var(--bg)}
+#vidPrev{width:84px;flex:none}
+#setup.vid{padding-bottom:340px}
+#vidGame{position:fixed;left:14px;bottom:16px;width:clamp(96px,15vw,190px);z-index:14;border-radius:14px;box-shadow:0 0 0 3px #e0263f,0 10px 26px rgba(0,0,0,.5)}
+.take.vt{grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px;align-items:center;padding:16px}
+.take.vt video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}
+.take.vt b{font-size:26px;line-height:1.1}.take.vt p{margin:6px 0 0}
+.vbtns{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.take .vbtns a{color:var(--bi,var(--bg));text-decoration:none}
+.take .vcap{border-left:3px solid var(--line);padding-left:10px;color:var(--cream);overflow-wrap:anywhere}
+@media (max-width:760px){#game.vid .hint{display:none}#game.vid .stage{padding-bottom:190px;align-items:start}}
+@media (max-height:480px){#vidGame{width:62px;left:6px;bottom:6px}#setup.vid{padding-bottom:0}}
+@media (max-width:560px){#eRank{font-size:clamp(22px,7.4vw,34px)!important;overflow-wrap:anywhere}.take.vt{grid-template-columns:minmax(0,1fr)}.take.vt video{width:min(250px,100%);margin:0 auto}
+  .su-go .in{grid-template-columns:auto auto minmax(0,1fr)}.su-go .recb{padding:.35rem .5rem;min-width:52px}.su-go .cta.go{font-size:19px;padding:.55rem .5rem .65rem;white-space:normal;text-align:center;line-height:1.05}
+  .vidrow{grid-column:1/-1;grid-row:3}}
 </style>
 
 </head>
@@ -618,7 +637,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     </div>
 
     <div class="extra">
-      <div><span class="ic">🎙️</span><span><b>Keep your take</b><p>Switch on REC to record your voice over the beat, then play it back or download it.</p></span></div>
+      <div><span class="ic">🎙️</span><span><b>Keep your take</b><p>Switch on REC for your voice, or VIDEO for a vertical clip with your rhymes as captions, ready for TikTok.</p></span></div>
       <div><span class="ic">🔥</span><span><b>Make it harder</b><p>Hide the first rhyme, the last one, random ones, or all of them for pure freestyle.</p></span></div>
     </div>
     <div class="home-go"><button class="cta go" id="quick2" type="button">Run the track ▶</button></div>
@@ -663,14 +682,17 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     </div>
   </div>
   <div class="su-go"><div class="wrap"><div class="in">
+    <div class="vidrow" id="vidRow" hidden><div id="vidPrev"></div><div><p id="vidMsg"></p><button class="lnk" id="suCam" type="button">Turn camera off</button></div></div>
     <div class="microw" id="micRow" hidden><span class="micm" aria-hidden="true"><i id="micLv"></i></span><span id="micMsg" role="status"></span><select class="sel" id="micSel" aria-label="Microphone" hidden></select></div>
     <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
+    <button class="recb" id="suVid" type="button" aria-pressed="false"><svg viewBox="0 0 24 16" width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 7l7-4v10l-7-4z" fill="currentColor"/></svg><span>VIDEO</span></button>
     <div class="sum" id="suSum"></div>
     <button class="cta go" id="suGo" type="button">Run the track ▶</button>
   </div></div></div>
 </main>
 
 <main id="game" hidden>
+  <div id="vidGame" hidden aria-hidden="true"></div>
   <div class="wrap hud">
     <span class="chip"><i id="gArt"></i><span id="gChip">Dancehall</span></span>
     <a class="buy" id="gBuy" target="_blank" rel="noopener" hidden></a>
@@ -762,7 +784,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
           <label class="field"><span>Your name <small style="text-transform:none;letter-spacing:0">(private)</small></span><input class="inp" id="sfName" maxlength="80" autocomplete="name"></label>
           <label class="field"><span>Email <small style="text-transform:none;letter-spacing:0">(private, we email you when it’s live)</small></span><input class="inp" id="sfMail" type="email" maxlength="120" autocomplete="email" required></label>
         </div>
-        <label class="chk"><input type="checkbox" id="sfRights"><span>This beat is mine (or I have the rights to it), and Pull Up! can play it in the game.</span></label>
+        <label class="chk"><input type="checkbox" id="sfRights"><span>This beat is mine (or I have the rights to it), and Pull Up! can play it in the game. Players can share takes recorded on it, with my name in the video.</span></label>
         <p class="ferr" id="sfErr" role="alert"></p>
         <button class="cta pink" id="sfGo" type="submit">Submit my beat</button>
         <p class="fnote">We listen to every beat before it goes on the chart, usually within a few days.</p>
@@ -784,7 +806,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js"></script>
+<script src="i18n.js?v=2"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1023,7 +1045,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#site')) menu(false
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('snav').classList.contains('open')){ menu(false); $('burger').focus(); } });
 function show(k,o={}){ if(k!=='crew'&&!scr.crew.hidden&&typeof pv!=='undefined'&&pv){ pvHalt(); killBus(); }
   for(const n in scr) scr[n].hidden=(n!==k); window.scrollTo(0,0);
-  if(k!=='setup'&&k!=='game') closeMic();
+  if(k!=='setup'&&k!=='game'){ closeMic(); if(typeof VID!=='undefined') VID.close(); }
   $('site').hidden=k==='game'; menu(false); paintNav();
   setURL(hashFor(k),o.replace); }
 const API='https://api-production-6afe1bd3.up.railway.app';
@@ -1160,7 +1182,7 @@ const DURS=[8,16,32,64];
 const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(FILLS.map(l=>[l.id,l]));
 let SEL={beat:'hiphop',theme:'beat',lv:'all',bars:16,rec:false};
 try{Object.assign(SEL,JSON.parse(localStorage.getItem('pullup.setup')||'{}'))}catch(e){}
-if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
+if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; SEL.vid=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
 function saveSel(){try{localStorage.setItem('pullup.setup',JSON.stringify(SEL))}catch(e){}}
 const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
@@ -1242,8 +1264,8 @@ function paintSetup(){
   $('suLen').innerHTML=DURS.map(n=>`<option value="${n}"${n===SEL.bars?' selected':''}>${T(bt?'{n} bars each':'{n} bars',{n})}</option>`).join('');
   $('suFdesc').innerHTML=`<b>${T(l.lvl)}.</b> ${T(l.d)}${bt?` <b>${T('Battle:')}</b> ${T('the left board raps first, then the right board takes over.')} ${SEL.mode==='same'?T('Same rhymes for both, so the crowd can compare.'):T('Each side gets its own rhymes.')} ${SEL.rounds>1?T('Two rounds, the crowd picks a winner after each one. Tied at 1–1? Play a decider.'):T('The crowd picks the winner at the end.')} ${SEL.bmode==='same'?T('Both rappers share the beat, and it changes every round.'):T('Each rapper gets their own beat.')}`:''}`;
   $('suMini').innerHTML=previewGrid(t,r,l.id);
-  const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
-  $('suSum').innerHTML=`<b>${esc(r.name)}</b> · ${bt?`⚔ ${T('Battle')} · ${T(SEL.rounds>1?'{n} rounds':'{n} round',{n:SEL.rounds})} · `:''}${t.e} ${T(t.name)} · ${T(l.name)} · ${T('{n} bars',{n:SEL.bars})}${SEL.rec?' · <b style="color:#ff6b7f">REC</b>':''}`;
+  if(window.MediaRecorder&&typeof VID!=='undefined') recBtns();
+  $('suSum').innerHTML=`<b>${esc(r.name)}</b> · ${bt?`⚔ ${T('Battle')} · ${T(SEL.rounds>1?'{n} rounds':'{n} round',{n:SEL.rounds})} · `:''}${t.e} ${T(t.name)} · ${T(l.name)} · ${T('{n} bars',{n:SEL.bars})}${SEL.rec?' · <b style="color:#ff6b7f">'+(SEL.vid?T('VIDEO'):'REC')+'</b>':''}`;
 }
 function openSetup(id,preview,o){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup',o); syncMic(); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
 $('suBeats').addEventListener('click',e=>{const b=e.target.closest('.brow'); if(!b) return; SEL.beat=b.dataset.id; saveSel(); paintSetup(); pvStart(SEL.beat);});
@@ -1259,7 +1281,9 @@ document.addEventListener('click',e=>{ if(!$('thMenu').hidden&&!e.target.closest
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thMenu').hidden){ thMenu(false); $('thOpen').focus(); } });
 $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); paintSetup(); });
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
-$('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; micErr=''; paintSetup(); syncMic().then(paintSetup); });
+const recPick=vid=>{ const was=SEL.rec&&!!SEL.vid===vid; SEL.rec=!was; SEL.vid=vid&&!was; micErr=''; paintSetup(); syncMic().then(paintSetup); };
+$('suRec').addEventListener('click',()=>recPick(false)); $('suVid').addEventListener('click',()=>recPick(true));
+$('suCam').addEventListener('click',async()=>{ const off=SEL.cam===false||VID.camErr; SEL.cam=off; saveSel(); await VID.camera(off); recBtns(); });
 $('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic',e.target.value)}catch(x){} closeMic(); syncMic(); });
 $('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); paintNav(); });
 $('suRounds').addEventListener('change',e=>{ SEL.rounds=+e.target.value; saveSel(); paintSetup(); });
@@ -1314,8 +1338,9 @@ async function openMic(){
   const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(), hp=ctx.createBiquadFilter(), gain=ctx.createGain(), out=ctx.createDynamicsCompressor();
   an.fftSize=2048; hp.type='highpass'; hp.frequency.value=90; gain.gain.value=3; out.threshold.value=-20; out.ratio.value=3; out.attack.value=.005; out.release.value=.15;
   src.connect(an); src.connect(hp); hp.connect(gain); gain.connect(out);
-  const buf=new Float32Array(an.fftSize), m={stream,src,gain,out,max:0,env:0,t0:ctx.currentTime};
+  const buf=new Float32Array(an.fftSize), m={stream,src,gain,out,v:0,floor:1,max:0,env:0,t0:ctx.currentTime};
   m.timer=setInterval(()=>{ an.getFloatTimeDomainData(buf); let e=0; for(const x of buf) e+=x*x; const v=Math.sqrt(e/buf.length);
+    m.v=v; m.floor=Math.min(v,m.floor*1.002);   // floor: how loud the room is between words
     m.max=Math.max(m.max,v); m.env=v>m.env?m.env+(v-m.env)*.35:m.env*.995;
     if(m.env>SILENT) gain.gain.setTargetAtTime(Math.min(14,Math.max(.8,.16/m.env)),ctx.currentTime,.25);   // bring quiet and loud voices to the same level
     const lv=Math.min(1,Math.sqrt(v)*2.2), quiet=m.max<SILENT&&ctx.currentTime-m.t0>4;
@@ -1330,12 +1355,17 @@ async function micList(){ const m=MIC, sel=$('micSel'); let d=[]; try{ d=(await 
   if(MIC!==m||!m) return; const tr=m.stream.getAudioTracks()[0], cur=tr.getSettings?tr.getSettings().deviceId:'';
   sel.innerHTML=d.map((x,i)=>`<option value="${esc(x.deviceId)}"${x.deviceId===cur?' selected':''}>${esc(x.label||`Mic ${i+1}`)}</option>`).join(''); sel.hidden=d.length<2; }
 async function syncMic(){   // keeps the mic row in step with the REC button
+  if(typeof VID==='undefined') return;
   if(SEL.rec&&!MIC&&!await openMic()&&micErr) SEL.rec=false;
   if(!SEL.rec&&!REC) closeMic();
   $('micRow').hidden=!SEL.rec&&!micErr; $('micRow').classList.toggle('err',!!micErr); $('setup').classList.toggle('mic',!$('micRow').hidden);
   if(micErr){ $('micMsg').textContent=T(micErr); $('micSel').hidden=true; }
-  const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
+  if(SEL.rec&&SEL.vid){ await VID.open(); } else if(!REC) VID.close();
+  recBtns();
 }
+function recBtns(){ const v=SEL.rec&&SEL.vid, a=SEL.rec&&!SEL.vid; [['suRec',a],['suVid',v]].forEach(([k,x])=>{ $(k).classList.toggle('on',!!x); $(k).setAttribute('aria-pressed',!!x); });
+  $('vidRow').hidden=!v; $('setup').classList.toggle('vid',!!v); $('suCam').textContent=SEL.cam===false||VID.camErr?T('Turn camera on'):T('Turn camera off');
+  $('vidMsg').textContent=VID.camErr?T('The camera is blocked or missing, so the MC takes your place.'):SEL.cam===false?T('No camera: the MC takes your place.'):T('A vertical video for TikTok, Reels and Shorts. Your rhymes pop up as you land them.'); }
 
 /* recording: your voice + the beat, mixed. The beat sits under the voice, and is delayed by the
    time the sound takes to reach your ears, so the take lines up the way you heard it. */
@@ -1346,13 +1376,15 @@ async function startRec(){
     mix.threshold.value=-6; mix.ratio.value=12; mix.attack.value=.002; mix.release.value=.12; mix.connect(dest);
     beat.gain.value=.5; late.delayTime.value=Math.min(.9,lat()+.015); master.connect(late); late.connect(beat); beat.connect(mix);
     MIC.out.connect(mix); MIC.max=0; MIC.t0=ctx.currentTime;
-    const mr=new MediaRecorder(dest.stream,{audioBitsPerSecond:192000}); const chunks=[]; mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; mr.start();
-    REC={late,beat,mix,mr,chunks}; return true;
+    if(SEL.vid){ await VID.open(); VID.start(); }
+    const mr=SEL.vid?VID.recorder(dest.stream):new MediaRecorder(dest.stream,{audioBitsPerSecond:192000}); const chunks=[]; mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; mr.start(1000);
+    REC={late,beat,mix,mr,chunks,vid:!!SEL.vid}; return true;
   }catch(e){ REC=null; closeMic(); return false; }
 }
+const recHold=h=>{ try{ if(REC&&REC.mr.state===(h?'recording':'paused')) REC.mr[h?'pause':'resume'](); }catch(e){} };   // the vote isn't part of the take
 function stopRec(keep){ return new Promise(res=>{ if(!REC) return res(null); const k=REC, silent=MIC&&MIC.max<SILENT; REC=null;
-  const end=()=>{ try{master.disconnect(k.late)}catch(e){} try{k.beat.disconnect();k.mix.disconnect()}catch(e){} closeMic(); };
-  k.mr.onstop=()=>{ end(); const b=keep&&k.chunks.length?new Blob(k.chunks,{type:k.mr.mimeType||'audio/webm'}):null; if(b) b.silent=silent; res(b); };
+  const end=()=>{ if(k.vid) VID.close(); try{master.disconnect(k.late)}catch(e){} try{k.beat.disconnect();k.mix.disconnect()}catch(e){} closeMic(); };
+  k.mr.onstop=()=>{ end(); const b=keep&&k.chunks.length?new Blob(k.chunks,{type:k.mr.mimeType||'audio/webm'}):null; if(b){ b.silent=silent; b.video=k.vid; } res(b); };
   setTimeout(()=>{ try{k.mr.stop()}catch(e){ end(); res(null); } },keep?300:0); }); }
 
 /* ================= GAME ENGINE: solo, or battle with two boards ================= */
@@ -1389,9 +1421,11 @@ async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
   S.boards=[{rows:$('rows'),bw:$('bw'),col:$('pcA')},{rows:$('rowsB'),bw:$('bwB'),col:$('pcB')}];
   pullWarm();
   show('game',{replace:!scr.end.hidden||!scr.game.hidden});
+  const vg=!!(REC&&REC.vid); $('game').classList.toggle('vid',vg); $('vidGame').hidden=!vg; if(vg) VID.place();
   startRound(0,SEL.rec&&!recOn?T('No mic, just vibe!'):null);
 }
 function startRound(k,say){
+  recHold(false);
   const bt=S.battle; S.round=k; S.voting=false; $('rVote').hidden=true;
   const rA=S.plan[(k*S.per)%S.plan.length]; S.rB=bt?S.plan[(k*S.per+S.per-1)%S.plan.length]:rA;
   S.over=false; newBus(); useBeat(rA);
@@ -1417,7 +1451,7 @@ function endOfRun(){
     runFrom(S.L,ctx.currentTime+.5); return;
   }
   if(S.src){try{S.src.stop()}catch(e){} S.src=null;} if(seq){clearInterval(seq.timer); seq.done=true;} killBus();
-  S.voting=true; $('pullBtn').disabled=true; roundVote();
+  S.voting=true; $('pullBtn').disabled=true; recHold(true); roundVote();
 }
 function roundVote(){
   const bt=S.battle, k=S.round, decider=k>=bt.rounds;
@@ -1516,23 +1550,25 @@ const WRAPS=['That’s a wrap!','Big tune!','Pull up!','Crowd went wild!','Star 
 async function finish(){
   if(S.over) return; S.over=true; cancelAnimationFrame(raf);
   const r=S.r, bt=S.battle; react('happy',r.hype[0]); stamp(bt?(S.result==='draw'?T('Draw!'):T('{name} wins!',{name:bt.names[S.result]})):`${T('{n} bars',{n:S.bars})} · ${r.name}`); confetti();
-  const blob=await stopRec(true);
-  setTimeout(()=>{ stopSeq();
+  recHold(false); const isVid=!!(REC&&REC.vid); if(isVid) await VID.end();
+  const blob=await stopRec(true); if(scr.game.hidden) return;
+  setTimeout(()=>{ if(scr.game.hidden) return; stopSeq();
     $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?`⚔ ${T('Battle')} · `:''}${S.th.e} ${T(S.th.name)} · ${T(S.lv.name)}`;
     const sc=bt?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
     $('eRank').textContent=bt?(S.result==='draw'?T('It’s a draw!'):T('{name} wins!',{name:bt.names[S.result]})):T(WRAPS[Math.random()*WRAPS.length|0]);
     $('eVerdict').textContent=bt?`${sc}. ${S.round+1>1?T('{n} rounds',{n:S.round+1}):T('One round')}, ${T('{n} bars each',{n:S.bars})}. ${T('Run it back with new rhymes, or switch the beat.')}`:`${T('{n} bars over {beat}.',{n:S.bars,beat:r.name})} ${LANG==='us'||LANG==='gb'?r.hype[1]+' ':''}${T('Run it back with new rhymes, or switch the beat.')}`;
     $('eBars').textContent=bt?`${S.bars}×2`:S.bars; $('eWords').textContent=S.words; $('eBpm').textContent=S.bpm; $('eTakeS').textContent=blob?T('Yes'):T('No');
-    const tk=$('eTake'); if(tk._url){URL.revokeObjectURL(tk._url); tk._url=null;}
-    if(blob){ const url=URL.createObjectURL(blob); tk._url=url; const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
+    const tk=$('eTake'); if(tk._url){URL.revokeObjectURL(tk._url); tk._url=null;} tk.classList.remove('vt'); tk.onclick=null;
+    if(blob&&blob.video){ videoCard(tk,blob,tk._url=URL.createObjectURL(blob),r); }
+    else if(blob){ const url=URL.createObjectURL(blob); tk._url=url; const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
       tk.innerHTML=`<b>${T('Your take')}</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">${T('Download your take')}</a> · ${T('it stays on your device.')}</p>${blob.silent?`<p class="tkw">${T('We didn’t hear your mic in this take. Go to Change setup, switch on REC and pick another mic.')}</p>`:''}`; }
-    else tk.innerHTML=`<b>${T('Keep your next take')}</b><p>${T('Switch on <b style="color:#ff6b7f">REC</b> before you play to record your voice over the beat. Headphones sound best.')}</p>`;
+    else tk.innerHTML=`<b>${T('Keep your next take')}</b><p>${T('Switch on <b style="color:#ff6b7f">REC</b> for your voice, or <b style="color:#ff6b7f">VIDEO</b> for a vertical clip to share. Headphones sound best.')}</p>`;
     const rc=ps=>ps.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
     $('eRecap').innerHTML=bt&&!bt.same?`<p class="rh">${esc(bt.names[0])}</p>${rc(S.grid.pairs)}<p class="rh">${esc(bt.names[1])}</p>${rc(S.grids[1].pairs)}`:rc(S.grid.pairs);
     $('eWin').hidden=true; if(bt) $('eWin').querySelectorAll('[data-w]').forEach(x=>{ x.textContent=T('{name} took it',{name:bt.names[+x.dataset.w]}); });
     setBuy($('eBuy'),r);
     show('end',{replace:true}); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
-  },1300);
+  },isVid?100:1300);
 }
 $('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.plan[0].id,false,{replace:true}); });
 $('again').addEventListener('click',async()=>{ stopSeq(); await introShout(); startGame(S.plan[0].id,S.th.id,S.lv.id,S.mode); });
@@ -1768,5 +1804,6 @@ async function route(){
 }
 commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
+<script src="video.js?v=2"></script>
 </body>
 </html>
