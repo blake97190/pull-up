@@ -2,6 +2,14 @@
 import json, os
 D = {
 "Sound on, mic optional": ("Son à fond, micro en option","Sube el volumen, micro opcional","Som ligado, microfone opcional"),
+"The mic is blocked. Allow it for this site in your browser, then try again.": ("Le micro est bloqué. Autorise-le pour ce site dans ton navigateur, puis réessaie.","El micro está bloqueado. Permítelo para este sitio en tu navegador e inténtalo de nuevo.","O microfone está bloqueado. Permita para este site no navegador e tente de novo."),
+"No microphone found. Plug one in, then try again.": ("Aucun micro trouvé. Branches-en un, puis réessaie.","No se encontró ningún micro. Conecta uno e inténtalo de nuevo.","Nenhum microfone encontrado. Conecte um e tente de novo."),
+"Mic is silent": ("Micro muet","Micro sin sonido","Microfone mudo"),
+"This mic is silent. Pick another one, or check it isn’t muted.": ("Ce micro ne capte rien. Choisis-en un autre, ou vérifie qu’il n’est pas coupé.","Este micro no capta nada. Elige otro o comprueba que no esté silenciado.","Este microfone não capta nada. Escolha outro ou veja se não está mudo."),
+"We can hear you. Headphones sound best.": ("On t’entend. Le rendu est meilleur au casque.","Te oímos. Con auriculares suena mejor.","Estamos te ouvindo. Com fone fica melhor."),
+"Say something to test your mic": ("Dis quelque chose pour tester ton micro","Di algo para probar tu micro","Fale algo para testar o microfone"),
+"We didn’t hear your mic in this take. Go to Change setup, switch on REC and pick another mic.": ("On n’a pas entendu ton micro sur cette prise. Va dans Changer les réglages, active REC et choisis un autre micro.","No oímos tu micro en esta toma. Ve a Cambiar ajustes, activa REC y elige otro micro.","Não ouvimos seu microfone nesta gravação. Vá em Mudar ajustes, ligue o REC e escolha outro microfone."),
+"Microphone": ("Micro","Micrófono","Microfone"),
 "Play": ("Jouer","Jugar","Jogar"),
 "Main": ("Principal","Principal","Principal"),
 "Menu": ("Menu","Menú","Menu"),

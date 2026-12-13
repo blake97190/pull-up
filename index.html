@@ -533,6 +533,17 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   .side.r .cone{display:none}
   .su-go{position:static}#setup{padding-bottom:0}
 }
+/* mic check */
+.microw{order:-1;flex:1 0 100%;display:flex;align-items:center;gap:10px;font-size:14px;min-width:0}
+.microw #micMsg{flex:1;min-width:0;line-height:1.3}
+.micm{flex:none;width:84px;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.micm i{display:block;height:100%;background:var(--palm);transform:scaleX(0);transform-origin:0 50%;transition:transform .06s linear}
+.microw.err .micm{display:none}.microw.err{color:#ff9db0;font-weight:700}
+.microw .sel{width:auto;max-width:220px;font-size:14px;padding:7px 34px 7px 12px;text-overflow:ellipsis}
+#setup.mic{padding-bottom:190px}
+.recon{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);background:linear-gradient(#fff,#fff) 0 100%/calc(var(--lv,0)*100%) 4px no-repeat,#e0263f}
+.tkw{color:#ff9db0;font-weight:700}
+@media (max-width:560px){.microw{grid-column:1/-1;grid-row:2;flex-wrap:wrap}.microw .sel{max-width:100%;flex:1 1 100%;font-size:16px}}
 </style>
 
 </head>
@@ -652,6 +663,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     </div>
   </div>
   <div class="su-go"><div class="wrap"><div class="in">
+    <div class="microw" id="micRow" hidden><span class="micm" aria-hidden="true"><i id="micLv"></i></span><span id="micMsg" role="status"></span><select class="sel" id="micSel" aria-label="Microphone" hidden></select></div>
     <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
     <div class="sum" id="suSum"></div>
     <button class="cta go" id="suGo" type="button">Run the track ▶</button>
@@ -1011,6 +1023,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#site')) menu(false
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('snav').classList.contains('open')){ menu(false); $('burger').focus(); } });
 function show(k,o={}){ if(k!=='crew'&&!scr.crew.hidden&&typeof pv!=='undefined'&&pv){ pvHalt(); killBus(); }
   for(const n in scr) scr[n].hidden=(n!==k); window.scrollTo(0,0);
+  if(k!=='setup'&&k!=='game') closeMic();
   $('site').hidden=k==='game'; menu(false); paintNav();
   setURL(hashFor(k),o.replace); }
 const API='https://api-production-6afe1bd3.up.railway.app';
@@ -1232,7 +1245,7 @@ function paintSetup(){
   const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
   $('suSum').innerHTML=`<b>${esc(r.name)}</b> · ${bt?`⚔ ${T('Battle')} · ${T(SEL.rounds>1?'{n} rounds':'{n} round',{n:SEL.rounds})} · `:''}${t.e} ${T(t.name)} · ${T(l.name)} · ${T('{n} bars',{n:SEL.bars})}${SEL.rec?' · <b style="color:#ff6b7f">REC</b>':''}`;
 }
-function openSetup(id,preview,o){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup',o); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
+function openSetup(id,preview,o){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup',o); syncMic(); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
 $('suBeats').addEventListener('click',e=>{const b=e.target.closest('.brow'); if(!b) return; SEL.beat=b.dataset.id; saveSel(); paintSetup(); pvStart(SEL.beat);});
 $('suNow').addEventListener('click',e=>{ if(!e.target.closest('#suPlay')) return; if(pv&&pv.r.id===SEL.beat) pvStop(); else pvStart(SEL.beat); });
 $('suGen').addEventListener('click',e=>{const b=e.target.closest('.gtab'); if(!b) return; gview=b.dataset.g; paintBeats(); $('suBeats').scrollTop=0;});
@@ -1246,7 +1259,8 @@ document.addEventListener('click',e=>{ if(!$('thMenu').hidden&&!e.target.closest
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thMenu').hidden){ thMenu(false); $('thOpen').focus(); } });
 $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); paintSetup(); });
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
-$('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; paintSetup(); });
+$('suRec').addEventListener('click',()=>{ SEL.rec=!SEL.rec; micErr=''; paintSetup(); syncMic().then(paintSetup); });
+$('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic',e.target.value)}catch(x){} closeMic(); syncMic(); });
 $('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); paintNav(); });
 $('suRounds').addEventListener('change',e=>{ SEL.rounds=+e.target.value; saveSel(); paintSetup(); });
 $('suBmode').addEventListener('change',e=>{ SEL.bmode=e.target.value; saveSel(); paintSetup(); });
@@ -1283,20 +1297,63 @@ function buildGrid(th,r,fill,bars){
   return {rows,pairs};
 }
 
-/* recording: your mic + the beat, mixed */
+/* microphone: opened when REC is switched on, so the level shows before the round starts.
+   Echo cancelling and noise removal are off: they're made for calls and strip a voice that sits on top of music. */
+let MIC=null, micTok=0, micErr='';
+const SILENT=.003;
+async function openMic(){
+  if(MIC) return true; const tok=++micTok; micErr=''; initAudio();
+  const want=(()=>{try{return localStorage.getItem('pullup.mic')||''}catch(e){return ''}})();
+  const ask=id=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,...(id?{deviceId:{exact:id}}:{})}});
+  let stream;
+  try{ if(!navigator.mediaDevices) throw Object.assign(new Error(),{name:'NotFoundError'});
+    stream=await ask(want).catch(e=>{ if(want&&e.name!=='NotAllowedError') return ask(''); throw e; });
+  }catch(e){ if(tok===micTok) micErr=e.name==='NotAllowedError'?'The mic is blocked. Allow it for this site in your browser, then try again.':'No microphone found. Plug one in, then try again.'; return false; }
+  if(tok!==micTok){ stream.getTracks().forEach(t=>t.stop()); return !!MIC; }
+  if(ctx.state!=='running') ctx.resume();
+  const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(), hp=ctx.createBiquadFilter(), gain=ctx.createGain(), out=ctx.createDynamicsCompressor();
+  an.fftSize=2048; hp.type='highpass'; hp.frequency.value=90; gain.gain.value=3; out.threshold.value=-20; out.ratio.value=3; out.attack.value=.005; out.release.value=.15;
+  src.connect(an); src.connect(hp); hp.connect(gain); gain.connect(out);
+  const buf=new Float32Array(an.fftSize), m={stream,src,gain,out,max:0,env:0,t0:ctx.currentTime};
+  m.timer=setInterval(()=>{ an.getFloatTimeDomainData(buf); let e=0; for(const x of buf) e+=x*x; const v=Math.sqrt(e/buf.length);
+    m.max=Math.max(m.max,v); m.env=v>m.env?m.env+(v-m.env)*.35:m.env*.995;
+    if(m.env>SILENT) gain.gain.setTargetAtTime(Math.min(14,Math.max(.8,.16/m.env)),ctx.currentTime,.25);   // bring quiet and loud voices to the same level
+    const lv=Math.min(1,Math.sqrt(v)*2.2), quiet=m.max<SILENT&&ctx.currentTime-m.t0>4;
+    $('micLv').style.transform=`scaleX(${lv})`; $('gRec').style.setProperty('--lv',lv);
+    const g='● '+(quiet?T('Mic is silent'):'REC'); if($('gRec').textContent!==g) $('gRec').textContent=g;
+    const t=T(quiet?'This mic is silent. Pick another one, or check it isn’t muted.':m.max>.012?'We can hear you. Headphones sound best.':'Say something to test your mic'); if($('micMsg').textContent!==t) $('micMsg').textContent=t;
+  },60);
+  MIC=m; micList(); return true;
+}
+function closeMic(){ micTok++; const m=MIC; if(!m) return; MIC=null; clearInterval(m.timer); m.stream.getTracks().forEach(t=>t.stop()); try{m.src.disconnect();m.out.disconnect()}catch(e){} }
+async function micList(){ const m=MIC, sel=$('micSel'); let d=[]; try{ d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId); }catch(e){}
+  if(MIC!==m||!m) return; const tr=m.stream.getAudioTracks()[0], cur=tr.getSettings?tr.getSettings().deviceId:'';
+  sel.innerHTML=d.map((x,i)=>`<option value="${esc(x.deviceId)}"${x.deviceId===cur?' selected':''}>${esc(x.label||`Mic ${i+1}`)}</option>`).join(''); sel.hidden=d.length<2; }
+async function syncMic(){   // keeps the mic row in step with the REC button
+  if(SEL.rec&&!MIC&&!await openMic()&&micErr) SEL.rec=false;
+  if(!SEL.rec&&!REC) closeMic();
+  $('micRow').hidden=!SEL.rec&&!micErr; $('micRow').classList.toggle('err',!!micErr); $('setup').classList.toggle('mic',!$('micRow').hidden);
+  if(micErr){ $('micMsg').textContent=T(micErr); $('micSel').hidden=true; }
+  const rb=$('suRec'); rb.classList.toggle('on',SEL.rec); rb.setAttribute('aria-pressed',SEL.rec);
+}
+
+/* recording: your voice + the beat, mixed. The beat sits under the voice, and is delayed by the
+   time the sound takes to reach your ears, so the take lines up the way you heard it. */
 let REC=null;
 async function startRec(){
-  try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    const dest=ctx.createMediaStreamDestination(); master.connect(dest);
-    const mic=ctx.createMediaStreamSource(stream); mic.connect(dest);
-    const mr=new MediaRecorder(dest.stream); const chunks=[]; mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; mr.start();
-    REC={stream,dest,mic,mr,chunks}; return true;
-  }catch(e){ REC=null; return false; }
+  if(!await openMic()) return false;
+  try{ const dest=ctx.createMediaStreamDestination(), mix=ctx.createDynamicsCompressor(), beat=ctx.createGain(), late=ctx.createDelay(1);
+    mix.threshold.value=-6; mix.ratio.value=12; mix.attack.value=.002; mix.release.value=.12; mix.connect(dest);
+    beat.gain.value=.5; late.delayTime.value=Math.min(.9,lat()+.015); master.connect(late); late.connect(beat); beat.connect(mix);
+    MIC.out.connect(mix); MIC.max=0; MIC.t0=ctx.currentTime;
+    const mr=new MediaRecorder(dest.stream,{audioBitsPerSecond:192000}); const chunks=[]; mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; mr.start();
+    REC={late,beat,mix,mr,chunks}; return true;
+  }catch(e){ REC=null; closeMic(); return false; }
 }
-function stopRec(keep){ return new Promise(res=>{ if(!REC) return res(null); const k=REC; REC=null;
-  k.mr.onstop=()=>{ k.stream.getTracks().forEach(t=>t.stop()); try{master.disconnect(k.dest)}catch(e){} try{k.mic.disconnect()}catch(e){}
-    res(keep&&k.chunks.length?new Blob(k.chunks,{type:k.mr.mimeType||'audio/webm'}):null); };
-  try{k.mr.stop()}catch(e){res(null)} }); }
+function stopRec(keep){ return new Promise(res=>{ if(!REC) return res(null); const k=REC, silent=MIC&&MIC.max<SILENT; REC=null;
+  const end=()=>{ try{master.disconnect(k.late)}catch(e){} try{k.beat.disconnect();k.mix.disconnect()}catch(e){} closeMic(); };
+  k.mr.onstop=()=>{ end(); const b=keep&&k.chunks.length?new Blob(k.chunks,{type:k.mr.mimeType||'audio/webm'}):null; if(b) b.silent=silent; res(b); };
+  setTimeout(()=>{ try{k.mr.stop()}catch(e){ end(); res(null); } },keep?300:0); }); }
 
 /* ================= GAME ENGINE: solo, or battle with two boards ================= */
 const stageEl=document.querySelector('#game .stage'), centerEl=stageEl.querySelector('.center'), sideL=stageEl.querySelector('.side:not(.r)'), sideR=stageEl.querySelector('.side.r');
@@ -1468,7 +1525,7 @@ async function finish(){
     $('eBars').textContent=bt?`${S.bars}×2`:S.bars; $('eWords').textContent=S.words; $('eBpm').textContent=S.bpm; $('eTakeS').textContent=blob?T('Yes'):T('No');
     const tk=$('eTake'); if(tk._url){URL.revokeObjectURL(tk._url); tk._url=null;}
     if(blob){ const url=URL.createObjectURL(blob); tk._url=url; const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
-      tk.innerHTML=`<b>${T('Your take')}</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">${T('Download your take')}</a> · ${T('it stays on your device.')}</p>`; }
+      tk.innerHTML=`<b>${T('Your take')}</b><audio controls src="${url}"></audio><p><a href="${url}" download="pull-up-${r.id}.${ext}">${T('Download your take')}</a> · ${T('it stays on your device.')}</p>${blob.silent?`<p class="tkw">${T('We didn’t hear your mic in this take. Go to Change setup, switch on REC and pick another mic.')}</p>`:''}`; }
     else tk.innerHTML=`<b>${T('Keep your next take')}</b><p>${T('Switch on <b style="color:#ff6b7f">REC</b> before you play to record your voice over the beat. Headphones sound best.')}</p>`;
     const rc=ps=>ps.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
     $('eRecap').innerHTML=bt&&!bt.same?`<p class="rh">${esc(bt.names[0])}</p>${rc(S.grid.pairs)}<p class="rh">${esc(bt.names[1])}</p>${rc(S.grids[1].pairs)}`:rc(S.grid.pairs);
