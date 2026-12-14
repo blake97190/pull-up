@@ -806,7 +806,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=2"></script>
+<script src="i18n.js?v=3"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1550,7 +1550,7 @@ const WRAPS=['That’s a wrap!','Big tune!','Pull up!','Crowd went wild!','Star 
 async function finish(){
   if(S.over) return; S.over=true; cancelAnimationFrame(raf);
   const r=S.r, bt=S.battle; react('happy',r.hype[0]); stamp(bt?(S.result==='draw'?T('Draw!'):T('{name} wins!',{name:bt.names[S.result]})):`${T('{n} bars',{n:S.bars})} · ${r.name}`); confetti();
-  recHold(false); const isVid=!!(REC&&REC.vid); if(isVid) await VID.end();
+  const isVid=!!(REC&&REC.vid); if(isVid) await VID.end(); else recHold(false);   // battle videos stay paused after the last bar
   const blob=await stopRec(true); if(scr.game.hidden) return;
   setTimeout(()=>{ if(scr.game.hidden) return; stopSeq();
     $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?`⚔ ${T('Battle')} · `:''}${S.th.e} ${T(S.th.name)} · ${T(S.lv.name)}`;
@@ -1804,6 +1804,6 @@ async function route(){
 }
 commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
-<script src="video.js?v=2"></script>
+<script src="video.js?v=3"></script>
 </body>
 </html>

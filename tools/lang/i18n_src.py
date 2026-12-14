@@ -181,8 +181,6 @@ D = {
 "No camera: the MC takes your place.": ("Sans caméra : le MC prend ta place.","Sin cámara: el MC ocupa tu lugar.","Sem câmera: o MC assume seu lugar."),
 "A vertical video for TikTok, Reels and Shorts. Your rhymes pop up as you land them.": ("Une vidéo verticale pour TikTok, Reels et Shorts. Tes rimes s’affichent quand tu les poses.","Un vídeo vertical para TikTok, Reels y Shorts. Tus rimas saltan cuando las clavas.","Um vídeo vertical para TikTok, Reels e Shorts. Suas rimas aparecem quando você encaixa."),
 "{n} bars. Land every rhyme.": ("{n} mesures. Pose chaque rime.","{n} compases. Clava cada rima.","{n} compassos. Encaixe cada rima."),
-"rhymes landed": ("rimes posées","rimas clavadas","rimas encaixadas"),
-"Your turn!": ("À toi !","¡Te toca!","Sua vez!"),
 "Your turn:": ("À toi :","Te toca:","Sua vez:"),
 "your words": ("tes mots","tus palabras","suas palavras"),
 "Your video is ready": ("Ta vidéo est prête","Tu vídeo está listo","Seu vídeo está pronto"),

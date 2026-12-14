@@ -1,12 +1,14 @@
-/* Pull Up! video takes: a 9:16 clip drawn live (camera or MC, rhyme captions, score card), mixed with voice + beat.
+/* Pull Up! video takes: a 9:16 clip drawn live (camera or MC, rhyme captions), mixed with voice + beat.
    Loaded after index.html's main script, and shares its globals (S, seq, ctx, MIC, T…). Everything is drawn in 1080x1920. */
 const VID=(()=>{
   const ok=!!(HTMLCanvasElement.prototype.captureStream&&window.MediaRecorder);
   const cv=document.createElement('canvas'), small=matchMedia('(pointer:coarse)').matches, K=small?720/1080:1;
   cv.width=1080*K; cv.height=1920*K; cv.id='vc'; const g=cv.getContext('2d',{alpha:false});
+  const SPOT=1340, shot=document.createElement('canvas'); shot.width=360; shot.height=640; let snapped=null;   // shot: cover picture, taken on a landed rhyme
   const INK='#17100b', CREAM='#fff4e0', PAL=['#ffc93c','#ff4f7b','#20c77a','#3ec5ff'], F="'Fredoka','Arial Rounded MT Bold',sans-serif";
   const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
-  let cam=null, vid=null, on=false, tok=0, raf=0, last=0, marks={}, pulls=0, streak=0, best=0, outro=0, camErr=false, poster='';
+  let cam=null, vid=null, on=false, taking=false,   // taking: from the first recorded frame to the last
+     tok=0, raf=0, last=0, marks={}, pulls=0, streak=0, best=0, camErr=false, poster='';
   const masImg=new Image();
   { const svg=mascot().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="880" height="880" ').replace(/<g class="m-idle">[\s\S]*?<\/g>/,'').replace(/<g class="m-sad">[\s\S]*?<\/g>/,'').replace(/<svg([^>]*)viewBox="0 0 220 220"/,'<svg$1viewBox="0 0 220 220" fill-rule="nonzero"');
     masImg.src='data:image/svg+xml,'+encodeURIComponent(svg); }
@@ -58,38 +60,34 @@ const VID=(()=>{
     if(m.land&&now>m.land){ const q=pop((now-m.land)/280); badge(w/2-8,-h/2+6,44*q); } g.restore();
     if(m.land&&now>m.land){ const p=(now-m.land)/750; if(p<1) for(let i=0;i<22;i++){ const an=i/22*Math.PI*2+i, d=w*.42+out(p)*(170+(i*53%130)); g.save(); g.globalAlpha=1-p; g.translate(540+Math.cos(an)*d,y+Math.sin(an)*d*.62+p*p*120); g.rotate(an+p*6); g.fillStyle=i%5?PAL[i%4]:cell.c; g.fillRect(-11,-17,22,34); g.restore(); } } }
   function play(now){ const pos=posNow(), p=Math.max(S.minB,pos), bar=Math.floor(p/4), side=sideOf(Math.min(bar,S.totalBars-1)), i=localOf(bar)-S.countIn, beat=clamp(p-Math.floor(p)), rows=S.grids[side].rows;
-    const base=i<0?0:i-i%2, A=rows[base]&&rows[base][3], B=rows[base+1]&&rows[base+1][3], col=A?A.c:PAL[0];
+    const near=rows[clamp(i,0,S.bars-1)], col=near&&near[3]?near[3].c:PAL[0];
     backdrop(now,beat,col); track(pos); head(S.r);
     if(S.battle) txt(S.battle.names[side],540,372,92,side?'#ff4f7b':'#ffc93c',{max:820});
     if(S.pulling){ g.fillStyle='rgba(23,16,11,.45)'; g.fillRect(0,0,1080,1920); g.save(); g.translate(540,960); g.save(); g.rotate(-now/160); g.strokeStyle='#ffc93c'; g.lineWidth=26; g.lineCap='round'; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,430,k*2.1,k*2.1+1.3); g.stroke(); } g.restore(); g.rotate(Math.sin(now/90)*.06-.07); txt('PULL',0,-110,270,'#ffc93c',{line:.2}); txt('UP!',0,130,270,'#ff4f7b',{line:.2}); g.restore(); bars(now,beat); return; }
-    if(i<0){ const left=4-Math.floor(p-(side*S.L+S.countIn-1)*4); txt(T('{n} bars. Land every rhyme.',{n:S.bars}),540,1130,74,CREAM,{max:860});
-      if(left<=4&&left>0){ const s=pop(beat*1.6); g.save(); g.translate(540,1340); g.scale(s,s); txt(String(left),0,0,300,PAL[left%4]); g.restore(); } else if(A) word(A,null,1340,now,false); }
-    else{ const ma=marks[key(side*S.L+S.countIn+base)], mb=marks[key(side*S.L+S.countIn+base+1)]; word(A,ma,1112,now,i%2===0); word(B,mb,1340,now,i%2===1);
-      const f=[ma,mb].reduce((v,m)=>m&&m.land&&now>m.land?Math.max(v,1-(now-m.land)/500):v,0); if(f>0){ g.save(); g.globalAlpha=f; g.lineWidth=30; g.strokeStyle=col; g.strokeRect(15,15,1050,1890); g.restore(); }
+    if(i<0){ const left=4-Math.floor(p-(side*S.L+S.countIn-1)*4);
+      if(left<=4&&left>0){ const s=pop(beat*1.6); g.save(); g.translate(540,SPOT); g.scale(s,s); txt(String(left),0,0,280,PAL[left%4]); g.restore(); } else txt(T('{n} bars. Land every rhyme.',{n:S.bars}),540,SPOT,74,CREAM,{max:860}); }
+    else{ const n=Math.min(S.bars-1,i>0&&p-bar*4<.8?i-1:i), cell=rows[n]&&rows[n][3], m=marks[key(side*S.L+S.countIn+n)];   // one word at a time, always in the same spot
+      word(cell,m,SPOT,now,true);
+      if(m&&m.land&&now>m.land+260&&snapped!==m){ snapped=m; shot.getContext('2d').drawImage(cv,0,0,360,640); }
+      const f=m&&m.land&&now>m.land?1-(now-m.land)/500:0; if(f>0){ g.save(); g.globalAlpha=f; g.lineWidth=30; g.strokeStyle=cell.c; g.strokeRect(15,15,1050,1890); g.restore(); }
       for(let k=0;k<4;k++){ const at=k===Math.floor(p)%4; g.beginPath(); g.arc(540+(k-1.5)*74,1476,at?21+(1-beat)*8:12,0,7); g.fillStyle=at?col:'rgba(255,244,224,.4)'; g.fill(); }
-      if(streak>=3){ g.save(); g.translate(190,930); g.rotate(-.12); const s=1+(1-beat)*.08; g.scale(s,s); txt('🔥 x'+streak,0,0,92,'#ffc93c',{max:300}); g.restore(); } }
+      if(streak>=3){ g.save(); g.translate(190,1130); g.rotate(-.12); const s=1+(1-beat)*.08; g.scale(s,s); txt('🔥 x'+streak,0,0,92,'#ffc93c',{max:300}); g.restore(); } }
     bars(now,beat); }
-  function finale(now){ const t=(now-outro)/1000, bt=S.battle, [l,n]=score(bt&&S.result!=='draw'?S.result:null); backdrop(now,(now/500)%1,PAL[0]); g.fillStyle=`rgba(23,16,11,${.72*out(t*3)})`; g.fillRect(0,0,1080,1920); logo(540,330,170);
-    g.save(); g.translate(540,820); const s=pop(t/.45); g.scale(s,s);
-    if(bt){ txt(S.result==='draw'?T('It’s a draw!'):T('{name} wins!',{name:bt.names[S.result]}),0,-60,190,'#ffc93c',{max:900}); txt(`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`,0,120,84,CREAM,{max:860}); }
-    else{ const c=Math.round(l*out(t/1.1)); txt(`${c}/${n}`,0,-40,330,'#ffc93c'); txt(T('rhymes landed'),0,190,92,CREAM); } g.restore();
-    if(t>.7){ const q=pop((t-.7)/.4); g.save(); g.translate(540,1260); g.scale(q,q); txt(T('Your turn!'),0,-20,120,'#ff4f7b'); font(64); const w=g.measureText('pulluprhymes.com').width+90; rr(-w/2,90,w,116,58); g.fillStyle='#ffc93c'; g.fill(); g.lineWidth=9; g.strokeStyle=INK; g.stroke(); g.fillStyle=INK; g.textAlign='center'; g.textBaseline='middle'; g.fillText('pulluprhymes.com',0,150); g.restore(); }
-    txt('♪ '+S.r.name+(S.r.file&&S.r.file.by?' · '+S.r.file.by:''),540,1552,36,CREAM,{line:.2,max:760}); bars(now,(now/500)%1); }
-  function idle(now){ const b=(now/600)%1, c={w:T('your words'),c:PAL[1]}; backdrop(now,b,PAL[0]); logo(540,200,130); const ph=now%2600; word(c,ph>900?{hit:now-(ph-900),land:now-(ph-900)}:null,1270,now,true); bars(now,b); }
-  function draw(now){ g.setTransform(K,0,0,K,0,0); g.globalAlpha=1; try{ if(outro) finale(now); else if(live()&&REC) play(now); else idle(now); }catch(e){ console.warn('video frame',e); } }
+  function idle(now){ const b=(now/600)%1, c={w:T('your words'),c:PAL[1]}; backdrop(now,b,PAL[0]); logo(540,200,130); const ph=now%2600; word(c,ph>900?{hit:now-(ph-900),land:now-(ph-900)}:null,SPOT,now,true); bars(now,b); }
+  function draw(now){ g.setTransform(K,0,0,K,0,0); g.globalAlpha=1; try{ if(!taking) idle(now); else if(live()) play(now); else { backdrop(now,0,PAL[0]); logo(540,178,104); } }catch(e){ console.warn('video frame',e); } }
   function loop(now){ if(!on) return; raf=requestAnimationFrame(loop); if(now-last<31) return; last=now; draw(performance.now()); }
 
   const self={ ok, cv, draw, score, get marks(){return marks}, get best(){return best}, get poster(){return poster}, get hasCam(){return !!cam}, get camErr(){return camErr},
-    async open(){ if(on){ self.place(); return; } on=true; outro=0; const t=++tok; self.place(); last=0; raf=requestAnimationFrame(loop); if(SEL.cam!==false) await self.camera(true); if(t!==tok) return; },
+    async open(){ if(on){ self.place(); return; } on=true; const t=++tok; self.place(); last=0; raf=requestAnimationFrame(loop); if(SEL.cam!==false) await self.camera(true); if(t!==tok) return; },
     async camera(want){ if(!want){ if(cam) cam.getTracks().forEach(x=>x.stop()); cam=null; vid=null; camErr=false; return; } if(cam) return; const t=tok; camErr=false;
       try{ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:small?1280:1920},height:{ideal:small?720:1080},frameRate:{ideal:30}}}); if(t!==tok||!on||SEL.cam===false){ s.getTracks().forEach(x=>x.stop()); return; }
         cam=s; vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.srcObject=s; await vid.play().catch(()=>{}); }catch(e){ camErr=true; } },
-    close(){ if(!on) return; on=false; tok++; cancelAnimationFrame(raf); self.camera(false); cv.remove(); },
+    close(){ taking=false; if(!on) return; on=false; tok++; cancelAnimationFrame(raf); self.camera(false); cv.remove(); },
     place(){ const el=$('game').hidden?$('vidPrev'):$('vidGame'); if(cv.parentNode!==el) el.append(cv); },
-    start(){ marks={}; streak=0; best=0; pulls=0; outro=0; },
+    start(){ taking=true; marks={}; streak=0; best=0; pulls=0; snapped=null; },
     recorder(audio){ const st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...audio.getAudioTracks()]), mimeType=TYPES.find(t=>MediaRecorder.isTypeSupported(t)); draw(performance.now());
       return new MediaRecorder(st,{mimeType,videoBitsPerSecond:small?4500000:8000000,audioBitsPerSecond:192000}); },
-    async end(){ outro=performance.now(); await new Promise(r=>setTimeout(r,2600)); poster=cv.toDataURL('image/jpeg',.8); await new Promise(r=>setTimeout(r,400)); } };
+    async end(){ await new Promise(r=>setTimeout(r,400)); if(!snapped) shot.getContext('2d').drawImage(cv,0,0,360,640); poster=shot.toDataURL('image/jpeg',.85); } };
   return self;
 })();
 
