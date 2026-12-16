@@ -556,6 +556,12 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
 .take.vt video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}
 .take.vt b{font-size:26px;line-height:1.1}.take.vt p{margin:6px 0 0}
 .vbtns{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.take .vk{margin:16px 0 8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.apps{display:flex;flex-wrap:wrap;gap:6px 4px}
+.apps button{display:grid;justify-items:center;gap:6px;width:70px;background:none;border:0;padding:4px 0;color:var(--cream);font:600 11.5px/1.1 var(--f-body);cursor:pointer}
+.apps i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;box-shadow:0 0 0 2px rgba(255,244,224,.14);transition:transform .15s}
+.apps button:hover i,.apps button:focus-visible i{transform:translateY(-3px) scale(1.05)}
+.take .vtip{color:var(--mango);margin:10px 0 0}
 .take .vbtns a{color:var(--bi,var(--bg));text-decoration:none}
 .take .vcap{border-left:3px solid var(--line);padding-left:10px;color:var(--cream);overflow-wrap:anywhere}
 @media (max-width:760px){#game.vid .hint{display:none}#game.vid .stage{padding-bottom:190px;align-items:start}}
@@ -806,7 +812,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1307,7 +1313,7 @@ let S=null, seq=null, raf=0;
 const lat=()=>ctx?(ctx.outputLatency||ctx.baseLatency||0):0;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 const PAIRC=['#ff8a1f','#3ec5ff','#ffc93c','#20c77a','#ff4f7b','#fff4e0'];
-function rhymeFor(key,used){ const all=[...BOOK[key].full]; const pool=all.slice(0,14).filter(w=>!used.has(w)&&w.length<=9);
+function rhymeFor(key,used){ const all=[...((BOOK[key]||{}).full||[])]; if(!all.length) return '…'; /* rhymes for this language still loading */ const pool=all.slice(0,14).filter(w=>!used.has(w)&&w.length<=9);
   const w=pool.length?pool[Math.random()*pool.length|0]:(all.find(x=>!used.has(x))||all[0]); used.add(w); return w; }
 function buildGrid(th,r,fill,bars){
   const drawn=drawPairs(th,r,Math.floor(bars/2),true), pairs=[];
@@ -1323,7 +1329,7 @@ function buildGrid(th,r,fill,bars){
 
 /* microphone: opened when REC is switched on, so the level shows before the round starts.
    Echo cancelling and noise removal are off: they're made for calls and strip a voice that sits on top of music. */
-let MIC=null, micTok=0, micErr='';
+let MIC=null, micTok=0, micErr=''; const BEAT=.32;   // beat level in takes; the voice is brought to about twice that
 const SILENT=.003;
 async function openMic(){
   if(MIC) return true; const tok=++micTok; micErr=''; initAudio();
@@ -1342,7 +1348,8 @@ async function openMic(){
   m.timer=setInterval(()=>{ an.getFloatTimeDomainData(buf); let e=0; for(const x of buf) e+=x*x; const v=Math.sqrt(e/buf.length);
     m.v=v; m.floor=Math.min(v,m.floor*1.002);   // floor: how loud the room is between words
     m.max=Math.max(m.max,v); m.env=v>m.env?m.env+(v-m.env)*.35:m.env*.995;
-    if(m.env>SILENT) gain.gain.setTargetAtTime(Math.min(14,Math.max(.8,.16/m.env)),ctx.currentTime,.25);   // bring quiet and loud voices to the same level
+    if(m.env>SILENT) gain.gain.setTargetAtTime(Math.min(24,Math.max(1,.3/m.env)),ctx.currentTime,.25);
+    if(REC) REC.beat.gain.setTargetAtTime(v>Math.max(.008,m.floor*3)?BEAT*.62:BEAT,ctx.currentTime,v>Math.max(.008,m.floor*3)?.03:.35);   // the beat dips while you rap   // bring quiet and loud voices to the same level
     const lv=Math.min(1,Math.sqrt(v)*2.2), quiet=m.max<SILENT&&ctx.currentTime-m.t0>4;
     $('micLv').style.transform=`scaleX(${lv})`; $('gRec').style.setProperty('--lv',lv);
     const g='● '+(quiet?T('Mic is silent'):'REC'); if($('gRec').textContent!==g) $('gRec').textContent=g;
@@ -1374,9 +1381,9 @@ async function startRec(){
   if(!await openMic()) return false;
   try{ const dest=ctx.createMediaStreamDestination(), mix=ctx.createDynamicsCompressor(), beat=ctx.createGain(), late=ctx.createDelay(1);
     mix.threshold.value=-6; mix.ratio.value=12; mix.attack.value=.002; mix.release.value=.12; mix.connect(dest);
-    beat.gain.value=.5; late.delayTime.value=Math.min(.9,lat()+.015); master.connect(late); late.connect(beat); beat.connect(mix);
+    beat.gain.value=BEAT; late.delayTime.value=Math.min(.9,lat()+.015); master.connect(late); late.connect(beat); beat.connect(mix);
     MIC.out.connect(mix); MIC.max=0; MIC.t0=ctx.currentTime;
-    if(SEL.vid){ await VID.open(); VID.start(); }
+    let ears=null; if(SEL.vid){ const vd=ctx.createMediaStreamDestination(); MIC.out.connect(vd); ears=vd.stream.getAudioTracks()[0]; await VID.open(); VID.start(ears); }
     const mr=SEL.vid?VID.recorder(dest.stream):new MediaRecorder(dest.stream,{audioBitsPerSecond:192000}); const chunks=[]; mr.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); }; mr.start(1000);
     REC={late,beat,mix,mr,chunks,vid:!!SEL.vid}; return true;
   }catch(e){ REC=null; closeMic(); return false; }
@@ -1451,7 +1458,7 @@ function endOfRun(){
     runFrom(S.L,ctx.currentTime+.5); return;
   }
   if(S.src){try{S.src.stop()}catch(e){} S.src=null;} if(seq){clearInterval(seq.timer); seq.done=true;} killBus();
-  S.voting=true; $('pullBtn').disabled=true; recHold(true); roundVote();
+  S.voting=true; $('pullBtn').disabled=true; if(REC&&REC.vid) VID.settle().then(()=>{ if(S&&S.voting) recHold(true); }); else recHold(true); roundVote();
 }
 function roundVote(){
   const bt=S.battle, k=S.round, decider=k>=bt.rounds;
@@ -1804,6 +1811,6 @@ async function route(){
 }
 commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
-<script src="video.js?v=3"></script>
+<script src="video.js?v=6"></script>
 </body>
 </html>

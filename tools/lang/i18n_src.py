@@ -174,6 +174,13 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Next": ("Ensuite","Luego","Depois"),
+"Share it on": ("Partage-la sur","Compártelo en","Compartilhe no"),
+"Send": ("Envoyer","Enviar","Enviar"),
+"Pick {app} in the list that opens. The caption is copied, paste it there.": ("Choisis {app} dans la liste qui s’ouvre. La légende est copiée, colle-la là-bas.","Elige {app} en la lista que se abre. El texto está copiado, pégalo allí.","Escolha {app} na lista que abrir. A legenda foi copiada, cole lá."),
+"Sharing didn’t open here, so the video is downloading instead.": ("Le partage ne s’ouvre pas ici, la vidéo se télécharge à la place.","Aquí no se abre el menú para compartir, así que el vídeo se descarga.","O compartilhamento não abriu aqui, então o vídeo está sendo baixado."),
+"Your video is downloading. Upload it on the {app} page that just opened. The caption is copied, paste it there.": ("Ta vidéo se télécharge. Mets-la en ligne sur la page {app} qui vient de s’ouvrir. La légende est copiée, colle-la là-bas.","Tu vídeo se está descargando. Súbelo en la página de {app} que se acaba de abrir. El texto está copiado, pégalo allí.","Seu vídeo está sendo baixado. Envie na página do {app} que acabou de abrir. A legenda foi copiada, cole lá."),
+"Your video is downloading. Send it from your downloads to anyone you like.": ("Ta vidéo se télécharge. Envoie-la depuis tes téléchargements à qui tu veux.","Tu vídeo se está descargando. Envíalo desde tus descargas a quien quieras.","Seu vídeo está sendo baixado. Envie dos seus downloads para quem quiser."),
 "VIDEO": ("VIDÉO","VÍDEO","VÍDEO"),
 "Turn camera on": ("Activer la caméra","Activar la cámara","Ligar a câmera"),
 "Turn camera off": ("Couper la caméra","Apagar la cámara","Desligar a câmera"),
