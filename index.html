@@ -1342,8 +1342,9 @@ async function openMic(){
   if(tok!==micTok){ stream.getTracks().forEach(t=>t.stop()); return !!MIC; }
   if(ctx.state!=='running') ctx.resume();
   const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(), hp=ctx.createBiquadFilter(), gain=ctx.createGain(), out=ctx.createDynamicsCompressor();
-  an.fftSize=2048; hp.type='highpass'; hp.frequency.value=90; gain.gain.value=3; out.threshold.value=-20; out.ratio.value=3; out.attack.value=.005; out.release.value=.15;
-  src.connect(an); src.connect(hp); hp.connect(gain); gain.connect(out);
+  an.fftSize=2048; hp.type='highpass'; hp.frequency.value=110; gain.gain.value=3; out.threshold.value=-20; out.ratio.value=3; out.attack.value=.005; out.release.value=.15;
+  const pres=ctx.createBiquadFilter(), mud=ctx.createBiquadFilter(); pres.type='peaking'; pres.frequency.value=3200; pres.Q.value=.9; pres.gain.value=4; mud.type='peaking'; mud.frequency.value=300; mud.Q.value=1; mud.gain.value=-3;   // clearer words: less boom, more presence
+  src.connect(an); src.connect(hp); hp.connect(mud); mud.connect(pres); pres.connect(gain); gain.connect(out);
   const buf=new Float32Array(an.fftSize), m={stream,src,gain,out,v:0,floor:1,max:0,env:0,t0:ctx.currentTime};
   m.timer=setInterval(()=>{ an.getFloatTimeDomainData(buf); let e=0; for(const x of buf) e+=x*x; const v=Math.sqrt(e/buf.length);
     m.v=v; m.floor=Math.min(v,m.floor*1.002);   // floor: how loud the room is between words
@@ -1811,6 +1812,6 @@ async function route(){
 }
 commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
-<script src="video.js?v=6"></script>
+<script src="video.js?v=7"></script>
 </body>
 </html>

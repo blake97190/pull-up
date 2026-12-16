@@ -4,7 +4,7 @@ const VID=(()=>{
   const ok=!!(HTMLCanvasElement.prototype.captureStream&&window.MediaRecorder);
   const cv=document.createElement('canvas'), small=matchMedia('(pointer:coarse)').matches, K=small?720/1080:1;
   cv.width=1080*K; cv.height=1920*K; cv.id='vc'; const g=cv.getContext('2d',{alpha:false});
-  const SPOT=1470, NEXT=1606, DOTS=1340, shot=document.createElement('canvas'); shot.width=360; shot.height=640; let snapped=null;   // shot: cover picture, taken on a landed rhyme
+  const SPOT=1650, NEXT=1778, DOTS=1520, shot=document.createElement('canvas'); shot.width=360; shot.height=640; let snapped=null;   // shot: cover picture, taken on a landed rhyme
   const INK='#17100b', CREAM='#fff4e0', PAL=['#ffc93c','#ff4f7b','#20c77a','#3ec5ff'], F="'Fredoka','Arial Rounded MT Bold',sans-serif";
   const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
   let cam=null, vid=null, on=false, taking=false,   // taking: from the first recorded frame to the last
@@ -72,15 +72,15 @@ const VID=(()=>{
     }else{ g.fillStyle='#261a11'; g.fillRect(0,0,1080,1920); g.save(); g.translate(540,760); g.rotate(now/9000); g.fillStyle=col; g.globalAlpha=.16; for(let i=0;i<12;i++){ g.beginPath(); g.moveTo(0,0); g.arc(0,0,1600,i*Math.PI/6,i*Math.PI/6+Math.PI/12); g.closePath(); g.fill(); } g.restore();
       if(masImg.complete&&masImg.naturalWidth){ const b=(1-beat)*.05, w=880*(1+b), h=880*(1-b*.6); g.drawImage(masImg,540-w/2,1100-h,w,h); } }
     let a=g.createLinearGradient(0,0,0,420); a.addColorStop(0,'rgba(23,16,11,.78)'); a.addColorStop(1,'rgba(23,16,11,0)'); g.fillStyle=a; g.fillRect(0,0,1080,420);
-    a=g.createLinearGradient(0,880,0,1920); a.addColorStop(0,'rgba(23,16,11,0)'); a.addColorStop(.45,'rgba(23,16,11,.62)'); a.addColorStop(1,'rgba(23,16,11,.95)'); g.fillStyle=a; g.fillRect(0,880,1080,1040); }
-  function bars(now,beat){ const n=30, w=1080/n, v=MIC?Math.min(1,Math.sqrt(MIC.v)*2.2):.2; for(let i=0;i<n;i++){ const h=24+150*(.25*(1-beat)+.75*v)*(.35+.65*Math.abs(Math.sin(i*1.7+now/170)*Math.cos(i*.6-now/310))); g.fillStyle=PAL[i%4]; rr(i*w+5,1920-h,w-10,h+20,9); g.fill(); } }
+    a=g.createLinearGradient(0,1300,0,1920); a.addColorStop(0,'rgba(23,16,11,0)'); a.addColorStop(.4,'rgba(23,16,11,.6)'); a.addColorStop(1,'rgba(23,16,11,.92)'); g.fillStyle=a; g.fillRect(0,1300,1080,620); }
+  function bars(now,beat){ const n=30, w=1080/n, v=MIC?Math.min(1,Math.sqrt(MIC.v)*2.2):.2; for(let i=0;i<n;i++){ const h=16+64*(.25*(1-beat)+.75*v)*(.35+.65*Math.abs(Math.sin(i*1.7+now/170)*Math.cos(i*.6-now/310))); g.fillStyle=PAL[i%4]; rr(i*w+5,1920-h,w-10,h+20,9); g.fill(); } }
   function head(r){ logo(540,178,104); txt('pulluprhymes.com',540,262,36,CREAM,{line:.2}); 
     const t='♪ '+r.name+(r.file&&r.file.by?' · '+r.file.by:''); txt(t,540,318,34,CREAM,{line:.2,max:760}); }
   function cross(x,y,s){ g.beginPath(); g.arc(x,y,s,0,7); g.fillStyle='#e0263f'; g.fill(); g.lineWidth=s*.22; g.strokeStyle=INK; g.stroke(); g.beginPath(); g.moveTo(x-s*.36,y-s*.36); g.lineTo(x+s*.36,y+s*.36); g.moveTo(x+s*.36,y-s*.36); g.lineTo(x-s*.36,y+s*.36); g.lineWidth=s*.26; g.lineCap='round'; g.strokeStyle='#fff'; g.stroke(); }
   function badge(x,y,s){ g.beginPath(); g.arc(x,y,s,0,7); g.fillStyle='#20c77a'; g.fill(); g.lineWidth=s*.22; g.strokeStyle=INK; g.stroke(); g.beginPath(); g.moveTo(x-s*.42,y+s*.02); g.lineTo(x-s*.1,y+s*.36); g.lineTo(x+s*.46,y-s*.34); g.lineWidth=s*.26; g.lineCap='round'; g.strokeStyle='#fff'; g.stroke(); }
   function word(cell,m,y,now,cur){ if(!cell) return; const hit=m&&m.hit, t=hit?(now-m.hit)/320:-1, label=cell.q?(m&&m.land?'🔥':m&&m.miss?'✗':hit?'…':'? ? ?'):cell.w.toUpperCase();
-    if(!hit){ g.save(); g.globalAlpha=cur?1:.62; txt(label,540,y,cur?128:96,cell.q?cell.c:CREAM,{max:800}); g.restore(); return; }
-    const s=pop(t), size=fit(label,760,150), w=g.measureText(label).width+90, h=size*1.32; g.save(); g.translate(540,y); g.scale(s,s); g.rotate(m.land?Math.sin(clamp(t)*9)*.03*(1-clamp(t)):0); if(m.miss&&now>m.miss){ const q=clamp((now-m.miss)/350); g.translate(Math.sin(q*Math.PI*6)*16*(1-q),0); }
+    if(!hit){ g.save(); g.globalAlpha=cur?1:.62; txt(label,540,y,cur?112:90,cell.q?cell.c:CREAM,{max:800}); g.restore(); return; }
+    const s=pop(t), size=fit(label,760,128), w=g.measureText(label).width+80, h=size*1.3; g.save(); g.translate(540,y); g.scale(s,s); g.rotate(m.land?Math.sin(clamp(t)*9)*.03*(1-clamp(t)):0); if(m.miss&&now>m.miss){ const q=clamp((now-m.miss)/350); g.translate(Math.sin(q*Math.PI*6)*16*(1-q),0); }
     rr(-w/2,-h/2+12,w,h,38); g.fillStyle=INK; g.fill(); rr(-w/2,-h/2,w,h,38); g.fillStyle=m.miss?'#8a8079':cell.c; g.fill(); g.lineWidth=9; g.strokeStyle=INK; g.stroke();
     font(size); g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=INK; g.fillText(label,0,size*.05); g.globalAlpha=1;
     if(m.land&&now>m.land){ const q=pop((now-m.land)/280); badge(w/2-8,-h/2+6,44*q); } if(m.miss&&now>m.miss) cross(w/2-8,-h/2+6,44*pop((now-m.miss)/280)); g.restore();
@@ -91,7 +91,7 @@ const VID=(()=>{
     if(S.battle) txt(S.battle.names[side],540,410,88,side?'#ff4f7b':'#ffc93c',{max:820});
     if(S.pulling){ g.fillStyle='rgba(23,16,11,.45)'; g.fillRect(0,0,1080,1920); g.save(); g.translate(540,960); g.save(); g.rotate(-now/160); g.strokeStyle='#ffc93c'; g.lineWidth=26; g.lineCap='round'; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,430,k*2.1,k*2.1+1.3); g.stroke(); } g.restore(); g.rotate(Math.sin(now/90)*.06-.07); txt('PULL',0,-110,270,'#ffc93c',{line:.2}); txt('UP!',0,130,270,'#ff4f7b',{line:.2}); g.restore(); bars(now,beat); return; }
     if(i<0){ const left=4-Math.floor(p-(side*S.L+S.countIn-1)*4);
-      if(left<=4&&left>0){ const s=pop(beat*1.6); g.save(); g.translate(540,SPOT); g.scale(s,s); txt(String(left),0,0,280,PAL[left%4]); g.restore(); } else txt(T('{n} bars. Land every rhyme.',{n:S.bars}),540,SPOT,74,CREAM,{max:860}); }
+      if(left<=4&&left>0){ const s=pop(beat*1.6); g.save(); g.translate(540,SPOT); g.scale(s,s); txt(String(left),0,0,200,PAL[left%4]); g.restore(); } else txt(T('{n} bars. Land every rhyme.',{n:S.bars}),540,SPOT,74,CREAM,{max:860}); }
     else{ const into=p-bar*4, pm=i>0&&marks[key(side*S.L+S.countIn+i-1)], pmv=pm&&(pm.land||pm.miss);
       const hold=i>0&&(into<.8||(into<2&&(!pmv||now-pmv<500)));   // keep the last word up until its ✓ / ✗ shows, but never later than 1 beat before the next rhyme
       const n=Math.min(S.bars-1,hold?i-1:i), cell=rows[n]&&rows[n][3], m=marks[key(side*S.L+S.countIn+n)];   // one word at a time, in the same low spot
