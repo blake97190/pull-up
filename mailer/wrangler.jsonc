@@ -2,6 +2,6 @@
   "name": "pull-up-mailer",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "send_email": [{ "name": "EMAIL" }],
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true
 }

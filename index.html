@@ -1780,7 +1780,7 @@ $('subForm').addEventListener('submit',e=>{
   sfErr('');
   const fd=new FormData(); fd.append('title',$('sfTitle').value.trim()||SF.file.name.replace(/\.[^.]+$/,'').slice(0,80)); fd.append('genre',$('sfCat').value); if($('sfCat').value==='custom') fd.append('custom_genre',newCat);
   fd.append('artist',artist); fd.append('bpm',bpm); fd.append('offset',SF.offset||0); fd.append('instagram',$('sfIg').value); fd.append('buy',$('sfBuy').value);
-  fd.append('link',$('sfLink').value); fd.append('real_name',$('sfName').value); fd.append('contact',$('sfMail').value); fd.append('rights','yes'); fd.append('audio',SF.file);
+  fd.append('link',$('sfLink').value); fd.append('real_name',$('sfName').value); fd.append('contact',$('sfMail').value); fd.append('rights','yes'); fd.append('lang',LANG); fd.append('audio',SF.file);
   const go=$('sfGo'), done=()=>{ go.disabled=false; go.textContent='Submit my beat'; }; go.disabled=true; go.textContent='Uploading…';
   const x=new XMLHttpRequest(); x.open('POST',API+'/api/beats');
   x.upload.onprogress=ev=>{ if(ev.lengthComputable) go.textContent=`Uploading… ${Math.round(ev.loaded/ev.total*100)}%`; };

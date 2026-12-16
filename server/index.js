@@ -13,7 +13,8 @@ const DATA_DIR = process.env.DATA_DIR || './data';
 const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').toLowerCase();
+const ADMINS = (process.env.ADMIN_EMAIL || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);   // comma list: each can log in and gets new-beat emails
+const ADMIN_EMAIL = ADMINS.join(',');
 const SITE = process.env.SITE_URL || 'https://pulluprhymes.com';
 const MAILER_URL = process.env.MAILER_URL || '', MAILER_KEY = process.env.MAILER_KEY || '';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://blake97190.github.io,http://localhost:8781').split(',').map(s => s.trim());
@@ -98,6 +99,34 @@ const shell = (title, body) => `<!doctype html><html><body style="margin:0;backg
 <p style="font-size:12px;color:#8a7560;margin:16px 0 0">Pull Up! · <a href="${SITE}" style="color:#8a7560">pulluprhymes.com</a></p></td></tr></table></body></html>`;
 const btn = (href, label, bg = '#ff4f7b', fg = '#ffffff') => `<a href="${href}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;margin:4px">${label}</a>`;
 
+// email to the producer right after they submit (no link to click: keeps it out of spam folders)
+const CONFIRM = {
+  en: { subject: t => `🎧 We got your beat: ${t}`, title: 'Beat received',
+    body: (t, a) => `<p style="font-size:22px;font-weight:800;margin:0 0 10px">Your beat is in, ${a}! 🔥</p>
+<p><b>${t}</b> just landed in the Pull Up! inbox. We're listening to it now.</p>
+<p>Once we approve it, it goes live in the game and rappers can start spitting on it. We'll email you the moment that happens.</p>
+<p style="margin-top:18px">Keep cooking,<br>The Pull Up! crew</p>`,
+    text: t => `Your beat "${t}" is in the Pull Up! inbox. Once we approve it, it goes live in the game, and we'll email you the moment that happens. Keep cooking! The Pull Up! crew` },
+  fr: { subject: t => `🎧 On a bien reçu ton beat : ${t}`, title: 'Beat reçu',
+    body: (t, a) => `<p style="font-size:22px;font-weight:800;margin:0 0 10px">Ton beat est arrivé, ${a} ! 🔥</p>
+<p><b>${t}</b> vient d’arriver chez Pull Up!. On l’écoute en ce moment.</p>
+<p>Dès qu’on le valide, il passe en ligne dans le jeu et les rappeurs peuvent poser dessus. On t’envoie un email à ce moment-là.</p>
+<p style="margin-top:18px">Continue à produire,<br>L’équipe Pull Up!</p>`,
+    text: t => `Ton beat "${t}" est bien arrivé chez Pull Up!. Dès qu'on le valide, il passe en ligne dans le jeu et on t'envoie un email. Continue à produire ! L'équipe Pull Up!` },
+  es: { subject: t => `🎧 Recibimos tu beat: ${t}`, title: 'Beat recibido',
+    body: (t, a) => `<p style="font-size:22px;font-weight:800;margin:0 0 10px">¡Tu beat ya está aquí, ${a}! 🔥</p>
+<p><b>${t}</b> acaba de llegar a Pull Up!. Lo estamos escuchando.</p>
+<p>En cuanto lo aprobemos, sale en el juego y los raperos podrán rapear sobre él. Te escribimos en ese momento.</p>
+<p style="margin-top:18px">Sigue produciendo,<br>El equipo de Pull Up!</p>`,
+    text: t => `Tu beat "${t}" ya llegó a Pull Up!. En cuanto lo aprobemos, sale en el juego y te escribimos. ¡Sigue produciendo! El equipo de Pull Up!` },
+  pt: { subject: t => `🎧 Recebemos seu beat: ${t}`, title: 'Beat recebido',
+    body: (t, a) => `<p style="font-size:22px;font-weight:800;margin:0 0 10px">Seu beat chegou, ${a}! 🔥</p>
+<p><b>${t}</b> acabou de chegar no Pull Up!. Estamos ouvindo agora.</p>
+<p>Assim que aprovarmos, ele entra no jogo e os rappers podem rimar nele. A gente te avisa por email na hora.</p>
+<p style="margin-top:18px">Continue produzindo,<br>Equipe Pull Up!</p>`,
+    text: t => `Seu beat "${t}" chegou no Pull Up!. Assim que aprovarmos, ele entra no jogo e a gente te avisa por email. Continue produzindo! Equipe Pull Up!` },
+};
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // ---- accounts
@@ -151,7 +180,9 @@ app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
     [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip, customGenre || null]);
   res.json({ id: r.rows[0].id, status: 'pending' });
-  if (ADMIN_EMAIL) sendMail(ADMIN_EMAIL, `New beat to review: ${title} by ${artist}`,
+  const L = ({ fr: 'fr', es: 'es', pt: 'pt' })[clean(b.lang, 5)] || 'en', C = CONFIRM[L];
+  sendMail(clean(b.contact, 120), C.subject(title), shell(C.title, C.body(H(title), H(artist))), C.text(title));
+  if (ADMIN_EMAIL) sendMail(ADMINS, `New beat to review: ${title} by ${artist}`,
     shell('New beat', `<p style="font-size:20px;font-weight:800;margin:0 0 8px">New beat in the inbox 🎧</p>
 <p><b>${H(title)}</b> by <b>${H(artist)}</b> · ${H(genre === 'custom' ? customGenre + ' (new category)' : genre)} · ${Math.round(bpm)} BPM</p>
 <p style="text-align:center;margin:22px 0 6px">${btn(SITE + '/admin.html', 'Review it', '#ffc93c', '#17100b')}</p>`),
@@ -192,11 +223,11 @@ app.post('/api/beats/:id/vote', async (req, res) => {
 app.post('/api/admin/login', limit('adminlogin', 5, 900e3), async (req, res) => {
   const email = clean(req.body?.email, 120).toLowerCase();
   res.json({ ok: true }); // same answer whatever the email, so it can't be probed
-  if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) return;
+  if (!ADMINS.includes(email)) return;
   const t = 'lnk_' + crypto.randomBytes(24).toString('hex');
   await q("INSERT INTO admin_links(token, expires) VALUES($1, now() + interval '20 minutes')", [sha(t)]);
   const link = `${SITE}/admin.html#login=${t}`;
-  await sendMail(ADMIN_EMAIL, 'Your Pull Up! admin login link',
+  await sendMail(email, 'Your Pull Up! admin login link',
     shell('Admin login', `<p>Tap to open the beat inbox. The link works once, for 20 minutes.</p><p style="text-align:center;margin:22px 0">${btn(link, 'Open the beat inbox', '#ffc93c', '#17100b')}</p><p style="font-size:13px;color:#cbb59a">Didn’t ask for this? Ignore it, nothing happens.</p>`),
     `Open the Pull Up! beat inbox (works once, 20 minutes): ${link}`);
 });
