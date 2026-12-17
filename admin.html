@@ -34,6 +34,7 @@ input,select,button{font:inherit;color:inherit}
 .dots i.on{background:var(--mango)}.dots i.on:first-child{background:var(--hib)}
 .err{color:#ff9db0;font-weight:700;min-height:1.3em}
 .help{font-size:14px;color:var(--mute);max-width:46rem}
+.cv{float:right;width:84px;height:84px;object-fit:cover;border-radius:12px;margin:0 0 8px 12px;background:#2a1d14}
 </style>
 </head>
 <body>
@@ -82,10 +83,13 @@ async function boot(){
   gate(); if(TOK) load();
 }
 $('tabs').onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; TAB=b.dataset.s; [...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b)); paint(); };
+const COVS={};
+async function covers(){ for(const im of document.querySelectorAll('img[data-cov]')){ const id=im.dataset.cov;   // pending covers aren't public, so fetch them with the admin session
+  try{ if(!COVS[id]) COVS[id]=URL.createObjectURL(await (await call(`/api/beats/${id}/cover`,{raw:true})).blob()); im.src=COVS[id]; }catch(e){ im.remove(); } } }
 function paint(){
   const list=BEATS.filter(b=>b.status===TAB);
   $('list').innerHTML=list.length?list.map(b=>`<div class="beat" data-id="${b.id}">
-    <h3>${esc(b.title)}<span class="st ${b.status}">${b.status==='pending'?'Waiting':b.status==='approved'?'Live':'Rejected'}</span></h3>
+    ${b.cover?`<img class="cv" data-cov="${b.id}" alt="Cover of ${esc(b.title)}">`:''}<h3>${esc(b.title)}<span class="st ${b.status}">${b.status==='pending'?'Waiting':b.status==='approved'?'Live':'Rejected'}</span></h3>
     <div class="meta">${esc(b.artist)} · ${b.genre==='custom'?`New category: <b>${esc(b.genre_name)}</b>`:GENRES[b.genre]||esc(b.genre)} · ♥ ${b.votes} · ${(b.size/1048576).toFixed(1)} MB · sent ${new Date(b.created).toLocaleDateString()}
       ${b.instagram?` · <a href="${esc(b.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}${b.buy?` · <a href="${esc(b.buy)}" target="_blank" rel="noopener">Buy link</a>`:''}${b.link?` · <a href="${esc(b.link)}" target="_blank" rel="noopener">Other link</a>`:''}
       ${b.real_name||b.contact?`<br>Private: ${esc(b.real_name)} ${esc(b.contact)}`:''}</div>
@@ -105,6 +109,7 @@ function paint(){
       ${b.status!=='rejected'?'<button class="btn" data-a="reject" type="button">Reject</button>':''}
       <button class="btn r" data-a="del" type="button">Delete</button>
     </div></div>`).join(''):'<p class="mute">Nothing here.</p>';
+  covers();
 }
 function stop(){ if(!play) return; try{play.src.stop()}catch(e){} clearInterval(play.timer); cancelAnimationFrame(play.raf); play.el.querySelector('[data-a=play]').textContent='▶ Play with clicks'; play.el.querySelectorAll('.dots i').forEach(i=>i.classList.remove('on')); play=null; }
 function click(t,accent){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=accent?1800:1100; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(accent?.5:.3,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.06); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+.07); }

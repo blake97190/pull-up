@@ -12,6 +12,8 @@ const PORT = process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || './data';
 const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
+const COVER_DIR = path.join(DATA_DIR, 'covers');
+fs.mkdirSync(COVER_DIR, { recursive: true });
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const ADMINS = (process.env.ADMIN_EMAIL || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);   // comma list: each can log in and gets new-beat emails
 const ADMIN_EMAIL = ADMINS.join(',');
@@ -34,6 +36,8 @@ CREATE TABLE IF NOT EXISTS beats(
   file TEXT NOT NULL, mime TEXT, size INT, status TEXT DEFAULT 'pending', ip TEXT, created_at TIMESTAMPTZ DEFAULT now());
 ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS custom_genre TEXT;
 ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ;
+ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS cover TEXT;
+ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS cover_mime TEXT;
 CREATE TABLE IF NOT EXISTS admin_links(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL, used BOOLEAN DEFAULT false);
 CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL);
 CREATE TABLE IF NOT EXISTS votes(
@@ -156,17 +160,27 @@ app.get('/api/me', async (req, res) => { const u = await userFrom(req); u ? res.
 app.post('/api/logout', async (req, res) => { const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, ''); if (t) await q('DELETE FROM sessions WHERE token=$1', [t]); res.json({ ok: true }); });
 
 // ---- beats
-const upload = multer({
-  storage: multer.diskStorage({ destination: AUDIO_DIR, filename: (req, f, cb) => cb(null, crypto.randomBytes(12).toString('hex') + (path.extname(f.originalname).toLowerCase().match(/^\.(mp3|wav|m4a|aac|ogg)$/) ? path.extname(f.originalname).toLowerCase() : '.mp3')) }),
-  limits: { fileSize: 25 * 1024 * 1024, files: 1 },
-  fileFilter: (req, f, cb) => cb(null, /^audio\//.test(f.mimetype) || /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.originalname)),
-});
+const IMG = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
+const upload = multer({   // audio (required) + cover image (optional)
+  storage: multer.diskStorage({
+    destination: (req, f, cb) => cb(null, f.fieldname === 'cover' ? COVER_DIR : AUDIO_DIR),
+    filename: (req, f, cb) => cb(null, crypto.randomBytes(12).toString('hex') + (f.fieldname === 'cover' ? IMG[f.mimetype] : (path.extname(f.originalname).toLowerCase().match(/^\.(mp3|wav|m4a|aac|ogg)$/) ? path.extname(f.originalname).toLowerCase() : '.mp3'))) }),
+  limits: { fileSize: 25 * 1024 * 1024, files: 2 },
+  fileFilter: (req, f, cb) => cb(null, f.fieldname === 'cover' ? !!IMG[f.mimetype] : f.fieldname === 'audio' && (/^audio\//.test(f.mimetype) || /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.originalname))),
+}).fields([{ name: 'audio', maxCount: 1 }, { name: 'cover', maxCount: 1 }]);
+function realImage(file, mime) {   // the bytes must match the type, so nothing else is served as an image
+  try { const fd = fs.openSync(file, 'r'), h = Buffer.alloc(12); fs.readSync(fd, h, 0, 12, 0); fs.closeSync(fd);
+    return mime === 'image/png' ? h.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+      : mime === 'image/jpeg' ? h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff
+      : mime === 'image/webp' ? h.toString('latin1', 0, 4) === 'RIFF' && h.toString('latin1', 8, 12) === 'WEBP' : false;
+  } catch { return false; } }
 const pub = (b, mine) => ({ id: b.id, title: b.title, genre: b.genre, genre_name: b.genre === 'custom' ? b.custom_genre : null, artist: b.artist, instagram: b.instagram, link: b.link, buy: b.buy_link,
-  bpm: b.bpm, offset: b.beat_offset, votes: Number(b.votes || 0), voted: !!(mine && mine.has(b.id)), audio: `/api/beats/${b.id}/audio`, created: b.created_at });
+  bpm: b.bpm, offset: b.beat_offset, votes: Number(b.votes || 0), voted: !!(mine && mine.has(b.id)), audio: `/api/beats/${b.id}/audio`, cover: b.cover ? `/api/beats/${b.id}/cover` : null, created: b.created_at });
 
-app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async (req, res) => {
-  const f = req.file; const drop = () => f && fs.rm(f.path, () => {});
-  if (!f) return res.status(400).json({ error: 'Add an audio file (mp3, wav or m4a, up to 25 MB).' });
+app.post('/api/beats', limit('submit', 6, 3600e3), upload, async (req, res) => {
+  const f = req.files?.audio?.[0]; let cv = req.files?.cover?.[0] || null; const drop = () => { if (f) fs.rm(f.path, () => {}); if (cv) fs.rm(cv.path, () => {}); };
+  if (cv && (cv.size > 5 * 1024 * 1024 || !realImage(cv.path, cv.mimetype))) { drop(); return res.status(400).json({ error: 'Cover: a PNG, JPG or WebP image, up to 5 MB.' }); }
+  if (!f) { drop(); return res.status(400).json({ error: 'Add an audio file (mp3, wav or m4a, up to 25 MB).' }); }
   const b = req.body || {};
   const title = clean(b.title, 80), artist = clean(b.artist, 60), genre = clean(b.genre, 20);
   const bpm = Number(b.bpm), offset = Math.max(0, Number(b.offset) || 0);
@@ -176,9 +190,9 @@ app.post('/api/beats', limit('submit', 6, 3600e3), upload.single('audio'), async
   if (!(bpm >= 50 && bpm <= 200)) { drop(); return res.status(400).json({ error: 'BPM should be between 50 and 200.' }); }
   if (b.rights !== 'yes') { drop(); return res.status(400).json({ error: 'Please confirm the beat is yours to share.' }); }
   if (!isEmail(clean(b.contact, 120))) { drop(); return res.status(400).json({ error: 'Add your email so we can tell you when your beat is live.' }); }
-  const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip, custom_genre)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
-    [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip, customGenre || null]);
+  const r = await q(`INSERT INTO beats(title, genre, artist, real_name, instagram, link, buy_link, contact, bpm, beat_offset, file, mime, size, ip, custom_genre, cover, cover_mime)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING id`,
+    [title, genre, artist, clean(b.real_name, 80), ig(b.instagram), url(b.link), url(b.buy), clean(b.contact, 120), bpm, offset, path.basename(f.path), f.mimetype, f.size, req.ip, customGenre || null, cv ? path.basename(cv.path) : null, cv ? cv.mimetype : null]);
   res.json({ id: r.rows[0].id, status: 'pending' });
   const L = ({ fr: 'fr', es: 'es', pt: 'pt' })[clean(b.lang, 5)] || 'en', C = CONFIRM[L];
   sendMail(clean(b.contact, 120), C.subject(title), shell(C.title, C.body(H(title), H(artist))), C.text(title));
@@ -199,6 +213,13 @@ app.get('/api/beats', async (req, res) => {
   res.json(r.rows.map(b => pub(b, mine)));
 });
 
+app.get('/api/beats/:id/cover', async (req, res) => {
+  const r = await q('SELECT cover, cover_mime, status FROM beats WHERE id=$1', [Number(req.params.id) || 0]);
+  const b = r.rows[0];
+  if (!b || !b.cover || (b.status !== 'approved' && !(await isAdmin(req)))) return res.sendStatus(404);
+  res.set({ 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' });
+  res.type(b.cover_mime); res.sendFile(path.resolve(COVER_DIR, b.cover));
+});
 app.get('/api/beats/:id/audio', async (req, res) => {
   const r = await q('SELECT file, mime, status FROM beats WHERE id=$1', [Number(req.params.id) || 0]);
   const b = r.rows[0];
@@ -282,8 +303,8 @@ app.patch('/api/admin/beats/:id', async (req, res) => {
 });
 app.delete('/api/admin/beats/:id', async (req, res) => {
   if (!(await isAdmin(req))) return res.sendStatus(401);
-  const r = await q('DELETE FROM beats WHERE id=$1 RETURNING file', [Number(req.params.id) || 0]);
-  if (r.rows[0]) fs.rm(path.resolve(AUDIO_DIR, r.rows[0].file), () => {});
+  const r = await q('DELETE FROM beats WHERE id=$1 RETURNING file, cover', [Number(req.params.id) || 0]);
+  if (r.rows[0]) { fs.rm(path.resolve(AUDIO_DIR, r.rows[0].file), () => {}); if (r.rows[0].cover) fs.rm(path.resolve(COVER_DIR, r.rows[0].cover), () => {}); }
   res.json({ ok: true });
 });
 
@@ -293,7 +314,7 @@ app.delete('/api/admin/users/:username', async (req, res) => {
   res.json({ deleted: r.rows.length });
 });
 app.use((err, req, res, next) => {
-  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File too big: 25 MB max.' : 'Upload failed.' });
+  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File too big: 25 MB max for the beat, 5 MB for the cover.' : 'Upload failed.' });
   console.error(err); res.status(500).json({ error: 'Something went wrong. Try again.' });
 });
 app.listen(PORT, () => console.log('Pull Up API on', PORT));

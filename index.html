@@ -382,7 +382,8 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .recb.on{color:#fff;background:#e0263f;border-color:#e0263f}
 .recb.on i{background:#fff;border-color:#fff}
 .recb:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.su-go .sum{font-size:15px;color:var(--mute);min-width:0}
+.su-go .sum{font-size:15px;color:var(--mute);min-width:0;flex:1 1 220px}
+@media (min-width:821px){.su-go #suVid{margin-left:-12px}}   /* REC and VIDEO sit together (the phone grid already packs them) */
 .su-go .sum b{color:var(--cream)}
 .cta.go{font-size:26px;padding:.6rem 1.8rem .75rem;flex:1;max-width:420px}
 @media (max-width:860px){.su-grid{grid-template-columns:minmax(0,1fr)}.beatlist{max-height:300px}.levels{grid-template-columns:minmax(0,1fr)}.cta.go{max-width:none}}
@@ -427,6 +428,13 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .drop small{color:var(--mute)}
 .drop.has{border-color:var(--palm);border-style:solid}
 .drop.over{border-color:var(--mango)}
+img.cov{width:100%;height:100%;object-fit:cover;display:block}
+.cdrop{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;background:var(--bg)}
+.cdrop.has{border-style:solid;border-color:var(--palm)}.cdrop.over{border-color:var(--mango)}
+.cdrop>span:nth-of-type(2){flex:1;min-width:0;display:grid;gap:2px}
+.cdrop b{font-family:var(--f-display);font-weight:400;font-size:18px}.cdrop small{color:var(--mute)}
+.cth{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--bg2);color:var(--mute)}
+.cth img{width:100%;height:100%;object-fit:cover;display:block}
 .drop:focus-within{outline:3px solid var(--sky);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
@@ -777,6 +785,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
         <p>Upload one beat. Rappers and singers flow on it in Pull Up!, vote for it, and can buy it from you. Your name, Instagram and shop link travel with it.</p></div>
       <form id="subForm" novalidate>
         <label class="drop" id="drop"><input type="file" class="vh" id="sfFile" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg"><b id="dropT">Drop your beat here</b><small id="dropS">or tap to choose · MP3, WAV or M4A · up to 25 MB</small></label>
+        <label class="cdrop" id="cdrop"><input type="file" class="vh" id="sfCover" accept="image/png,image/jpeg,image/webp"><span class="cth" id="cth" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b id="cdT">Add a cover</b> <small>(optional)</small><small id="cdS">PNG, JPG or WebP · shown when players pick your beat</small></span><button type="button" class="lnk" id="cdX" hidden>Remove</button></label>
         <div class="fgrid">
           <label class="field"><span>Music category</span><select class="sel" id="sfCat" required></select></label>
           <label class="field" id="sfNewF" hidden><span>Your category</span><input class="inp" id="sfNew" maxlength="30" placeholder="e.g. Afro Drill, Gospel Rap, Amapiano"></label>
@@ -812,7 +821,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1072,6 +1081,7 @@ function patternOf(r){
 const ART={};
 function art(r){
   if(ART[r.id]) return ART[r.id];
+  if(r.comm&&r.comm.cover) return ART[r.id]=`<img class="cov" src="${API+r.comm.cover}" alt="" loading="lazy" decoding="async">`;
   const rows=patternOf(r), n=rows.length, f=r.ink, st=r.sty||STYLE[r.id]||'grid'; let g='';
   const op=j=>j%2?' fill-opacity=".5"':'';
   if(st==='grid'){
@@ -1288,6 +1298,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thMenu').hidde
 $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); paintSetup(); });
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
 const recPick=vid=>{ const was=SEL.rec&&!!SEL.vid===vid; SEL.rec=!was; SEL.vid=vid&&!was; micErr=''; paintSetup(); syncMic().then(paintSetup); };
+if(window.ResizeObserver){ const bar=document.querySelector('.su-go'); new ResizeObserver(()=>{ const st=getComputedStyle(bar).position==='fixed'; $('setup').style.paddingBottom=st?(bar.offsetHeight+24)+'px':''; }).observe(bar); }
 $('suRec').addEventListener('click',()=>recPick(false)); $('suVid').addEventListener('click',()=>recPick(true));
 $('suCam').addEventListener('click',async()=>{ const off=SEL.cam===false||VID.camErr; SEL.cam=off; saveSel(); await VID.camera(off); recBtns(); });
 $('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic',e.target.value)}catch(x){} closeMic(); syncMic(); });
@@ -1750,7 +1761,20 @@ async function detectBeat(file){
   let t0=bd*barF/N-4.5; if(t0<0) t0+=barF; while(t0<fa-.15*barF) t0+=barF; // onsets read ~45 ms late
   return {bpm:Math.round(rb*100)/100,offset:Math.round(t0)/100,dur:n/sr};
 }
-let SF={file:null,offset:0};
+let SF={file:null,offset:0,cover:null};
+function coverTo(f){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(f), im=new Image();   // square-ish, max 800 px, re-encoded (drops photo location data)
+  im.onload=()=>{ const k=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    const g=c.getContext('2d'); g.fillStyle='#17100b'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(),'image/jpeg',.88); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); rej(); }; im.src=u; }); }
+async function pickCover(f){
+  if(!f) return; sfErr('');
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)) return sfErr(T('The cover must be a PNG, JPG or WebP image.'));
+  if(f.size>15*1048576) return sfErr(T('That image is too big. Use one under 15 MB.'));
+  let b; try{ b=await coverTo(f); }catch(e){ return sfErr(T('We couldn’t open that image. Try another one.')); }
+  if(SF.coverUrl) URL.revokeObjectURL(SF.coverUrl); SF.cover=b; SF.coverUrl=URL.createObjectURL(b);
+  $('cth').innerHTML=`<img src="${SF.coverUrl}" alt="">`; $('cdrop').classList.add('has'); $('cdT').textContent=T('Cover added'); $('cdX').hidden=false; }
+function clearCover(){ if(SF.coverUrl) URL.revokeObjectURL(SF.coverUrl); SF.cover=null; SF.coverUrl=null; $('sfCover').value=''; $('cdrop').classList.remove('has'); $('cdT').textContent=T('Add a cover'); $('cdX').hidden=true;
+  $('cth').innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'; }
 const paintCats=()=>{ const v=$('sfCat').value; $('sfCat').innerHTML=`<option value="">${T('Pick one')}</option>`+RIDDIMS.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')+`<option value="custom">${T('Not listed? Add your own category')}</option>`; $('sfCat').value=v; }; paintCats();
 $('sfCat').addEventListener('change',()=>{ const on=$('sfCat').value==='custom'; $('sfNewF').hidden=!on; if(on) $('sfNew').focus(); });
 const sfErr=m=>{ $('sfErr').textContent=m; return false; };
@@ -1759,13 +1783,17 @@ async function pickFile(f){
   if(!f) return; sfErr('');
   if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name)) return sfErr(T('That isn’t an audio file. Use MP3, WAV or M4A.'));
   if(f.size>25*1048576) return sfErr(T('That file is over 25 MB. Export an MP3 and try again.'));
-  SF={file:f,offset:0}; $('drop').classList.add('has'); $('dropT').textContent=f.name; $('dropS').textContent=T('Listening for the tempo…');
+  SF={...SF,file:f,offset:0}; $('drop').classList.add('has'); $('dropT').textContent=f.name; $('dropS').textContent=T('Listening for the tempo…');
   if(!$('sfTitle').value) $('sfTitle').value=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim().slice(0,80);
   try{ const d=await detectBeat(f); if(SF.file!==f) return; SF.offset=d.offset; $('sfBpm').value=d.bpm;
     $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · ${mmss(d.dur)} · ${T('we hear about {n} BPM',{n:Math.round(d.bpm)})}`; }
   catch(e){ if(SF.file!==f) return; $('dropS').textContent=`${(f.size/1048576).toFixed(1)} MB · ${T('type the BPM below')}`; }
 }
 $('sfFile').addEventListener('change',e=>pickFile(e.target.files[0]));
+$('sfCover').addEventListener('change',e=>pickCover(e.target.files[0]));
+$('cdX').addEventListener('click',e=>{ e.preventDefault(); clearCover(); });
+['dragenter','dragover'].forEach(k=>$('cdrop').addEventListener(k,e=>{ e.preventDefault(); $('cdrop').classList.add('over'); }));
+['dragleave','drop'].forEach(k=>$('cdrop').addEventListener(k,e=>{ e.preventDefault(); $('cdrop').classList.remove('over'); if(k==='drop') pickCover(e.dataTransfer.files[0]); }));
 ['dragenter','dragover'].forEach(k=>$('drop').addEventListener(k,e=>{ e.preventDefault(); $('drop').classList.add('over'); }));
 ['dragleave','drop'].forEach(k=>$('drop').addEventListener(k,e=>{ e.preventDefault(); $('drop').classList.remove('over'); if(k==='drop') pickFile(e.dataTransfer.files[0]); }));
 $('subForm').addEventListener('submit',e=>{
@@ -1780,7 +1808,7 @@ $('subForm').addEventListener('submit',e=>{
   sfErr('');
   const fd=new FormData(); fd.append('title',$('sfTitle').value.trim()||SF.file.name.replace(/\.[^.]+$/,'').slice(0,80)); fd.append('genre',$('sfCat').value); if($('sfCat').value==='custom') fd.append('custom_genre',newCat);
   fd.append('artist',artist); fd.append('bpm',bpm); fd.append('offset',SF.offset||0); fd.append('instagram',$('sfIg').value); fd.append('buy',$('sfBuy').value);
-  fd.append('link',$('sfLink').value); fd.append('real_name',$('sfName').value); fd.append('contact',$('sfMail').value); fd.append('rights','yes'); fd.append('lang',LANG); fd.append('audio',SF.file);
+  fd.append('link',$('sfLink').value); fd.append('real_name',$('sfName').value); fd.append('contact',$('sfMail').value); fd.append('rights','yes'); fd.append('lang',LANG); fd.append('audio',SF.file); if(SF.cover) fd.append('cover',SF.cover,'cover.jpg');
   const go=$('sfGo'), done=()=>{ go.disabled=false; go.textContent='Submit my beat'; }; go.disabled=true; go.textContent='Uploading…';
   const x=new XMLHttpRequest(); x.open('POST',API+'/api/beats');
   x.upload.onprogress=ev=>{ if(ev.lengthComputable) go.textContent=`Uploading… ${Math.round(ev.loaded/ev.total*100)}%`; };
@@ -1789,7 +1817,7 @@ $('subForm').addEventListener('submit',e=>{
   x.onerror=()=>{ done(); sfErr(T('Upload failed. Check your connection and try again.')); };
   x.send(fd);
 });
-$('sfAgain').addEventListener('click',()=>{ $('subForm').reset(); $('sfNewF').hidden=true; SF={file:null,offset:0}; $('drop').classList.remove('has'); $('dropT').textContent=T('Drop your beat here');
+$('sfAgain').addEventListener('click',()=>{ $('subForm').reset(); $('sfNewF').hidden=true; clearCover(); SF={file:null,offset:0,cover:null}; $('drop').classList.remove('has'); $('dropT').textContent=T('Drop your beat here');
   $('dropS').textContent=T('or tap to choose · MP3, WAV or M4A · up to 25 MB'); $('subForm').hidden=false; $('sfDone').hidden=true; });
 
 paintAcct();
