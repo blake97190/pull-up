@@ -9,7 +9,7 @@ from nltk.corpus import stopwords
 L=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__))
 VOICE={'fr':'fr-fr','es':'es-419','pt':'pt-br'}[L]; SW={'fr':'french','es':'spanish','pt':'portuguese'}[L]
 sys.path.insert(0,HERE); T=importlib.import_module('themes_'+L).T
-REJ=set(open(f'{HERE}/reject_{L}.txt').read().split()) if os.path.exists(f'{HERE}/reject_{L}.txt') else set()
+REJ=set(w for line in open(f'{HERE}/reject_{L}.txt') if not line.startswith('#') for w in line.split()) if os.path.exists(f'{HERE}/reject_{L}.txt') else set()
 STOP=set(stopwords.words(SW))
 theme={w for t in T.values() for w in t.split()}
 vocab=[w for w in top_n_list(L,40000) if w.isalpha() and w==w.lower() and 3<=len(w)<=11 and Z(w,L)>=3.0 and w not in STOP and w not in REJ]
