@@ -395,7 +395,8 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   .su-go .wrap{padding:0;max-width:none;width:auto}
   .su-go .in{max-width:none;padding:12px;gap:10px 12px}
   .su-go .sum{flex:1 1 160px}
-  .su-go .cta.go{flex:1 1 100%;max-width:none;margin-left:0}
+  .su-go .in{flex-wrap:nowrap}.su-go .vidrow,.su-go .microw{flex:1 1 100%}.su-go .in:has(.vidrow:not([hidden])),.su-go .in:has(.microw:not([hidden])){flex-wrap:wrap}
+  .su-go .cta.go{flex:1 1 auto;max-width:none;margin-left:0}
   #setup,#setup.mic,#setup.vid{padding-bottom:40px}
 }
 .su-go .sum b{color:var(--cream)}
@@ -712,7 +713,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <div class="microw" id="micRow" hidden><span class="micm" aria-hidden="true"><i id="micLv"></i></span><span id="micMsg" role="status"></span><select class="sel" id="micSel" aria-label="Microphone" hidden></select></div>
       <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
       <button class="recb" id="suVid" type="button" aria-pressed="false"><svg viewBox="0 0 24 16" width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 7l7-4v10l-7-4z" fill="currentColor"/></svg><span>VIDEO</span></button>
-      <div class="sum" id="suSum"></div>
+      <div class="sum" id="suSum" hidden></div>
       <button class="cta go" id="suGo" type="button">Run the track ▶</button>
     </div></div></div>
     </div>
