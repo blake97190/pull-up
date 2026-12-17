@@ -174,6 +174,7 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Beat by {by}": ("Beat de {by}","Beat de {by}","Beat de {by}"),
 "Add a cover": ("Ajoute une pochette","Añade una portada","Adicione uma capa"),
 "Cover added": ("Pochette ajoutée","Portada añadida","Capa adicionada"),
 "(optional)": ("(facultatif)","(opcional)","(opcional)"),

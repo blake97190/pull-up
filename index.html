@@ -200,6 +200,10 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .recap b{font-family:var(--f-display);font-weight:400;font-size:18px}
 .recap span{font-size:15px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
+.plug{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-weight:700}
+.plug .lnk{font-weight:700}
+.eacts{margin:0 0 1.4rem}.eacts .cta{flex:0 1 auto}
+@media (max-width:560px){.eacts{flex-wrap:nowrap;gap:10px}.eacts .cta{flex:1 1 0;min-width:0;font-size:18px;padding-left:.5rem;padding-right:.5rem;white-space:nowrap}}
 .share{margin-top:1.2rem;font-family:var(--f-mono);font-size:13px;background:#efe3cb;border-radius:14px;padding:.7rem .9rem;user-select:all;overflow-wrap:anywhere}
 
 @media (max-width:760px){
@@ -741,9 +745,14 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <div class="t-head">
         <div class="sl" id="eArt" aria-hidden="true"></div>
         <div><p class="mono" style="margin:0" id="eRiddim">Dancehall</p>
-          <div class="rank" id="eRank">That’s a wrap!</div></div>
+          <div class="rank" id="eRank">That’s a wrap!</div>
+          <div class="plug" id="ePlug" hidden><span id="eBy"></span><a class="buy" id="eBuy" target="_blank" rel="noopener" hidden></a><a class="lnk" id="eIg" target="_blank" rel="noopener" hidden>Instagram</a></div></div>
       </div>
       <p class="verdict" id="eVerdict"></p>
+      <div class="actions eacts">
+        <button class="cta" id="again" type="button">Run it back</button>
+        <button class="cta ghost" id="change" type="button">Change setup</button>
+      </div>
       <div class="stats">
         <div><b id="eBars">16</b><span>Bars</span></div>
         <div><b id="eWords">16</b><span>Rhymes to land</span></div>
@@ -754,12 +763,6 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <div class="win" id="eWin" hidden><p class="mono" style="margin:0 0 .5rem">Who took it? Crowd decides</p><div class="actions"><button class="cta" data-w="0" type="button"></button><button class="cta pink" data-w="1" type="button"></button></div></div>
       <p class="mono" style="margin:0 0 .5rem">The rhyme pairs</p>
       <div class="recap" id="eRecap"></div>
-      <div class="actions">
-        <button class="cta" id="again" type="button">Run it back</button>
-        <a class="buy" id="eBuy" target="_blank" rel="noopener" hidden></a>
-        <button class="cta pink" id="change" type="button">Change setup</button>
-        <button class="cta ghost" id="toHome" type="button">Home</button>
-      </div>
     </div>
   </div>
 </main>
@@ -821,7 +824,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1585,7 +1588,9 @@ async function finish(){
     const rc=ps=>ps.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
     $('eRecap').innerHTML=bt&&!bt.same?`<p class="rh">${esc(bt.names[0])}</p>${rc(S.grid.pairs)}<p class="rh">${esc(bt.names[1])}</p>${rc(S.grids[1].pairs)}`:rc(S.grid.pairs);
     $('eWin').hidden=true; if(bt) $('eWin').querySelectorAll('[data-w]').forEach(x=>{ x.textContent=T('{name} took it',{name:bt.names[+x.dataset.w]}); });
-    setBuy($('eBuy'),r);
+    setBuy($('eBuy'),r); { const c=r.comm, by=c?c.artist:r.file&&r.file.by, ig=c&&c.instagram;   // the producer's plug, next to their cover
+      $('eBy').textContent=by?T('Beat by {by}',{by}):''; const igu=ig?(/^https?:/.test(ig)?ig:'https://instagram.com/'+ig.replace(/^@/,'')):'';
+      $('eIg').hidden=!igu; if(igu) $('eIg').href=igu; $('ePlug').hidden=!by&&!(c&&c.buy); }
     show('end',{replace:true}); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
   },isVid?100:1300);
 }
@@ -1594,7 +1599,6 @@ $('again').addEventListener('click',async()=>{ stopSeq(); await introShout(); st
 $('eWin').addEventListener('click',e=>{ const x=e.target.closest('[data-w]'); if(!x||!S||!S.battle) return; const n=S.battle.names[+x.dataset.w];
   $('eRank').textContent=T('{name} takes it!',{name:n}); stamp(T('{name} takes it!',{name:n})); confetti(); sfxLoad(SFX.champ).then(b=>sfxPlay(b,0,1)); });
 $('change').addEventListener('click',()=>{ stopSeq(); openSetup(S.plan[0].id,false); });
-$('toHome').addEventListener('click',()=>{ stopSeq(); renderTickets(); show('home'); });
 
 /* Pull up, DJ!: stop the beat, play a pull-up drop, run the track from the top */
 async function pullUp(){
