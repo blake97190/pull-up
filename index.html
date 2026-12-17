@@ -378,7 +378,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .lvb.on{border-color:var(--mango);background:#4a3020}
 .lvb:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .su-go{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));padding-top:14px;background:linear-gradient(transparent,rgba(14,9,5,.92) 35%)}
-.su-go .in{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px 10px 10px 18px;max-width:900px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.su-go .in{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px 10px 10px 18px;max-width:900px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .durs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .durs span{font-size:13px;color:var(--mute);margin-right:4px}
 .recb{all:unset;cursor:pointer;display:grid;place-items:center;gap:2px;font-family:var(--f-display);font-size:14px;color:var(--mute);background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:.35rem .8rem;min-width:56px;text-align:center}
@@ -387,7 +387,17 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .recb.on i{background:#fff;border-color:#fff}
 .recb:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .su-go .sum{font-size:15px;color:var(--mute);min-width:0;flex:1 1 220px}
-@media (min-width:821px){.su-go #suVid{margin-left:-12px}}   /* REC and VIDEO sit together (the phone grid already packs them) */
+@media (min-width:821px){.su-go .cta.go{margin-left:auto}}
+/* two columns: the bar sits under "set the challenge" and sticks to the bottom of the screen until you reach it */
+@media (min-width:861px){
+  .su-col{align-self:stretch;align-content:start}
+  .su-go{position:sticky;bottom:0;padding:0 0 max(14px,env(safe-area-inset-bottom,0px));background:none;z-index:5}
+  .su-go .wrap{padding:0;max-width:none;width:auto}
+  .su-go .in{max-width:none;padding:12px;gap:10px 12px}
+  .su-go .sum{flex:1 1 160px}
+  .su-go .cta.go{flex:1 1 100%;max-width:none;margin-left:0}
+  #setup,#setup.mic,#setup.vid{padding-bottom:40px}
+}
 .su-go .sum b{color:var(--cream)}
 .cta.go{font-size:26px;padding:.6rem 1.8rem .75rem;flex:1;max-width:420px}
 @media (max-width:860px){.su-grid{grid-template-columns:minmax(0,1fr)}.beatlist{max-height:300px}.levels{grid-template-columns:minmax(0,1fr)}.cta.go{max-width:none}}
@@ -697,16 +707,16 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
         <p class="fdesc" id="suFdesc"></p>
         <div class="mini" id="suMini" aria-label="Board preview"></div>
       </section>
+    <div class="su-go"><div class="wrap"><div class="in">
+      <div class="vidrow" id="vidRow" hidden><div id="vidPrev"></div><div><p id="vidMsg"></p><button class="lnk" id="suCam" type="button">Turn camera off</button></div></div>
+      <div class="microw" id="micRow" hidden><span class="micm" aria-hidden="true"><i id="micLv"></i></span><span id="micMsg" role="status"></span><select class="sel" id="micSel" aria-label="Microphone" hidden></select></div>
+      <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
+      <button class="recb" id="suVid" type="button" aria-pressed="false"><svg viewBox="0 0 24 16" width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 7l7-4v10l-7-4z" fill="currentColor"/></svg><span>VIDEO</span></button>
+      <div class="sum" id="suSum"></div>
+      <button class="cta go" id="suGo" type="button">Run the track ▶</button>
+    </div></div></div>
     </div>
   </div>
-  <div class="su-go"><div class="wrap"><div class="in">
-    <div class="vidrow" id="vidRow" hidden><div id="vidPrev"></div><div><p id="vidMsg"></p><button class="lnk" id="suCam" type="button">Turn camera off</button></div></div>
-    <div class="microw" id="micRow" hidden><span class="micm" aria-hidden="true"><i id="micLv"></i></span><span id="micMsg" role="status"></span><select class="sel" id="micSel" aria-label="Microphone" hidden></select></div>
-    <button class="recb" id="suRec" type="button" aria-pressed="false"><i></i>REC</button>
-    <button class="recb" id="suVid" type="button" aria-pressed="false"><svg viewBox="0 0 24 16" width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 7l7-4v10l-7-4z" fill="currentColor"/></svg><span>VIDEO</span></button>
-    <div class="sum" id="suSum"></div>
-    <button class="cta go" id="suGo" type="button">Run the track ▶</button>
-  </div></div></div>
 </main>
 
 <main id="game" hidden>
@@ -1301,7 +1311,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('thMenu').hidde
 $('suFill').addEventListener('change',e=>{ SEL.lv=e.target.value; saveSel(); paintSetup(); });
 $('suLen').addEventListener('change',e=>{ SEL.bars=+e.target.value; saveSel(); paintSetup(); });
 const recPick=vid=>{ const was=SEL.rec&&!!SEL.vid===vid; SEL.rec=!was; SEL.vid=vid&&!was; micErr=''; paintSetup(); syncMic().then(paintSetup); };
-if(window.ResizeObserver){ const bar=document.querySelector('.su-go'); new ResizeObserver(()=>{ const st=getComputedStyle(bar).position==='fixed'; $('setup').style.paddingBottom=st?(bar.offsetHeight+24)+'px':''; }).observe(bar); }
+if(window.ResizeObserver){ const bar=document.querySelector('.su-go'); new ResizeObserver(()=>{ const st=getComputedStyle(bar).position==='fixed'; $('setup').style.paddingBottom=st?(bar.offsetHeight+24)+'px':'';   /* fixed (phones): leave room so the last card can scroll clear of it */ }).observe(bar); }
 $('suRec').addEventListener('click',()=>recPick(false)); $('suVid').addEventListener('click',()=>recPick(true));
 $('suCam').addEventListener('click',async()=>{ const off=SEL.cam===false||VID.camErr; SEL.cam=off; saveSel(); await VID.camera(off); recBtns(); });
 $('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic',e.target.value)}catch(x){} closeMic(); syncMic(); });
