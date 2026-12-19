@@ -25,7 +25,7 @@ D = {
 "Three steps to the stage": ("Trois étapes jusqu’à la scène","Tres pasos hasta el escenario","Três passos até o palco"),
 "No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.": ("Pas de clavier, pas de feuille de textes. Juste toi, un beat et des rimes qui tombent sur la mesure.","Sin teclear, sin hoja de letras. Solo tú, un beat y rimas que caen en el compás.","Sem digitar, sem folha de letra. Só você, um beat e rimas caindo no compasso."),
 "Pick the beat": ("Choisis le beat","Elige el beat","Escolha o beat"),
-"Over 30 real beats across five genres. Tap one to hear it before you jump in.": ("Plus de 30 vrais beats dans cinq genres. Touche-en un pour l’écouter avant de te lancer.","Más de 30 beats reales en cinco géneros. Toca uno para escucharlo antes de lanzarte.","Mais de 30 beats de verdade em cinco gêneros. Toque em um para ouvir antes de começar."),
+"Over 50 real beats across six genres. Tap one to hear it before you jump in.": ("Plus de 50 vrais beats dans six genres. Touche-en un pour l’écouter avant de te lancer.","Más de 50 beats reales en seis géneros. Toca uno para escucharlo antes de lanzarte.","Mais de 50 beats de verdade em seis gêneros. Toque em um para ouvir antes de começar."),
 "Pick your rhymes": ("Choisis tes rimes","Elige tus rimas","Escolha suas rimas"),
 "Rap battle, Love, Party, Hustle… Rhymes come in colour pairs. Show them all, or hide some to make it harder.": ("Battle, Amour, Soirée, Charbon… Les rimes arrivent en paires de couleur. Affiche-les toutes, ou cache-en pour corser le jeu.","Batalla, Amor, Fiesta, Hustle… Las rimas vienen en parejas de colores. Muéstralas todas u oculta algunas para ponerlo más difícil.","Batalha, Amor, Festa, Corre… As rimas vêm em pares coloridos. Mostre todas ou esconda algumas para deixar mais difícil."),
 "Rap on the beat": ("Rappe sur le beat","Rapea sobre el beat","Rime no beat"),
@@ -174,6 +174,7 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Gospel": ("Gospel","Gospel","Gospel"),
 "Beat by {by} on Pixabay": ("Beat de {by} sur Pixabay","Beat de {by} en Pixabay","Beat de {by} no Pixabay"),
 "Track page": ("Page du son","Página del tema","Página da faixa"),
 "All": ("Tous","Todos","Todos"),
