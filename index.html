@@ -1299,7 +1299,7 @@ const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
 let RH=null; const RHC={}, RHP={};
 function loadRH(){ const L=LANG; RH=RHC[L]||null; if(RH) return Promise.resolve(RH);
-  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json':`rhymes-${L}.json?v=2`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
+  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json?v=3':`rhymes-${L}.json?v=3`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
 loadRH();
 function setLang(l){ if(!LANGS.some(x=>x.id===l)||l===LANG) return; LANG=l; try{localStorage.setItem('pullup.lang',l)}catch(e){} applyLang(); loadRH();
   paintSetup(); renderTickets(); paintAcct(); paintCats(); if(!scr.crew.hidden) paintCrew(); if(typeof paintDlg==='function') paintDlg(); }
@@ -1309,13 +1309,22 @@ function markSeen(tid,pairs){ const a=(SEEN[tid]=SEEN[tid]||[]); pairs.forEach(p
 function drawPairs(t,r,n,record){
   const fam=RH&&RH[t.id], out=[], used=new Set(), sk=LANG==='us'?t.id:LANG+':'+t.id;
   if(fam){
-    const keys=shuffle(Object.keys(fam)); let seen=new Set(SEEN[sk]||[]);
+    let seen=new Set(SEEN[sk]||[]);
+    /* the round ends on a strong word: hold back one strong pair for the very last bar */
+    let fin=null; const strong=shuffle(((RH._end||{})[t.id]||[]).filter(k=>fam[k]));
+    if(n>1) for(let pass=0;pass<2&&!fin;pass++) for(const k of strong){
+      const o=fam[k].filter(x=>pass||!seen.has([k,x].sort().join('|'))); if(!o.length) continue;
+      const b=o[Math.random()*o.length|0]; fin=[b,k]; used.add(k); used.add(b); break; }
+    if(fin) n--;
+    const keys=shuffle(Object.keys(fam));
     for(let pass=0;pass<2&&out.length<n;pass++){
       for(const k of keys){ if(out.length>=n) break; if(used.has(k)) continue;
         const opts=fam[k].filter(x=>!used.has(x)&&!seen.has([k,x].sort().join('|'))); if(!opts.length) continue;
         const b=opts[Math.random()*opts.length|0]; used.add(k); used.add(b); out.push(Math.random()<.5?[k,b]:[b,k]); }
       if(out.length<n){ SEEN[sk]=[]; seen=new Set(); }   // pool used up: start over
     }
+    for(let i=0;out.length<n&&out.length;i++) out.push(out[i]);   // very long round on a small theme: reuse pairs
+    if(fin){ out.push(fin); n++; }
   }else{
     const keys=shuffle(themeWords(t,r)); let i=0;
     while(out.length<n){ const key=keys[i++%keys.length]; const a=key.toLowerCase(); used.add(a); const b=rhymeFor(key,used); out.push(Math.random()<.5?[a,b]:[b,a]); }

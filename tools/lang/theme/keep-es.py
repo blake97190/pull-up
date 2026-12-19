@@ -1,0 +1,13 @@
+K={
+'beat':"amante artista brillante brillo emocionante entrevista estilo gigante icono instante juego levante orquesta placer popular preludio producción ruido siesta sirena suena tendencia veloz amor color", 
+'battle':"armada arena batalla caballero campeona contienda delantero esfuerzo fama final ganado guerrero jornada jugador libertad metralla mirada mundial muralla pelota portero rapidez refuerzo resultado revolución salvador temporada teniente tribunal veneno",
+'love':"alabanza amante anhelo bailarín bella brisa celosa compañera consuelo danza deliciosa encanto esposa festín graciosa guiño hechizo hermosa jazmín laurel maravillosa miel mirada preciosa princesa riqueza sorpresa terciopelo violín color",
+'party':"alboroto artista caramelo cerveza canciones carrera cena divertido emociones favorito medianoche marisco orquesta parrilla pasarela piano placer siesta terciopelo tortilla turista vainilla vinilo zumo brillo candela canela",
+'dream':"afán alabanza anhelo autoestima belleza bonanza brilla campeona certeza confianza conseguir coraje cumplir euforia feliz fortaleza fortuna gana ganar grandeza historia maravilla movimiento planeta promesa talento trayectoria victoria vida vivir vuelo corazón",
+'hustle':"amuleto bolsillo brillo capital comercial esquina fiscal financiero ganado ganadora gobernante instante jugador ladrillo levante medianoche mejor monarca motor porcentaje portero publicidad restaurante socio sociedad tatuaje valor venta ventaja calor",
+'street':"aerosol agente alerta amenaza andén arcilla asfalto barrera bombilla brasa carretera cigarrillo cobarde cuadrilla cuchillo derroche escalera frena madrugada mendigo motor muro parada pesadilla plaza riachuelo ruido rutina salida sirena taquilla travesía urbana vecino ventanilla viento",
+'carnival':"alcohol altavoz brisa caliente canción cascabel compás deliciosa escena espuma estribillo famosa frijol frito granito maravillosa mariposa orquesta papaya preciosa receta tango violeta mano",
+'blessed':"alabanza amistad aptitud bienvenida brilla calor cariño conciencia confianza consuelo creación crianza cuida cuna cura educación enseñanza esencia excelencia felices gratitud humanidad igualdad libertad maravilla multitud nacimiento navidad plenitud pura rectitud sana virtud voluntad sentimiento",
+'nature':"araña brisa cabaña cachorro campamento caracol castaña centeno colmena corriente cuerno foca gallina gruta harina laguna madera marina maíz oveja paisaje perdiz pimienta riachuelo riego sierra subsuelo terreno yerba",
+'food':"aguacate alimenta anís avena bebida bocadillo bollo cerveza costilla filete gallina granja harina receta restaurante tomate tortilla vainilla yema mantel ganado",
+}
