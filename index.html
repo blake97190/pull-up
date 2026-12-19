@@ -1258,7 +1258,7 @@ const diff=bpm=>bpm<96?['chill','Chill']:bpm<125?['groovy','Groovy']:['wild','Wi
 function renderTickets(){ if(!$('tickets')) return;
   $('tickets').innerHTML=CRATE.map((r,k)=>{ const [dc,dl]=diff(r.bpm);
     return `<button class="ticket" data-id="${r.id}" style="--c:${r.col}" type="button">
-      <span class="sleeve">${art(r)}<span class="num">${String(k+1).padStart(2,'0')}</span><span class="diff ${dc}">${dl} · ${r.bpm}</span></span>
+      <span class="sleeve">${art(r)}<span class="num">${String(k+1).padStart(2,'0')}</span><span class="diff ${dc}">${dl} · ${Math.round(r.bpm)}</span></span>
       <span class="t-body"><span class="t-name">${r.name}</span><span class="t-desc">${r.desc}</span>
       <span class="t-foot"><span class="t-best">${GENRES.find(g=>g.id===r.id).beats.length} beats</span><span class="t-play">Play ▶</span></span></span>
     </button>`;}).join('');
@@ -1356,10 +1356,10 @@ function paintBeats(){
   if(!subs) gsub='';
   $('suSub').hidden=!subs; if(subs) $('suSub').innerHTML=[['',T('All')],...Object.keys(SUBS).filter(k=>G.beats.some(b=>b.file&&b.file.sub===k)).map(k=>[k,T(SUBS[k])])].map(([k,l])=>`<button class="stab${gsub===k?' on':''}" data-sub="${k}" type="button" aria-pressed="${gsub===k}">${l}<em>${k?G.beats.filter(b=>b.file&&b.file.sub===k).length:G.beats.length}</em></button>`).join('');
   $('suBeats').innerHTML=G.beats.filter(r=>!gsub||(r.file&&r.file.sub===gsub)).map(r=>`<button class="brow${r.id===SEL.beat?' on':''}" data-id="${r.id}" role="option" aria-selected="${r.id===SEL.beat}" type="button">
-    <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.file?`${r.file.by} · `:''}${r.genre} · ${r.bpm} BPM</small></span>
+    <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.file?`${r.file.by} · `:''}${r.genre} · ${Math.round(r.bpm)} BPM</small></span>
     <span class="t-best">${r.comm?`♥ ${r.comm.votes}`:r.file&&r.file.sub?T(SUBS[r.file.sub]):r.file&&!r.file.user?'★ Studio':''}</span></button>`).join('');
   const on=playing===cur.id;
-  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?T('Now playing'):T('Your beat')}</span><b>${cur.name}</b><p>${cur.comm?T('Community beat by {by}.',{by:esc(cur.file.by)})+` ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?credit(cur.file)+`<br>${cur.genre}${cur.file.sub?' · '+T(SUBS[cur.file.sub]):''} · ${Math.round(cur.bpm)} BPM.`:`${cur.genre} · ${cur.bpm} BPM.${LANG==='us'||LANG==='gb'?' '+cur.desc:''}`}</p>${cur.comm?commActs(cur):''}</span>
+  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?T('Now playing'):T('Your beat')}</span><b>${cur.name}</b><p>${cur.comm?T('Community beat by {by}.',{by:esc(cur.file.by)})+` ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?credit(cur.file)+`<br>${cur.genre}${cur.file.sub?' · '+T(SUBS[cur.file.sub]):''} · ${Math.round(cur.bpm)} BPM.`:`${cur.genre} · ${Math.round(cur.bpm)} BPM.${LANG==='us'||LANG==='gb'?' '+cur.desc:''}`}</p>${cur.comm?commActs(cur):''}</span>
     <button class="pbtn" id="suPlay" type="button" aria-label="${on?T('Pause preview'):T('Play preview')}">${on?'❚❚':'▶'}</button>`;
 }
 function previewGrid(t,r,fill){
