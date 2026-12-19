@@ -293,6 +293,11 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .gtab{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:5px 11px 5px 5px;border-radius:12px;background:var(--card);border:2px solid transparent;white-space:nowrap}
 .gtab i{width:22px;height:22px;border-radius:6px;overflow:hidden;display:block}
 .gtab i svg{width:100%;height:100%;display:block}
+.stabs{display:flex;gap:6px;margin:-2px 0 10px}
+.stab{all:unset;cursor:pointer;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);color:var(--mute)}
+.stab em{font-style:normal;margin-left:6px;opacity:.7}
+.stab.on{border-color:var(--mango);color:var(--cream);background:var(--card)}
+.nowp p a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .gtab em{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--mute)}
 .gtab.on{border-color:var(--mango);background:#4a3020}
 .gtab:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
@@ -639,8 +644,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#f0a96a">R&amp;B</span></div></div>
-        <h3><i>1</i>Pick the beat</h3><p>Six genres, several beats each. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#0f9a4a;color:#f6eedc">Reggae</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#ffc93c">Old school</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Over 30 real beats across five genres. Tap one to hear it before you jump in.</p></div>
       <div class="step"><div class="viz"><div class="rpairs">
           <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
           <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
@@ -682,6 +687,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     <section class="panel" aria-labelledby="h1b">
       <h3 id="h1b"><i>1</i>Pick your beat<small>Tap to hear it</small></h3>
       <div class="gtabs" id="suGen" role="tablist" aria-label="Genres"></div>
+      <div class="stabs" id="suSub" hidden></div>
       <div class="beatlist" id="suBeats" role="listbox" aria-label="Beats"></div>
       <div class="nowp" id="suNow"></div>
     </section>
@@ -835,7 +841,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -973,6 +979,16 @@ const RIDDIMS=[
    if(has([0,3,6,8,11,14],s)) I.bass(t,c.r+(has([6,14],s)?12:0),.18,.55);
    if(has([6,14],s)) I.chord(t,tri(c,24),.09,.07,'square',1500); if(s===15&&b%2) I.rim(t,.22);}
  },
+ {id:'reggae',region:'Caribbean',miss:'Dat nuh rhyme, bredda.',name:'Reggae',city:'Trench Town, JA',bpm:74,swing:.12,col:'#0f9a4a',ink:'#f6eedc',key:31,
+  desc:'One drop. Nothing on the one, everything on the three. Skank on the off.',
+  prog:[[0,'M'],[5,'M'],[0,'M'],[7,'M']],
+  words:['ZION','LOVE','FREE','SUN','BLESS','ROAD'],
+  hype:['Irie!','Bless up!','One love!','Seen!','Easy skanking!','Jah know!'],
+  play(s,b,t,c){ if(s===8){I.kick(t,1,44,.5);I.rim(t,.36);} if(s%2===0) I.hat(t,s%4===2?.09:.045); if(s===14) I.hat(t,.05);
+   if(s===4||s===12) I.chord(t,tri(c,24),.13,.11,'sawtooth',1300);
+   if(s===6||s===14) I.chord(t,tri(c,36),.07,.035,'triangle',2500);
+   const bl={2:0,4:0,7:third(c),10:7,12:12,14:7}; if(s in bl) I.bass(t,c.r+bl[s],.28,.6);}
+ },
  {id:'hiphop',region:'The Americas',miss:'That don’t rhyme!',name:'Hip Hop',city:'The Bronx, NY',bpm:90,swing:.16,col:'#3b6bff',ink:'#f6eedc',key:38,
   desc:'Dusty keys, a kick that knocks and a snare that cracks on two and four.',
   prog:[[0,'m'],[-2,'M'],[-4,'M'],[-5,'M']],
@@ -1028,12 +1044,42 @@ const RIDDIMS=[
    bpm = the track's tempo, offset = seconds until the first downbeat.
    e.g.  dancehall:[{name:'Night Shift',src:'beats/dancehall-night-shift.mp3',bpm:96,offset:0.12}],   */
 const BEAT_FILES={
+  dancehall:[
+    {name:"Dancehall Type Beat",by:"Kilometaz",src:'beats/px-177389.mp3',bpm:99.87,offset:0.01,user:'kilometaz-40722237',page:'upbeat-dancehall-type-beat-177389'},
+    {name:"Reason",by:"Wizzykeyz-Beat",src:'beats/px-652070.mp3',bpm:95.93,offset:0.01,user:'wizzykeyz-beat-56840876',page:'afrobeat-reason-dancehall-riddim-instrumental-caribbean-beat-2026-652070'},
+    {name:"Freaky",by:"Wizzykeyz-Beat",src:'beats/px-613870.mp3',bpm:112.04,offset:0.01,user:'wizzykeyz-beat-56840876',page:'dance-freaky-club-dancehall-riddim-instrumental-party-beat-2026-613870'}],
+  reggae:[
+    {name:"Island Vibes",by:"alex-morgan",src:'beats/px-537451.mp3',bpm:79.2,offset:0.01,user:'alex-morgan-54692529',page:'reggae-reggae-island-vibes-537451'},
+    {name:"Relaxed Summer Groove",by:"OpenMindAudio",src:'beats/px-464791.mp3',bpm:79.51,offset:0.01,user:'openmindaudio-53602733',page:'reggae-reggae-relaxed-summer-groove-with-vocals-464791'},
+    {name:"Reggae",by:"99Instrumentals",src:'beats/px-648256.mp3',bpm:89.88,offset:0.01,user:'99instrumentals-55425622',page:'reggae-reggae-648256'},
+    {name:"Carry Me Slow",by:"susan-lu4esm",src:'beats/px-501228.mp3',bpm:72.53,offset:0.01,user:'susan-lu4esm-7009216',page:'reggae-carry-me-slow-501228'}],
   hiphop:[
+    {name:"Hip Hop Story (V4)",by:"BombinSound",src:'beats/px-623446.mp3',bpm:95.93,offset:0.01,user:'bombinsound-54782632',page:'old-school-hip-hop-urban-hip-hop-beat-version-4-hip-hop-story-623446',sub:'oldschool'},
+    {name:"Hip Hop Story",by:"BombinSound",src:'beats/px-623450.mp3',bpm:95.93,offset:0.01,user:'bombinsound-54782632',page:'old-school-hip-hop-urban-hip-hop-beat-hip-hop-story-623450',sub:'oldschool'},
+    {name:"Urban Hip-Hop",by:"StudioKolomna",src:'beats/px-632666.mp3',bpm:87.97,offset:0.01,user:'studiokolomna-2073170',page:'old-school-hip-hop-urban-hip-hop-632666',sub:'oldschool'},
+    {name:"Hip-Hop",by:"BLESKSOUND",src:'beats/px-575118.mp3',bpm:93.11,offset:0.01,user:'blesksound-46694837',page:'old-school-hip-hop-hip-hop-575118',sub:'oldschool'},
+    {name:"Hip Hop Music",by:"ikoliks_aj",src:'beats/px-648420.mp3',bpm:94.83,offset:0.01,user:'ikoliks_aj-48415707',page:'old-school-hip-hop-hip-hop-hip-hop-music-648420',sub:'oldschool'},
+    {name:"Hip-Hop Beat",by:"prettyjohn1",src:'beats/px-525029.mp3',bpm:93.96,offset:0.01,user:'prettyjohn1-54616349',page:'old-school-hip-hop-hip-hop-hip-hop-beat-525029',sub:'oldschool'},
+    {name:"Hip Hop Beat",by:"YevhenAstafiev",src:'beats/px-640069.mp3',bpm:93.11,offset:0.01,user:'yevhenastafiev-52618283',page:'old-school-hip-hop-hip-hop-hip-hop-beat-640069',sub:'oldschool'},
+    {name:"Oldschool Hip-Hop",by:"Sub_Clair",src:'beats/px-632388.mp3',bpm:87.97,offset:0.01,user:'sub_clair-55456531',page:'old-school-hip-hop-oldschool-hip-hop-632388',sub:'oldschool'},
+    {name:"Hip Hop Urban",by:"MomotMusic",src:'beats/px-208626.mp3',bpm:95.04,offset:0.01,user:'momotmusic-36971640',page:'beats-hip-hop-urban-208626'},
+    {name:"Hip-Hop Beat",by:"BombinSound",src:'beats/px-547254.mp3',bpm:93.96,offset:0.01,user:'bombinsound-54782632',page:'beats-hip-hop-hip-hop-beat-547254'},
+    {name:"Food Hip-Hop",by:"BLESKSOUND",src:'beats/px-612509.mp3',bpm:89.88,offset:0.01,user:'blesksound-46694837',page:'alternative-hip-hop-food-hip-hop-612509'},
+    {name:"Energetic Hip-Hop",by:"BLESKSOUND",src:'beats/px-612652.mp3',bpm:92.08,offset:0.01,user:'blesksound-46694837',page:'beats-energetic-hip-hop-612652'},
+    {name:"Hip Hop Beat",by:"StudioKolomna",src:'beats/px-636581.mp3',bpm:89.88,offset:0.01,user:'studiokolomna-2073170',page:'alternative-hip-hop-hip-hop-beat-636581'},
+    {name:"Hip-Hop Beat",by:"vaitsez",src:'beats/px-645011.mp3',bpm:82.52,offset:0.01,user:'vaitsez-54581655',page:'alternative-hip-hop-hip-hop-hip-hop-beat-645011'},
     {name:'Go Big Or Go Home',by:'Otto',src:'beats/go-big-or-go-home.mp3',bpm:80,offset:2.953},
     {name:'Epic Win',by:'Moire',src:'beats/epic-win.mp3',bpm:90,offset:0.292}],
   trap:[
+    {name:"Trap Beat",by:"GR0ZA",src:'beats/px-610220.mp3',bpm:74.9,offset:0.01,user:'gr0za-54059129',page:'trap-trap-trap-beat-610220'},
+    {name:"Trap Banger",by:"alex-morgan",src:'beats/px-591329.mp3',bpm:72.53,offset:0.01,user:'alex-morgan-54692529',page:'trap-trap-banger-591329'},
+    {name:"Banger Trap Beat",by:"SolarFLEX",src:'beats/px-639961.mp3',bpm:83.02,offset:0.01,user:'solarflex-54712313',page:'trap-banger-trap-beat-trap-music-639961'},
     {name:'To The Moon',by:'21 On The Block',src:'beats/to-the-moon.mp3',bpm:82,offset:1.875}],
   drill:[
+    {name:"Hard Drill Beat",by:"vaitsez",src:'beats/px-564474.mp3',bpm:72.03,offset:0.01,user:'vaitsez-54581655',page:'trap-hard-hard-drill-beat-564474'},
+    {name:"Drill Trap Beat",by:"vaitsez",src:'beats/px-482050.mp3',bpm:69.96,offset:0.01,user:'vaitsez-54581655',page:'trap-drill-drill-trap-beat-482050'},
+    {name:"Drill Trap",by:"MondaMusic",src:'beats/px-597187.mp3',bpm:65.01,offset:0.01,user:'mondamusic-54713575',page:'trap-drill-drill-trap-597187'},
+    {name:"Drill Beat",by:"echoes_of_lumen",src:'beats/px-596311.mp3',bpm:92.28,offset:0.01,user:'echoes_of_lumen-56361169',page:'old-school-hip-hop-drill-beat-596311'},
     {name:'UK Drill',by:'Vandaboie Muzik',src:'beats/uk-drill.mp3',bpm:71.5,offset:13.428}],
 };
 const BEAT_NAMES={rap:['Rap','Cypher Heat','Late Bars'],drill:['Drill','Night Slide','Cold Road'],dancehall:['Dancehall Classic','Yard Session','Late Night Sound'],
@@ -1045,8 +1091,7 @@ const STY4=['grid','wheel','bars','stripes'];
 const BEATS=[];
 RIDDIMS.forEach(g=>{
   const nm=BEAT_NAMES[g.id]||[g.name,g.name+' II',g.name+' III'], base=STY4.indexOf(STYLE[g.id]||'grid');
-  VARS.forEach((v,k)=>{ const prog=v.rot?[...g.prog.slice(1),g.prog[0]]:v.rev?[...g.prog].reverse():g.prog;
-    BEATS.push(Object.assign({},g,{id:k?`${g.id}-${k+1}`:g.id,gid:g.id,genre:g.name,name:nm[k],bpm:g.bpm+(v.bpm||0),key:g.key+(v.key||0),prog,swing:Math.min(.3,g.swing+(v.sw||0)),sty:STY4[(base+k)%4]})); });
+  /* only real tracks now (the built-in synth beats were retired 2026-12-19) */
   (BEAT_FILES[g.id]||[]).forEach((f,i)=>BEATS.push(Object.assign({},g,{id:`${g.id}-f${i+1}`,gid:g.id,genre:g.name,name:f.name,bpm:f.bpm,file:f,sty:STY4[(base+i)%4]})));
 });
 RIDDIMS.forEach(g=>{g.gid=g.id; g.genre=g.name;});
@@ -1210,9 +1255,9 @@ const FILLS=[
   {id:'none',name:'No rhymes',lvl:'Expert',d:'Only the coloured slots. Pure freestyle on the beat.'}];
 const DURS=[8,16,32,64];
 const TH=Object.fromEntries(THEMES.map(t=>[t.id,t])), LV=Object.fromEntries(FILLS.map(l=>[l.id,l]));
-let SEL={beat:'hiphop',theme:'beat',lv:'all',bars:16,rec:false};
+let SEL={beat:'hiphop-f1',theme:'beat',lv:'all',bars:16,rec:false};
 try{Object.assign(SEL,JSON.parse(localStorage.getItem('pullup.setup')||'{}'))}catch(e){}
-if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='hiphop'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; SEL.vid=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
+if(!R[SEL.beat]) SEL.beat='hiphop-f1'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!LV[SEL.lv]) SEL.lv='all'; if(!R[SEL.beat]) SEL.beat='hiphop-f1'; if(!TH[SEL.theme]) SEL.theme='beat'; if(!DURS.includes(SEL.bars)) SEL.bars=16; SEL.rec=false; SEL.vid=false; if(!['solo','same','diff'].includes(SEL.mode)) SEL.mode='solo'; if(![1,2].includes(SEL.rounds)) SEL.rounds=1; if(!['same','diff'].includes(SEL.bmode)) SEL.bmode='same';
 function saveSel(){try{localStorage.setItem('pullup.setup',JSON.stringify(SEL))}catch(e){}}
 const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
@@ -1263,16 +1308,21 @@ async function pvStart(id){ initAudio(); ctx.resume(); if(pv) pvHalt(); else if(
   if(BUF[id]) me.src=playFile(id,ctx.currentTime+.05); else { me.next=ctx.currentTime+.05; me.timer=setInterval(pvTick,25); pvTick(); } }
 function pvStop(){ if(pv){pvHalt(); killBus();} paintBeats(); }
 
-let gview=null;
+let gview=null, gsub='';
+const PXU=u=>`https://pixabay.com/users/${u}/`, PXP=p=>`https://pixabay.com/music/${p}/`;
+function credit(f){ return f.user?T('Beat by {by} on Pixabay',{by:`<a href="${PXU(f.user)}" target="_blank" rel="noopener">${esc(f.by)}</a>`})+` · <a href="${PXP(f.page)}" target="_blank" rel="noopener">${T('Track page')}</a>`:T('Studio beat by {by}.',{by:esc(f.by)}); }
 function paintBeats(){
   const playing=pv&&pv.r.id, cur=R[SEL.beat]; if(!gview) gview=cur.gid;
-  $('suGen').innerHTML=GENRES.map(g=>`<button class="gtab${g.id===gview?' on':''}" data-g="${g.id}" role="tab" aria-selected="${g.id===gview}" type="button"><i>${art(R[g.id]||g.beats[0])}</i>${esc(g.name)}<em>${g.beats.length}</em></button>`).join('');
-  const G=GENRES.find(g=>g.id===gview);
-  $('suBeats').innerHTML=G.beats.map(r=>`<button class="brow${r.id===SEL.beat?' on':''}" data-id="${r.id}" role="option" aria-selected="${r.id===SEL.beat}" type="button">
+  if(!GENRES.some(g=>g.id===gview&&g.beats.length)) gview=(GENRES.find(g=>g.beats.length)||GENRES[0]).id;
+  $('suGen').innerHTML=GENRES.filter(g=>g.beats.length).map(g=>`<button class="gtab${g.id===gview?' on':''}" data-g="${g.id}" role="tab" aria-selected="${g.id===gview}" type="button"><i>${art(R[g.id]||g.beats[0])}</i>${esc(g.name)}<em>${g.beats.length}</em></button>`).join('');
+  const G=GENRES.find(g=>g.id===gview), subs=G.beats.some(b=>b.file&&b.file.sub);
+  if(!subs) gsub='';
+  $('suSub').hidden=!subs; if(subs) $('suSub').innerHTML=[['',T('All')],['oldschool',T('Old school')]].map(([k,l])=>`<button class="stab${gsub===k?' on':''}" data-sub="${k}" type="button" aria-pressed="${gsub===k}">${l}<em>${k?G.beats.filter(b=>b.file&&b.file.sub===k).length:G.beats.length}</em></button>`).join('');
+  $('suBeats').innerHTML=G.beats.filter(r=>!gsub||(r.file&&r.file.sub===gsub)).map(r=>`<button class="brow${r.id===SEL.beat?' on':''}" data-id="${r.id}" role="option" aria-selected="${r.id===SEL.beat}" type="button">
     <span class="th">${art(r)}</span><span><b>${r.name}${playing===r.id?'<span class="eqz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</b><small>${r.file?`${r.file.by} · `:''}${r.genre} · ${r.bpm} BPM</small></span>
-    <span class="t-best">${r.comm?`♥ ${r.comm.votes}`:r.file?'★ Studio':''}</span></button>`).join('');
+    <span class="t-best">${r.comm?`♥ ${r.comm.votes}`:r.file&&r.file.sub?'Old school':r.file&&!r.file.user?'★ Studio':''}</span></button>`).join('');
   const on=playing===cur.id;
-  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?T('Now playing'):T('Your beat')}</span><b>${cur.name}</b><p>${cur.comm?T('Community beat by {by}.',{by:esc(cur.file.by)})+` ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?T('Studio beat by {by}.',{by:cur.file.by})+` ${cur.genre} · ${cur.bpm} BPM.`:`${cur.genre} · ${cur.bpm} BPM.${LANG==='us'||LANG==='gb'?' '+cur.desc:''}`}</p>${cur.comm?commActs(cur):''}</span>
+  $('suNow').innerHTML=`<span class="th">${art(cur)}</span><span><span class="k">${on?T('Now playing'):T('Your beat')}</span><b>${cur.name}</b><p>${cur.comm?T('Community beat by {by}.',{by:esc(cur.file.by)})+` ${cur.genre} · ${Math.round(cur.bpm)} BPM.`:cur.file?credit(cur.file)+`<br>${cur.genre}${cur.file.sub?' · Old school':''} · ${Math.round(cur.bpm)} BPM.`:`${cur.genre} · ${cur.bpm} BPM.${LANG==='us'||LANG==='gb'?' '+cur.desc:''}`}</p>${cur.comm?commActs(cur):''}</span>
     <button class="pbtn" id="suPlay" type="button" aria-label="${on?T('Pause preview'):T('Play preview')}">${on?'❚❚':'▶'}</button>`;
 }
 function previewGrid(t,r,fill){
@@ -1300,7 +1350,8 @@ function paintSetup(){
 function openSetup(id,preview,o){ if(id) SEL.beat=id; gview=R[SEL.beat].gid; saveSel(); if(seq&&!seq.done) stopSeq(); paintSetup(); show('setup',o); syncMic(); if(preview) pvStart(SEL.beat); const on=$('suBeats').querySelector('.on'); if(on) $('suBeats').scrollTop=on.offsetTop-$('suBeats').offsetTop-80; }
 $('suBeats').addEventListener('click',e=>{const b=e.target.closest('.brow'); if(!b) return; SEL.beat=b.dataset.id; saveSel(); paintSetup(); pvStart(SEL.beat);});
 $('suNow').addEventListener('click',e=>{ if(!e.target.closest('#suPlay')) return; if(pv&&pv.r.id===SEL.beat) pvStop(); else pvStart(SEL.beat); });
-$('suGen').addEventListener('click',e=>{const b=e.target.closest('.gtab'); if(!b) return; gview=b.dataset.g; paintBeats(); $('suBeats').scrollTop=0;});
+$('suSub').addEventListener('click',e=>{const b=e.target.closest('.stab'); if(!b) return; gsub=b.dataset.sub; paintBeats(); $('suBeats').scrollTop=0;});
+$('suGen').addEventListener('click',e=>{const b=e.target.closest('.gtab'); if(!b) return; gview=b.dataset.g; gsub=''; paintBeats(); $('suBeats').scrollTop=0;});
 const thMenu=(open)=>{ $('thMenu').hidden=!open; $('thOpen').setAttribute('aria-expanded',open); if(open){ const o=$('thMenu').querySelector('.on')||$('thMenu').firstElementChild; o.focus(); } };
 const thStep=d=>{ const i=THEMES.indexOf(TH[SEL.theme]); SEL.theme=THEMES[(i+d+THEMES.length)%THEMES.length].id; saveSel(); paintSetup(); };
 $('thPrev').addEventListener('click',()=>thStep(-1));
@@ -1600,7 +1651,7 @@ async function finish(){
     $('eRecap').innerHTML=bt&&!bt.same?`<p class="rh">${esc(bt.names[0])}</p>${rc(S.grid.pairs)}<p class="rh">${esc(bt.names[1])}</p>${rc(S.grids[1].pairs)}`:rc(S.grid.pairs);
     $('eWin').hidden=true; if(bt) $('eWin').querySelectorAll('[data-w]').forEach(x=>{ x.textContent=T('{name} took it',{name:bt.names[+x.dataset.w]}); });
     setBuy($('eBuy'),r); { const c=r.comm, by=c?c.artist:r.file&&r.file.by, ig=c&&c.instagram;   // the producer's plug, next to their cover
-      $('eBy').textContent=by?T('Beat by {by}',{by}):''; const igu=ig?(/^https?:/.test(ig)?ig:'https://instagram.com/'+ig.replace(/^@/,'')):'';
+      const pu=r.file&&r.file.user; $('eBy').innerHTML=by?(pu?T('Beat by {by}',{by:`<a href="${PXU(pu)}" target="_blank" rel="noopener">${esc(by)}</a>`})+' · <a href="'+PXP(r.file.page)+'" target="_blank" rel="noopener">Pixabay</a>':esc(T('Beat by {by}',{by}))):''; const igu=ig?(/^https?:/.test(ig)?ig:'https://instagram.com/'+ig.replace(/^@/,'')):'';
       $('eIg').hidden=!igu; if(igu) $('eIg').href=igu; $('ePlug').hidden=!by&&!(c&&c.buy); }
     show('end',{replace:true}); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
   },isVid?100:1300);
@@ -1632,7 +1683,7 @@ $('pullBtn').addEventListener('click',pullUp);
 
 /* home: demo mic + try-it pull up */
 $('demoMic').innerHTML=$('ball').innerHTML;
-$('hLbl').innerHTML=art(R.dancehall);
+$('hLbl').innerHTML=art(R['dancehall-f1']||BEATS[0]);
 $('quick2').addEventListener('click',()=>openSetup(null,true));
 const HSAY=['Wheel it, selecta!','From the top!','Pull up! Big tune!','Again! Again!','Rewind!'];
 let hBusy=false;
@@ -1663,7 +1714,7 @@ function genreFor(c){
   const name=clean(c.genre_name)||'Other', gid='x-'+(name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other');
   let G=GENRES.find(x=>x.id===gid);
   if(!G){ const n=GENRES.filter(x=>x.custom).length; G={id:gid,name,col:XCOLS[n%XCOLS.length],beats:[],custom:true}; GENRES.push(G); }
-  return Object.assign({},R.hiphop,{id:gid,name,col:G.col,ink:'#120f0b',desc:'A community category.'});
+  return Object.assign({},RIDDIMS.find(x=>x.id==='hiphop'),{id:gid,name,col:G.col,ink:'#120f0b',desc:'A community category.'});
 }
 function regBeat(c){
   const g=genreFor(c); if(!g) return; const id='c'+c.id;
