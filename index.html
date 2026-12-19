@@ -644,8 +644,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <p>No typing, no lyrics sheet. Just you, a beat and rhymes dropping on the bar.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#0f9a4a;color:#f6eedc">Reggae</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#ffc93c">Old school</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span></div></div>
-        <h3><i>1</i>Pick the beat</h3><p>Over 50 real beats across six genres. Tap one to hear it before you jump in.</p></div>
+      <div class="step"><div class="viz"><div class="gcloud"><span style="background:#ff2e88">Dancehall</span><span style="background:#0f9a4a;color:#f6eedc">Reggae</span><span style="background:#3e6bff">Hip Hop</span><span style="background:#ffc93c">Old school</span><span style="background:#c9a8ff">Rap</span><span style="background:#e9e4da">Trap</span><span style="background:#5ad1e6">Drill</span><span style="background:#f0a96a">R&amp;B</span></div></div>
+        <h3><i>1</i>Pick the beat</h3><p>Nearly 60 real beats across seven genres. Tap one to hear it before you jump in.</p></div>
       <div class="step"><div class="viz"><div class="rpairs">
           <div><span style="background:#ff8a1f">crown</span><span style="background:#ff8a1f">down</span></div>
           <div><span style="background:#3ec5ff">flow</span><span style="background:#3ec5ff">go</span></div>
@@ -841,7 +841,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1044,6 +1044,9 @@ const RIDDIMS=[
    bpm = the track's tempo, offset = seconds until the first downbeat.
    e.g.  dancehall:[{name:'Night Shift',src:'beats/dancehall-night-shift.mp3',bpm:96,offset:0.12}],   */
 const BEAT_FILES={
+  rnb:[
+    {name:"Chill R&B",by:"Sub_Clair",src:'beats/px-639146.mp3',bpm:95.04,offset:0.01,user:'sub_clair-55456531',page:'rnb-chill-rampb-instrumental-639146'},
+    {name:"Rnb Music",by:"BLESKSOUND",src:'beats/px-649333.mp3',bpm:74.9,offset:0.01,user:'blesksound-46694837',page:'rnb-rnb-music-649333'}],
   rap:[
     {name:"Rap",by:"AtlasAudio",src:'beats/px-617598.mp3',bpm:93.11,offset:0.01,user:'atlasaudio-54514918',page:'old-school-hip-hop-rap-617598'},
     {name:"Gangsta Rap",by:"The_Mountain",src:'beats/px-618220.mp3',bpm:85.07,offset:0.01,user:'the_mountain-3616498',page:'beats-gangsta-rap-618220'},
