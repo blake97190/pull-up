@@ -346,6 +346,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .topt{all:unset;box-sizing:border-box;cursor:pointer;text-align:left;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:12px}
 .topt:hover,.topt.on{background:var(--card)}
 .topt.on{box-shadow:inset 0 0 0 2px var(--mango)}
+.tgrp{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 10px 4px;border-top:1px solid var(--line,rgba(127,127,127,.25));margin-top:6px}
 .topt>span:first-child{font-size:22px;text-align:center}
 .topt b{display:block;font-weight:700;font-size:15px}
 .topt small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -946,7 +947,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=20"></script>
+<script src="i18n.js?v=21"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1394,7 +1395,11 @@ const THEMES=[
   {id:'carnival',e:'🥁',name:'Carnival',d:'Drums, waist and sunshine',words:['DRUM','WAIST','DANCE','BOUNCE','FIRE','SUN']},
   {id:'blessed',e:'🙏',name:'Blessed',d:'Grateful bars, good energy',words:['BLESS','ZION','FREE','HEART','SHINE','SUN']},
   {id:'nature',e:'🌿',name:'Nature',d:'Rain, sea and sky',words:['RAIN','SKY','SEA','TREE','STONE','SUN']},
-  {id:'food',e:'🍲',name:'Food',d:'Rap about what’s on the plate',words:['RICE','CAKE','BREAD','MEAT','JUICE','SPICE']}];
+  {id:'food',e:'🍲',name:'Food',d:'Rap about what’s on the plate',words:['RICE','CAKE','BREAD','MEAT','JUICE','SPICE']},
+  /* Kids: simple words a small kid knows, easy rhymes (cow/now, red/bed) */
+  {id:'kfarm',g:'kids',e:'🐮',name:'Farm animals',d:'Moo, oink, quack on the farm',words:['COW','PIG','HEN','GOAT','SHEEP','DUCK']},
+  {id:'kcolor',g:'kids',e:'🌈',name:'Colours',d:'Red, blue, green and all the rest',words:['RED','BLUE','GREEN','PINK','WHITE','GOLD']},
+  {id:'kwords',g:'kids',e:'🧸',name:'First words',d:'Cat, ball, sun: easy words to start',words:['CAT','BALL','SUN','BED','CAR','TREE']}];
 const FILLS=[
   {id:'all',name:'All rhymes',lvl:'Easy',d:'Every rhyme is on the board. Land each bar on it.'},
   {id:'first',name:'First rhyme only',lvl:'Medium',d:'You see the first rhyme of each pair. Find the second one yourself.'},
@@ -1411,7 +1416,7 @@ const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
 let RH=null; const RHC={}, RHP={};
 function loadRH(){ const L=LANG; RH=RHC[L]||null; if(RH) return Promise.resolve(RH);
-  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json?v=9':`rhymes-${L}.json?v=9`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
+  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json?v=10':`rhymes-${L}.json?v=10`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
 loadRH();
 function setLang(l){ if(!LANGS.some(x=>x.id===l)||l===LANG) return; LANG=l; try{localStorage.setItem('pullup.lang',l)}catch(e){} applyLang(); loadRH();
   paintSetup(); renderTickets(); paintAcct(); paintCats(); if(!scr.crew.hidden) paintCrew(); if(typeof paintDlg==='function') paintDlg(); }
@@ -1494,7 +1499,7 @@ function paintSetup(){
   paintBeats();
   const r=R[SEL.beat], t=TH[SEL.theme], l=LV[SEL.lv], ti=THEMES.indexOf(t);
   $('thOpen').innerHTML=`<span class="te">${t.e}</span><span><b>${T(t.name)}</b><small>${sampleWords(t,r,4).join(', ')}…</small></span><span class="chev"><span class="cnt">${T('{i} of {n}',{i:ti+1,n:THEMES.length})}<br>${T('All themes')} </span>▾</span>`;
-  $('thMenu').innerHTML=THEMES.map(x=>`<button class="topt${x.id===t.id?' on':''}" data-id="${x.id}" role="option" aria-selected="${x.id===t.id}" type="button"><span>${x.e}</span><span><b>${T(x.name)}</b><small>${T(x.d)} · ${sampleWords(x,r,4).join(', ')}</small></span></button>`).join('');
+  $('thMenu').innerHTML=THEMES.map((x,i)=>(x.g&&x.g!==(THEMES[i-1]||{}).g?`<div class="tgrp" role="presentation">${T('Kids')}</div>`:'')+`<button class="topt${x.id===t.id?' on':''}" data-id="${x.id}" role="option" aria-selected="${x.id===t.id}" type="button"><span>${x.e}</span><span><b>${T(x.name)}</b><small>${T(x.d)} · ${sampleWords(x,r,4).join(', ')}</small></span></button>`).join('');
   $('suWnote').textContent=`${T(t.d)}. ${RH&&RH[t.id]?T('{n} rhyme pairs, new ones every round.',{n:Object.values(RH[t.id]).reduce((a,v)=>a+v.length,0).toLocaleString(LOC())}):T('Every rhyme drops with its partner.')}`;
   $('suFill').innerHTML=FILLS.map(f=>`<option value="${f.id}"${f.id===l.id?' selected':''}>${T(f.name)} · ${T(f.lvl)}</option>`).join('');
   const bt=SEL.mode!=='solo';
