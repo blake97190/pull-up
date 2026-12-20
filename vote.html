@@ -45,7 +45,7 @@ button.pick[disabled]{opacity:.45;cursor:default}
 .rules b{color:var(--mango)}
 .rules span.n{font-family:var(--f-display);background:var(--mango);color:var(--bg);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:17px}
 .count{font-family:var(--f-display);font-size:22px;margin:0}
-button.pu{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;gap:4px;
+button.pu{all:unset;box-sizing:border-box;cursor:pointer;margin:0 auto;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;gap:4px;
   background:var(--hib);color:#fff;font-family:var(--f-display);font-size:clamp(42px,13vw,58px);line-height:.95;box-shadow:0 10px 0 #a3203f,0 20px 40px rgba(255,79,123,.35);transition:transform .08s,box-shadow .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button.pu small{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
 button.pu:active{transform:translateY(7px);box-shadow:0 3px 0 #a3203f}
@@ -79,7 +79,7 @@ button.pu[disabled]:not(.on){opacity:.45;cursor:default}
   <section id="turn" hidden>
     <p class="mono" id="tuMeta"></p>
     <h1 id="tuH"></h1>
-    <p class="note" id="tuRule" style="margin:.5rem 0 1.4rem"></p>
+    <p class="note" id="tuRule" style="margin:.5rem 0 1.6rem;text-wrap:pretty"></p>
     <button class="pu" id="pu" type="button"><span id="puT"></span><small id="puS"></small></button>
     <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:8px" aria-live="polite">
       <div class="meter" id="meter" aria-hidden="true"></div>
@@ -118,9 +118,9 @@ const D={
      r3:'When both are done, <b>vote for the winner</b> right here.',
      inN:'{n} in the crowd',inOne:'1 in the crowd (you)',waitDJ:'Waiting for the DJ to run the track…',
      round:'Round {n}',decider:'Decider round',onMic:'{name} on the mic',
-     rule:'Fire verse? Press PULL UP. More than half the crowd = the DJ runs it back.',
-     pu:'PULL UP!',puS:'tap if it’s fire',puOn:'You want it!',puOnS:'waiting for the crowd',
-     pulls:'{p} of {c} want a pull up · {need} needed',
+     rule:'Feeling {name}’s verse? Tap PULL UP. If more than half the crowd taps it, the beat stops and {name} goes again from the top.',
+     pu:'PULL UP!',puS:'run it back',puOn:'Got it!',puOnS:'waiting for the others',
+     pulls:'{p} of {c} tapped · {left} more for a pull up',full:'Pull up! Back to the top…',
      flash:'PULL UP!',flashS:'The crowd wants it again · from the top',
      vH:'Who took it?',vMeta:'{s}s left · {v} of {c} voted',thanks:'Vote counted for {name}!',wait:'Waiting for the others…',
      takes:'{name} takes round {n}!',wins:'{name} wins the battle!',draw:'It’s a draw!',split:'The crowd is split!',
@@ -133,9 +133,9 @@ const D={
      r3:'Quand les deux ont fini, <b>vote pour le gagnant</b> ici.',
      inN:'{n} dans le public',inOne:'1 dans le public (toi)',waitDJ:'On attend que le DJ lance le son…',
      round:'Manche {n}',decider:'Manche décisive',onMic:'{name} au micro',
-     rule:'Couplet chaud ? Appuie sur PULL UP. Plus de la moitié du public = le DJ relance.',
-     pu:'PULL UP !',puS:'appuie si c’est chaud',puOn:'Tu le veux !',puOnS:'on attend le public',
-     pulls:'{p} sur {c} veulent un pull up · il en faut {need}',
+     rule:'Le couplet de {name} te plaît ? Appuie sur PULL UP. Si plus de la moitié du public appuie, le beat s’arrête et {name} reprend depuis le début.',
+     pu:'PULL UP !',puS:'on la refait',puOn:'C’est noté !',puOnS:'on attend les autres',
+     pulls:'{p} sur {c} ont appuyé · encore {left} pour un pull up',full:'Pull up ! On reprend du début…',
      flash:'PULL UP !',flashS:'Le public en redemande · depuis le début',
      vH:'Qui a gagné ?',vMeta:'Encore {s} s · {v} sur {c} ont voté',thanks:'Vote compté pour {name} !',wait:'On attend les autres…',
      takes:'{name} gagne la manche {n} !',wins:'{name} gagne la battle !',draw:'Égalité !',split:'Le public est partagé !',
@@ -148,9 +148,9 @@ const D={
      r3:'Cuando los dos terminen, <b>vota por el ganador</b> aquí.',
      inN:'{n} en el público',inOne:'1 en el público (tú)',waitDJ:'Esperando a que el DJ ponga la pista…',
      round:'Ronda {n}',decider:'Ronda decisiva',onMic:'{name} al micro',
-     rule:'¿Verso on fire? Pulsa PULL UP. Más de la mitad del público = el DJ lo repite.',
-     pu:'¡PULL UP!',puS:'pulsa si está on fire',puOn:'¡Lo quieres!',puOnS:'esperando al público',
-     pulls:'{p} de {c} quieren un pull up · hacen falta {need}',
+     rule:'¿Te gusta el verso de {name}? Pulsa PULL UP. Si más de la mitad del público lo pulsa, el beat se para y {name} vuelve a empezar desde el principio.',
+     pu:'¡PULL UP!',puS:'otra vez',puOn:'¡Anotado!',puOnS:'esperando a los demás',
+     pulls:'{p} de {c} pulsaron · faltan {left} para un pull up',full:'¡Pull up! Otra vez desde el principio…',
      flash:'¡PULL UP!',flashS:'El público lo quiere otra vez · desde el principio',
      vH:'¿Quién ganó?',vMeta:'Quedan {s} s · {v} de {c} votaron',thanks:'¡Voto contado para {name}!',wait:'Esperando a los demás…',
      takes:'¡{name} gana la ronda {n}!',wins:'¡{name} gana la batalla!',draw:'¡Empate!',split:'¡El público está dividido!',
@@ -163,9 +163,9 @@ const D={
      r3:'Quando os dois terminarem, <b>vote no vencedor</b> aqui.',
      inN:'{n} na galera',inOne:'1 na galera (você)',waitDJ:'Esperando o DJ soltar a faixa…',
      round:'Rodada {n}',decider:'Rodada decisiva',onMic:'{name} no mic',
-     rule:'Verso pegando fogo? Aperte PULL UP. Mais da metade da galera = o DJ volta.',
-     pu:'PULL UP!',puS:'aperte se tá pegando fogo',puOn:'Você quer!',puOnS:'esperando a galera',
-     pulls:'{p} de {c} querem um pull up · precisa de {need}',
+     rule:'Curtindo o verso de {name}? Aperte PULL UP. Se mais da metade da galera apertar, o beat para e {name} começa de novo do início.',
+     pu:'PULL UP!',puS:'de novo',puOn:'Anotado!',puOnS:'esperando os outros',
+     pulls:'{p} de {c} apertaram · faltam {left} para um pull up',full:'Pull up! Do começo de novo…',
      flash:'PULL UP!',flashS:'A galera quer de novo · do começo',
      vH:'Quem ganhou?',vMeta:'Faltam {s} s · {v} de {c} votaram',thanks:'Voto contado para {name}!',wait:'Esperando os outros…',
      takes:'{name} leva a rodada {n}!',wins:'{name} vence a batalha!',draw:'Empate!',split:'A galera está dividida!',
@@ -196,10 +196,10 @@ function paint(){
   lastSeq=s.seq;
   if(s.phase==='lobby'){ show('lobby'); $('loMeta').textContent=`${T('crowd')} · ${s.a} vs ${s.b}`; $('loH').textContent=T('inH'); $('loN').textContent=cnt(s.crowd); $('loW').textContent=T('waitDJ'); return; }
   if(s.phase==='turn'){
-    show('turn'); $('tuMeta').textContent=roundTxt(s); $('tuH').textContent=T('onMic',{name:name(s.turn)}); $('tuRule').textContent=T('rule');
-    const on=act===-1; $('pu').classList.toggle('on',on); $('pu').disabled=on||busy; $('puT').textContent=on?T('puOn'):T('pu'); $('puS').textContent=on?T('puOnS'):T('puS');
+    show('turn'); $('tuMeta').textContent=roundTxt(s); $('tuH').textContent=T('onMic',{name:name(s.turn)}); $('tuRule').textContent=T('rule',{name:name(s.turn)});
+    const left=Math.max(s.need-s.pulls,0); const on=act===-1; $('pu').classList.toggle('on',on); $('pu').disabled=on||busy; $('puT').textContent=on?T('puOn'):T('pu'); $('puS').textContent=on?(left?T('puOnS'):''):T('puS');
     const c=Math.max(s.crowd,1); $('meter').innerHTML=Array.from({length:Math.min(c,40)},(_,i)=>`<i class="${i<s.pulls?'on':''}${i===s.need-1?' need':''}"></i>`).join('');
-    $('tuN').textContent=T('pulls',{p:s.pulls,c:s.crowd,need:s.need}); return;
+    $('tuN').textContent=left?T('pulls',{p:s.pulls,c:s.crowd,left}):T('full'); return;
   }
   if(s.phase==='vote'&&!s.done&&act===null){
     show('vote'); $('vMeta').textContent=T('vMeta',{s:s.left,v:s.total,c:s.crowd}); $('vH').textContent=T('vH'); $('pA').textContent=s.a; $('pB').textContent=s.b;
