@@ -435,6 +435,43 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   .su-go .in{flex-wrap:nowrap}.su-go .vidrow,.su-go .microw{flex:1 1 100%}.su-go .in:has(.vidrow:not([hidden])),.su-go .in:has(.microw:not([hidden])){flex-wrap:wrap}
   .su-go .cta.go{flex:1 1 auto;max-width:none;margin-left:0}
   #setup,#setup.mic,#setup.vid{padding-bottom:40px}
+  /* PC: beat + rhymes on the left, challenge + CTA on the right, all on one screen. The beat list takes whatever height is left. */
+  .su-top{padding-block:12px 4px}
+  .su-grid{align-items:stretch}
+  .su-left{display:flex;flex-direction:column}
+  .su-beat{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .su-beat .beatlist{flex:1 1 0;min-height:126px;max-height:none}
+  .su-beat .nowp{grid-template-columns:56px minmax(0,1fr) auto;padding:8px}
+  .su-beat .nowp .th{width:56px;height:56px}
+  .fprev{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+  .fprev .fdesc{margin:0;font-size:13.5px;line-height:1.4}
+  .fprev .mini{gap:4px;padding:8px}.fprev .mini div{gap:4px}
+  .fprev .mini span{height:21px;border-radius:6px;font-size:12.5px}
+  #setup,#setup.mic,#setup.vid{padding-bottom:14px}
+  .su-grid,.su-col{gap:14px}
+  .su-top h2{font-size:30px}
+  #setup .panel{padding:14px 16px}
+  #setup .panel h3{margin-bottom:10px}
+  #setup .field{gap:4px}
+  #setup .sel,#setup .inp{padding-top:.45rem;padding-bottom:.45rem}
+  #setup .field.full,#setup .fields.pn{margin-bottom:8px}
+  #setup .fields{gap:8px}
+  #setup .jnote{font-size:13px;line-height:1.35;margin:-2px 0 2px}
+  .su-go .in{padding:8px}
+  .su-go .cta.go{font-size:23px;padding:.45rem 1.4rem .6rem}
+  #setup{min-height:calc(100dvh - 66px);display:flex;flex-direction:column}
+  #setup .su-grid{flex:1 1 auto;grid-template-rows:minmax(0,1fr)}
+  #setup>.wrap{width:100%;box-sizing:border-box}
+}
+/* PC, short screens: drop the page title so the whole setup still fits without scrolling */
+@media (min-width:861px) and (max-height:799px){
+  #setup .su-top{display:none}
+  #setup .su-grid{padding-top:12px}
+  #setup .panel h3{margin-bottom:8px;font-size:19px}
+  #setup .panel h3 i{width:28px;height:28px;font-size:15px}
+  .fprev .mini span{height:18px;font-size:12px}
+  #setup,#setup.mic,#setup.vid{padding-bottom:0}
+  #setup .jnote{font-size:12.5px}
 }
 .su-go .sum b{color:var(--cream)}
 .cta.go{font-size:26px;padding:.6rem 1.8rem .75rem;flex:1;max-width:420px}
@@ -720,14 +757,14 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
     <h2>Set up your round</h2>
   </div>
   <div class="wrap su-grid">
-    <section class="panel" aria-labelledby="h1b">
+    <div class="su-col su-left">
+    <section class="panel su-beat" aria-labelledby="h1b">
       <h3 id="h1b"><i>1</i>Pick your beat<small>Tap to hear it</small></h3>
       <div class="gtabs" id="suGen" role="tablist" aria-label="Genres"></div>
       <div class="stabs" id="suSub" hidden></div>
       <div class="beatlist" id="suBeats" role="listbox" aria-label="Beats"></div>
       <div class="nowp" id="suNow"></div>
     </section>
-    <div class="su-col">
       <section class="panel" aria-labelledby="h2b">
         <h3 id="h2b"><i>2</i>Pick your rhymes</h3>
         <div class="tpick">
@@ -738,6 +775,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
         </div>
         <p class="wnote" id="suWnote"></p>
       </section>
+    </div>
+    <div class="su-col">
       <section class="panel" aria-labelledby="h3b">
         <h3 id="h3b"><i>3</i>Set the challenge</h3>
         <label class="field full"><span>Mode</span><select class="sel" id="suMode"><option value="solo">Solo</option><option value="same">⚔ Battle · same rhymes for both</option><option value="diff">⚔ Battle · different rhymes each</option></select></label>
@@ -747,8 +786,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
           <label class="field"><span>Rhymes shown</span><select class="sel" id="suFill"></select></label>
           <label class="field flen"><span>Length</span><select class="sel" id="suLen"></select></label>
         </div>
-        <p class="fdesc" id="suFdesc"></p>
-        <div class="mini" id="suMini" aria-label="Board preview"></div>
+        <div class="fprev"><p class="fdesc" id="suFdesc"></p>
+        <div class="mini" id="suMini" aria-label="Board preview"></div></div>
       </section>
     <div class="su-go"><div class="wrap"><div class="in">
       <div class="vidrow" id="vidRow" hidden><div id="vidPrev"></div><div><p id="vidMsg"></p><button class="lnk" id="suCam" type="button">Turn camera off</button></div></div>
