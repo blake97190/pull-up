@@ -10,3 +10,4 @@ Every word on the board must fit the round's theme, and every round ends on a st
 Running `gen.py` alone regenerates the old, unfiltered lists: run the filter afterwards.
 - `diss.py`: the Diss track theme is hand-written pairs (funny, never rude), added straight into each rhymes file.
 - `old_wizard.json`: hand-written Olden days and Wizards pairs (generic wizard words only, no franchise names).
+- `grow.py <us|fr|es|pt> <emb binary> [top_n]` (2026-12-20): ~10x more pairs per theme. Picks common, clean words that fit the theme better than themes in general (word vectors), groups them by rhyme sound (max 14 per ending) and adds the pairs; existing pairs stay. `bad-extra.txt` holds words it must never add (some per theme), `more/en.txt` extra hand-written English families. Run from the backups, not on top of an already grown file. British English: rerun `../uk.py` afterwards and keep `_end`.

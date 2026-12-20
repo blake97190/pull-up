@@ -1384,7 +1384,7 @@ const themeWords=(t,r)=>t.words||r.words;
 /* Big rhyme pools: rhymes.json = {theme:{word:[rhymes…]}}, ~1,100-1,900 pairs per theme */
 let RH=null; const RHC={}, RHP={};
 function loadRH(){ const L=LANG; RH=RHC[L]||null; if(RH) return Promise.resolve(RH);
-  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json?v=8':`rhymes-${L}.json?v=8`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
+  return RHP[L]||(RHP[L]=fetch(L==='us'?'rhymes.json?v=9':`rhymes-${L}.json?v=9`).then(r=>r.ok?r.json():null).then(j=>{ if(j){ RHC[L]=j; if(LANG===L){ RH=j; if(!scr.setup.hidden) paintSetup(); } } else delete RHP[L]; return j; }).catch(()=>{ delete RHP[L]; return null; })); }
 loadRH();
 function setLang(l){ if(!LANGS.some(x=>x.id===l)||l===LANG) return; LANG=l; try{localStorage.setItem('pullup.lang',l)}catch(e){} applyLang(); loadRH();
   paintSetup(); renderTickets(); paintAcct(); paintCats(); if(!scr.crew.hidden) paintCrew(); if(typeof paintDlg==='function') paintDlg(); }
