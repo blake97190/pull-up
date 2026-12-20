@@ -1216,24 +1216,27 @@ function art(r){
 }
 const CRATE=[...RIDDIMS].sort((a,b)=>a.bpm-b.bpm||a.name.localeCompare(b.name));
 
-/* ================= MASCOT: a little talking drum ================= */
-function mascot(){return `<svg class="mas" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
- <path d="M30 220C32 150 66 132 110 132C154 132 188 150 190 220Z" fill="#ff4f7b" stroke="#17100b" stroke-width="4" stroke-linejoin="round"/>
+/* ================= MASCOT: two hosts in one drawing style, they take turns ================= */
+const MAS_KINDS={m:{"skin": "#8a5434", "top": "#ff4f7b", "rx": "38", "ry": "42", "bw": "4", "brow": "M88 65L102 63M118 63L132 65", "back": "", "hair": " <path d=\"M72 72C70 30 150 30 148 72C140 56 80 56 72 72Z\" fill=\"#17100b\"/>\n <g fill=\"#17100b\"><circle cx=\"80\" cy=\"48\" r=\"8\"/><circle cx=\"93\" cy=\"37\" r=\"8\"/><circle cx=\"110\" cy=\"33\" r=\"8\"/><circle cx=\"127\" cy=\"37\" r=\"8\"/><circle cx=\"140\" cy=\"48\" r=\"8\"/></g>", "band": " <path d=\"M68 80C64 20 156 20 152 80\" fill=\"none\" stroke=\"#17100b\" stroke-width=\"10\"/><path d=\"M68 80C64 20 156 20 152 80\" fill=\"none\" stroke=\"#ffc93c\" stroke-width=\"4\"/>", "beard": " <path d=\"M75 90C79 130 141 130 145 90C137 112 83 112 75 90Z\" fill=\"#17100b\"/>", "face": "", "lash": ""},
+ f:{"skin": "#c98a5c", "top": "#20c77a", "rx": "36", "ry": "41", "bw": "3.2", "brow": "M87 66Q95 61 103 64M117 64Q125 61 133 66", "back": "<g fill=\"#17100b\"><circle cx=\"62\" cy=\"40\" r=\"20\"/><circle cx=\"78\" cy=\"20\" r=\"20\"/><circle cx=\"97\" cy=\"8\" r=\"20\"/><circle cx=\"123\" cy=\"8\" r=\"20\"/><circle cx=\"142\" cy=\"20\" r=\"20\"/><circle cx=\"158\" cy=\"40\" r=\"20\"/><circle cx=\"166\" cy=\"64\" r=\"19\"/><circle cx=\"163\" cy=\"90\" r=\"17\"/><circle cx=\"57\" cy=\"90\" r=\"17\"/><circle cx=\"54\" cy=\"64\" r=\"19\"/><circle cx=\"110\" cy=\"3\" r=\"18\"/><circle cx=\"110\" cy=\"58\" r=\"58\"/></g><g fill=\"#3d2617\"><circle cx=\"62\" cy=\"40\" r=\"16\"/><circle cx=\"78\" cy=\"20\" r=\"16\"/><circle cx=\"97\" cy=\"8\" r=\"16\"/><circle cx=\"123\" cy=\"8\" r=\"16\"/><circle cx=\"142\" cy=\"20\" r=\"16\"/><circle cx=\"158\" cy=\"40\" r=\"16\"/><circle cx=\"166\" cy=\"64\" r=\"15\"/><circle cx=\"163\" cy=\"90\" r=\"13\"/><circle cx=\"57\" cy=\"90\" r=\"13\"/><circle cx=\"54\" cy=\"64\" r=\"15\"/><circle cx=\"110\" cy=\"3\" r=\"14\"/><circle cx=\"110\" cy=\"58\" r=\"54\"/></g>\n ", "hair": " <path d=\"M74 76C70 40 150 40 146 76C140 60 124 54 110 58C96 54 80 60 74 76Z\" fill=\"#3d2617\"/>\n <g fill=\"#3d2617\"><circle cx=\"82\" cy=\"58\" r=\"9\"/><circle cx=\"96\" cy=\"50\" r=\"9\"/><circle cx=\"112\" cy=\"48\" r=\"9\"/><circle cx=\"127\" cy=\"51\" r=\"9\"/><circle cx=\"139\" cy=\"60\" r=\"9\"/></g>", "band": " <path d=\"M62 82C52 -6 168 -6 158 82\" fill=\"none\" stroke=\"#17100b\" stroke-width=\"10\"/><path d=\"M62 82C52 -6 168 -6 158 82\" fill=\"none\" stroke=\"#ffc93c\" stroke-width=\"4\"/>\n <circle cx=\"65\" cy=\"111\" r=\"7\" fill=\"none\" stroke=\"#17100b\" stroke-width=\"6.5\"/><circle cx=\"65\" cy=\"111\" r=\"7\" fill=\"none\" stroke=\"#ffc93c\" stroke-width=\"3\"/><circle cx=\"155\" cy=\"111\" r=\"7\" fill=\"none\" stroke=\"#17100b\" stroke-width=\"6.5\"/><circle cx=\"155\" cy=\"111\" r=\"7\" fill=\"none\" stroke=\"#ffc93c\" stroke-width=\"3\"/>", "beard": "", "face": "<circle cx=\"86\" cy=\"93\" r=\"6\" fill=\"#ff7b8f\" opacity=\".45\"/><circle cx=\"134\" cy=\"93\" r=\"6\" fill=\"#ff7b8f\" opacity=\".45\"/>\n ", "lash": "<path d=\"M91 75L86 72M92 72L89 67M129 75L134 72M128 72L131 67\" stroke=\"#17100b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"}};
+window._masGames=0;   // first game keeps the host from the home screen, then they swap each game
+let MAS=(()=>{ try{ const k=localStorage.getItem('pullup.mas')==='f'?'m':'f'; localStorage.setItem('pullup.mas',k); return k; }catch(e){ return Math.random()<.5?'m':'f'; } })();   // alternates every visit
+function mascot(k=MAS){ const K=MAS_KINDS[k]||MAS_KINDS.m; return `<svg class="mas" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+ <path d="M30 220C32 150 66 132 110 132C154 132 188 150 190 220Z" fill="${K.top}" stroke="#17100b" stroke-width="4" stroke-linejoin="round"/>
  <path d="M100 140L96 162M120 140L124 162" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
- <rect x="98" y="110" width="24" height="26" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/>
+ <rect x="98" y="110" width="24" height="26" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/>
  <path d="M90 134Q110 158 130 134" fill="none" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="149" r="5" fill="#ffc93c" stroke="#17100b" stroke-width="2"/>
- <path d="M48 200L66 162" stroke="#17100b" stroke-width="30" stroke-linecap="round"/><path d="M48 200L66 162" stroke="#ff4f7b" stroke-width="22" stroke-linecap="round"/>
- <path d="M168 154L186 112" stroke="#17100b" stroke-width="30" stroke-linecap="round"/><path d="M168 154L186 112" stroke="#ff4f7b" stroke-width="22" stroke-linecap="round"/>
- <path d="M186 112L191 80" stroke="#17100b" stroke-width="20" stroke-linecap="round"/><path d="M186 112L191 80" stroke="#8a5434" stroke-width="13" stroke-linecap="round"/>
- <rect x="187" y="40" width="10" height="30" rx="5" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/><circle cx="192" cy="72" r="11" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/>
- <circle cx="72" cy="84" r="9" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/><circle cx="148" cy="84" r="9" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/>
- <ellipse cx="110" cy="80" rx="38" ry="42" fill="#8a5434" stroke="#17100b" stroke-width="4"/>
- <path d="M72 72C70 30 150 30 148 72C140 56 80 56 72 72Z" fill="#17100b"/>
- <g fill="#17100b"><circle cx="80" cy="48" r="8"/><circle cx="93" cy="37" r="8"/><circle cx="110" cy="33" r="8"/><circle cx="127" cy="37" r="8"/><circle cx="140" cy="48" r="8"/></g>
- <path d="M75 90C79 130 141 130 145 90C137 112 83 112 75 90Z" fill="#17100b"/>
- <path d="M68 80C64 20 156 20 152 80" fill="none" stroke="#17100b" stroke-width="10"/><path d="M68 80C64 20 156 20 152 80" fill="none" stroke="#ffc93c" stroke-width="4"/>
+ <path d="M48 200L66 162" stroke="#17100b" stroke-width="30" stroke-linecap="round"/><path d="M48 200L66 162" stroke="${K.top}" stroke-width="22" stroke-linecap="round"/>
+ <path d="M168 154L186 112" stroke="#17100b" stroke-width="30" stroke-linecap="round"/><path d="M168 154L186 112" stroke="${K.top}" stroke-width="22" stroke-linecap="round"/>
+ <path d="M186 112L191 80" stroke="#17100b" stroke-width="20" stroke-linecap="round"/><path d="M186 112L191 80" stroke="${K.skin}" stroke-width="13" stroke-linecap="round"/>
+ <rect x="187" y="40" width="10" height="30" rx="5" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/><circle cx="192" cy="72" r="11" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/>
+ <circle cx="72" cy="84" r="9" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/><circle cx="148" cy="84" r="9" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/>
+ ${K.back}<ellipse cx="110" cy="80" rx="${K.rx}" ry="${K.ry}" fill="${K.skin}" stroke="#17100b" stroke-width="4"/>
+${K.hair}
+${K.beard}
+${K.band}
  <rect x="56" y="68" width="20" height="34" rx="8" fill="#3ec5ff" stroke="#17100b" stroke-width="4"/><rect x="144" y="68" width="20" height="34" rx="8" fill="#3ec5ff" stroke="#17100b" stroke-width="4"/>
- <g class="m-idle"><path d="M88 65L102 63M118 63L132 65" stroke="#17100b" stroke-width="4" stroke-linecap="round"/>
+ ${K.face}<g class="m-idle"><path d="${K.brow}" stroke="#17100b" stroke-width="${K.bw}" stroke-linecap="round"/>${K.lash}
   <circle cx="96" cy="78" r="5" fill="#17100b"/><circle cx="124" cy="78" r="5" fill="#17100b"/><circle cx="97.6" cy="76.4" r="1.6" fill="#fff"/><circle cx="125.6" cy="76.4" r="1.6" fill="#fff"/>
   <path d="M97 99Q110 112 123 99Z" fill="#fff4e0" stroke="#17100b" stroke-width="3" stroke-linejoin="round"/></g>
  <g class="m-happy"><path d="M86 60L102 55M118 55L134 60" stroke="#17100b" stroke-width="4" stroke-linecap="round"/>
@@ -1247,7 +1250,7 @@ function mascot(){return `<svg class="mas" viewBox="0 0 220 220" aria-hidden="tr
  <rect x="80" y="126" width="12" height="7" rx="2" transform="rotate(-60 86 129)" fill="#ffc93c" stroke="#17100b" stroke-width="2.5"/>
  <circle cx="89" cy="118" r="11" fill="#d9d2c4" stroke="#17100b" stroke-width="3.5"/>
  <path d="M80 114L97 124M82 110L99 120M84 107L98 115M80 120L92 127M83 113L93 109M80 120L97 109M86 126L99 116" stroke="#8f877a" stroke-width="1.3"/>
- <circle cx="69" cy="157" r="11" fill="#8a5434" stroke="#17100b" stroke-width="3.5"/>
+ <circle cx="69" cy="157" r="11" fill="${K.skin}" stroke="#17100b" stroke-width="3.5"/>
 </svg>`;}
 let sayT=0;
 function reactOld(mood,say){
@@ -1568,6 +1571,7 @@ async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
   const recOn=SEL.rec?await startRec():false;
   S={th,lv,bars,countIn,battle,mode,L,totalBars:battle?2*L:L,plan,per,src:null,over:false,lastB:-1,lastBar:-1,turn:0,minB:0,rec:recOn,round:0,score:[0,0],words:0,pulls:0};
   $('gRec').hidden=!recOn;
+  if(window._masGames++){ MAS=MAS==='m'?'f':'m'; try{localStorage.setItem('pullup.mas',MAS)}catch(e){} $('gMas').innerHTML=mascot(); $('heroMas').innerHTML=mascot(); }   // the hosts take turns, game after game
   layoutGame(battle);
   S.boards=[{rows:$('rows'),bw:$('bw'),col:$('pcA')},{rows:$('rowsB'),bw:$('bwB'),col:$('pcB')}];
   pullWarm();
