@@ -532,6 +532,7 @@ img.cov{width:100%;height:100%;object-fit:cover;display:block}
 .drop:focus-within{outline:3px solid var(--sky);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.fgrid .full2{grid-column:1/-1}.ctform{max-width:760px}.ctform textarea{resize:vertical;min-height:140px;line-height:1.45}
 .fgrid .opt{grid-column:1/-1;margin:6px 0 -4px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mango)}
 .inp{font:inherit;font-size:16px;color:var(--cream);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 .inp::placeholder{color:#9c8670}
@@ -683,10 +684,10 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   <div class="wrap">
     <a class="wm" href="#/" data-nav="home" aria-label="Pull Up!"><span>P</span><span>u</span><span>l</span><span>l</span> <span>U</span><span>p</span><span>!</span></a>
     <nav class="snav" id="snav" aria-label="Main">
-      <a href="#/setup" data-nav="play">Play</a>
-      <a href="#/setup" data-nav="battle">Battle</a>
+      <a href="#/play" data-nav="play">Play</a>
+      <a href="#/battle" data-nav="battle">Battle</a>
       <a href="#/beats" data-nav="beats">Beats</a>
-      <a href="#/submit" data-nav="submit">Submit your beat</a>
+      <a href="#/contact" data-nav="contact">Contact</a>
       <span class="acct"></span>
     </nav>
     <label class="langc"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3z"/></g></svg><span id="langc" aria-hidden="true">EN</span><select data-lang aria-label="Language"></select></label>
@@ -912,6 +913,27 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </div>
 </main>
 
+<main id="contact" hidden>
+  <div class="wrap su-top"><h2>Say hi</h2></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <section class="panel ctform">
+      <p class="lead">An idea for a theme, a word that shouldn’t be there, a bug, or just love for the game? It lands straight in our inbox.</p>
+      <form id="ctForm" novalidate>
+        <div class="fgrid">
+          <label class="field full2"><span>What’s it about?</span><select class="sel" id="ctKind"><option value="idea">💡 An idea or a suggestion</option><option value="feedback">💬 Feedback on the game</option><option value="bug">🐞 Something’s broken</option><option value="beat">🎧 Beats and producers</option><option value="other">✉️ Something else</option></select></label>
+          <label class="field full2"><span>Your message</span><textarea class="inp" id="ctMsg" rows="6" maxlength="4000" required placeholder="Tell us everything"></textarea></label>
+          <label class="field"><span>Name <small style="text-transform:none;letter-spacing:0">(optional)</small></span><input class="inp" id="ctName" maxlength="80" autocomplete="name"></label>
+          <label class="field"><span>Email <small style="text-transform:none;letter-spacing:0">(optional, if you want a reply)</small></span><input class="inp" id="ctMail" type="email" maxlength="120" autocomplete="email"></label>
+          <input class="vh" id="ctWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <p class="ferr" id="ctErr" role="alert"></p>
+        <button class="cta pink" id="ctGo" type="submit">Send it</button>
+      </form>
+      <div class="sdone" id="ctDone" hidden><b>Got it, thank you 🙌</b><p>We read every message. If you left your email, we’ll get back to you.</p><button class="cta sm" id="ctAgain" type="button">Send another one</button></div>
+    </section>
+  </div>
+</main>
+
 <dialog class="dlg" id="acct" aria-labelledby="acT">
   <form id="acForm" novalidate>
     <button type="button" class="x" id="acX" aria-label="Close">×</button>
@@ -924,7 +946,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=19"></script>
+<script src="i18n.js?v=20"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1224,14 +1246,14 @@ function setBest(id,v){try{const b=getBest();if(!b[id]||v>b[id]){b[id]=v;localSt
 
 /* ================= UI REFS ================= */
 const $=id=>document.getElementById(id);
-const scr={home:$('home'),setup:$('setup'),game:$('game'),end:$('end'),crew:$('crew')};
+const scr={home:$('home'),setup:$('setup'),game:$('game'),end:$('end'),crew:$('crew'),contact:$('contact')};
 /* every screen has its own URL, so the browser Back button returns to the previous screen */
-const ROUTE={home:'#/',setup:'#/setup',game:'#/play',end:'#/results'};
+const ROUTE={home:'#/',game:'#/round',end:'#/results',contact:'#/contact'};
 let NAV=false;
-const hashFor=k=>k==='crew'?(crTab==='submit'?'#/submit':'#/beats'):ROUTE[k];
+const hashFor=k=>k==='crew'?(crTab==='submit'?'#/submit':'#/beats'):k==='setup'?(SEL.mode==='solo'?'#/play':'#/battle'):ROUTE[k];
 function setURL(h,replace){ if(NAV||location.hash===h) return; history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+h); }
 function menu(open){ $('snav').classList.toggle('open',open); $('burger').setAttribute('aria-expanded',open); }
-function paintNav(){ const at=!scr.setup.hidden?(SEL.mode==='solo'?'play':'battle'):!scr.crew.hidden?(crTab==='submit'?'submit':'beats'):'';
+function paintNav(){ const at=!scr.setup.hidden?(SEL.mode==='solo'?'play':'battle'):!scr.crew.hidden?'beats':!scr.contact.hidden?'contact':'';
   $('snav').querySelectorAll('a').forEach(a=>a.dataset.nav===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); }
 $('burger').addEventListener('click',()=>menu(!$('snav').classList.contains('open')));
 document.addEventListener('click',e=>{ if(!e.target.closest('#site')) menu(false); });
@@ -1503,7 +1525,7 @@ if(window.ResizeObserver){ const bar=document.querySelector('.su-go'); new Resiz
 $('suRec').addEventListener('click',()=>recPick(false)); $('suVid').addEventListener('click',()=>recPick(true));
 $('suCam').addEventListener('click',async()=>{ const off=SEL.cam===false||VID.camErr; SEL.cam=off; saveSel(); await VID.camera(off); recBtns(); });
 $('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic',e.target.value)}catch(x){} closeMic(); syncMic(); });
-$('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); paintNav(); });
+$('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); paintNav(); setURL(hashFor('setup'),true); });
 $('suRounds').addEventListener('change',e=>{ SEL.rounds=+e.target.value; saveSel(); paintSetup(); });
 $('suBmode').addEventListener('change',e=>{ SEL.bmode=e.target.value; saveSel(); paintSetup(); });
 $('suJudge').addEventListener('change',e=>{ SEL.judge=e.target.value; saveSel(); paintSetup(); });
@@ -2001,7 +2023,7 @@ function paintCrew(){
       <button class="cta sm" type="button" data-rap="${r.id}">Rap on it ▶</button></div>`; }).join('')
     :`<div class="cempty"><b>${COMM_ERR?T('Can’t reach the chart right now'):T('No community beats yet')}</b><p>${COMM_ERR?T('Check your connection and try again in a moment.'):T('Producers, this spot is yours. Be the first beat on the chart.')}</p><button class="cta pink sm" type="button" data-nav="submit">${T('Submit your beat')}</button></div>`;
 }
-document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>{ crTab=b.dataset.t; setURL(hashFor('crew'),true); paintCrew(); paintNav(); }));
+document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>{ crTab=b.dataset.t; setURL(hashFor('crew')); paintCrew(); paintNav(); }));
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-nav],[data-vote],[data-cplay],[data-rap],[data-cg],[data-login],[data-logout]'); if(!t) return;
   if(t.matches('a[data-nav]')){ if(e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); }
@@ -2010,6 +2032,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.nav==='play'){ SEL.mode='solo'; openSetup(null,false); }
   else if(t.dataset.nav==='beats') openCrew('chart');
   else if(t.dataset.nav==='submit') openCrew('submit');
+  else if(t.dataset.nav==='contact'){ if(pv) pvStop(); if(seq&&!seq.done) stopSeq(); show('contact'); }
   else if(t.dataset.nav==='battle'){ if(SEL.mode==='solo') SEL.mode='same'; saveSel(); openSetup(null,true); }
   else if(t.dataset.vote) vote(+t.dataset.vote);
   else if(t.dataset.cplay){ const id=t.dataset.cplay; if(pv&&pv.r.id===id) pvStop(); else pvStart(id); paintCrew(); }
@@ -2120,16 +2143,30 @@ async function route(){
   const h=location.hash||'#/', m=h.match(/^#\/?beat[-\/](\d+)$/);
   NAV=true;
   try{
-    if(h!=='#/play'&&gameLive()) await leaveGame();
+    if(h!=='#/round'&&gameLive()) await leaveGame();
     if(h==='#/submit'||h==='#submit') openCrew('submit');
+    else if(h==='#/contact'){ pvStop(); show('contact'); }
     else if(h==='#/beats'||h==='#beats') openCrew('chart');
     else if(m){ await commReady; NAV=false; if(R['c'+m[1]]) openSetup('c'+m[1],true,{replace:true}); else openCrew('chart',{replace:true}); }
-    else if(h==='#/setup'){ if(!scr.end.hidden&&S) stopSeq(); pvStop(); openSetup(null,false); }
-    else if(h==='#/play'){ if(!gameLive()){ NAV=false; openSetup(null,false,{replace:true}); } }
+    else if(h==='#/play'||h==='#/battle'||h==='#/setup'){ if(!scr.end.hidden&&S) stopSeq(); pvStop();
+      if(h==='#/play') SEL.mode='solo'; else if(h==='#/battle'&&SEL.mode==='solo') SEL.mode='same'; saveSel();
+      openSetup(null,false); if(h==='#/setup'){ NAV=false; setURL(hashFor('setup'),true); } }
+    else if(h==='#/round'){ if(!gameLive()){ NAV=false; openSetup(null,false,{replace:true}); } }
     else if(h==='#/results'){ if(!(S&&S.over&&$('eRank').textContent)){ NAV=false; openSetup(null,false,{replace:true}); } else show('end'); }
     else { pvStop(); renderTickets(); show('home'); }
   } finally { NAV=false; }
 }
+$('ctForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const msg=$('ctMsg').value.trim(), mail=$('ctMail').value.trim(), err=t=>{ $('ctErr').textContent=t; };
+  if(msg.length<5) return err(T('Write a few words first.'));
+  if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return err(T('That email doesn’t look right.'));
+  err(''); const go=$('ctGo'); go.disabled=true; go.textContent=T('Sending…');
+  try{ const r=await fetch(API+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:$('ctKind').value,message:msg,name:$('ctName').value,email:mail,website:$('ctWeb').value,lang:LANG})});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'');
+    $('ctForm').hidden=true; $('ctDone').hidden=false; $('ctForm').reset(); }
+  catch(x){ err(x.message&&x.message.length<120?T(x.message):T('Couldn’t send it. Try again in a moment.')); }
+  finally{ go.disabled=false; go.textContent=T('Send it'); } });
+$('ctAgain').addEventListener('click',()=>{ $('ctDone').hidden=true; $('ctForm').hidden=false; $('ctMsg').focus(); });
 commReady=loadCommunity(); window.addEventListener('popstate',route); route();
 </script>
 <script src="video.js?v=7"></script>

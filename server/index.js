@@ -218,6 +218,24 @@ app.post('/api/beats', limit('submit', 6, 3600e3), upload, async (req, res) => {
     `New beat to review: ${title} by ${artist}. Review it at ${SITE}/admin.html`);
 });
 
+// ---- contact / ideas form: emailed to the admins, nothing stored
+const KINDS = { idea: 'Idea', feedback: 'Feedback', bug: 'Bug', beat: 'Beats', other: 'Other' };
+app.post('/api/contact', limit('contact', 5, 3600e3), async (req, res) => {
+  const b = req.body || {};
+  if (b.website) return res.json({ ok: true });   // bots fill the hidden field
+  const kind = KINDS[b.kind] ? b.kind : 'other', msg = String(b.message || '').trim().slice(0, 4000);
+  const name = clean(b.name, 80), email = clean(b.email, 120);
+  if (msg.length < 5) return res.status(400).json({ error: 'Write a few words first.' });
+  if (email && !isEmail(email)) return res.status(400).json({ error: 'That email doesn’t look right.' });
+  if (!ADMIN_EMAIL) return res.status(503).json({ error: 'Messages are off right now. Try again later.' });
+  const ok = await sendMail(ADMINS, `Pull Up! ${KINDS[kind].toLowerCase()}: ${msg.replace(/\s+/g, ' ').slice(0, 60)}`,
+    shell(KINDS[kind], `<p style="font-size:20px;font-weight:800;margin:0 0 8px">${H(KINDS[kind])} from the site</p>
+<p style="white-space:pre-wrap;font-size:16px;line-height:1.5;background:#17100b;border-radius:14px;padding:14px">${H(msg)}</p>
+<p style="color:#c9b49a">${name ? H(name) : 'No name'} · ${email ? `<a style="color:#ffc93c" href="mailto:${H(email)}">${H(email)}</a>` : 'no email'} · ${H(clean(b.lang, 5) || 'us')}</p>`),
+    `${KINDS[kind]} from the site\n\n${msg}\n\n${name || 'No name'} · ${email || 'no email'}`);
+  ok ? res.json({ ok: true }) : res.status(502).json({ error: 'Couldn’t send it. Try again in a moment.' });
+});
+
 app.get('/api/beats', async (req, res) => {
   const u = await userFrom(req);
   const g = clean(req.query.genre, 20);
