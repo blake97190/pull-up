@@ -438,7 +438,9 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
   /* PC: beat + rhymes on the left, challenge + CTA on the right, all on one screen. The beat list takes whatever height is left. */
   .su-top{padding-block:12px 4px}
   .su-grid{align-items:stretch}
-  .su-left{display:flex;flex-direction:column}
+  .su-left{display:flex;flex-direction:column;align-self:start;height:calc(100dvh - 134px);min-height:430px;position:sticky;top:12px}
+  #setup .tcard{padding-top:6px;padding-bottom:6px}
+  #setup #suWnote{margin-top:8px;font-size:12.5px}
   .su-beat{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   .su-beat .beatlist{flex:1 1 0;min-height:126px;max-height:none}
   .su-beat .nowp{grid-template-columns:56px minmax(0,1fr) auto;padding:8px}
@@ -467,6 +469,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 @media (min-width:861px) and (max-height:799px){
   #setup .su-top{display:none}
   #setup .su-grid{padding-top:12px}
+  .su-left{height:calc(100dvh - 92px)}
   #setup .panel h3{margin-bottom:8px;font-size:19px}
   #setup .panel h3 i{width:28px;height:28px;font-size:15px}
   .fprev .mini span{height:18px;font-size:12px}
@@ -765,6 +768,8 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <div class="beatlist" id="suBeats" role="listbox" aria-label="Beats"></div>
       <div class="nowp" id="suNow"></div>
     </section>
+    </div>
+    <div class="su-col">
       <section class="panel" aria-labelledby="h2b">
         <h3 id="h2b"><i>2</i>Pick your rhymes</h3>
         <div class="tpick">
@@ -775,8 +780,6 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
         </div>
         <p class="wnote" id="suWnote"></p>
       </section>
-    </div>
-    <div class="su-col">
       <section class="panel" aria-labelledby="h3b">
         <h3 id="h3b"><i>3</i>Set the challenge</h3>
         <label class="field full"><span>Mode</span><select class="sel" id="suMode"><option value="solo">Solo</option><option value="same">⚔ Battle · same rhymes for both</option><option value="diff">⚔ Battle · different rhymes each</option></select></label>
