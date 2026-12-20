@@ -1458,7 +1458,8 @@ function pvTick(){ if(!pv||pv.src) return; const r=pv.r, sd=60/r.bpm/4;
   while(pv.next<ctx.currentTime+.12){ const s=pv.step,b=pv.bar; const t=pv.next+(s%2?r.swing*sd:0); const [o,q]=r.prog[b%r.prog.length];
     r.play(s,b,t,{r:r.key+o,q}); pv.next+=sd; if(++pv.step===16){pv.step=0;pv.bar++;} } }
 function pvHalt(){ if(!pv) return; clearInterval(pv.timer); if(pv.src) try{pv.src.stop()}catch(e){} pv=null; }
-async function pvStart(id){ initAudio(); ctx.resume(); if(pv) pvHalt(); else if(seq&&!seq.done) stopSeq(); newBus();
+async function pvStart(id,vol){ initAudio(); ctx.resume(); if(pv) pvHalt(); else if(seq&&!seq.done) stopSeq(); newBus();
+  if(vol){ const t=ctx.currentTime; bus.gain.setValueAtTime(0,t); bus.gain.linearRampToValueAtTime(vol,t+2.5); }   /* results: the beat comes back softly */
   const me={r:R[id],step:0,bar:0,next:ctx.currentTime+.08,timer:0,src:null}; pv=me; paintBeats();
   if(R[id].file) await loadBuf(id);
   if(pv!==me) return;
@@ -1533,7 +1534,7 @@ $('suJudge').addEventListener('change',e=>{ SEL.judge=e.target.value; saveSel();
 $('suGo').addEventListener('click',async()=>{ pvStop(); await introShout(); startGame(SEL.beat,SEL.theme,SEL.lv,SEL.mode); });
 
 /* ================= SFX: DJ shouts, pull-ups, champion ================= */
-const SFX={intro:['sfx/intro-1.mp3','sfx/intro-2.mp3','sfx/intro-3.mp3'],champ:'sfx/champion.mp3',pulls:Array.from({length:9},(_,i)=>`sfx/pullups/pu-${String(i+1).padStart(2,'0')}.mp3`)};
+const SFX={intro:['sfx/intro-1.mp3','sfx/intro-2.mp3','sfx/intro-3.mp3'],champ:'sfx/champion.mp3',horn:'sfx/airhorn.mp3',pulls:Array.from({length:9},(_,i)=>`sfx/pullups/pu-${String(i+1).padStart(2,'0')}.mp3`)};
 const SB={};
 function sfxLoad(src){ if(!SB[src]) SB[src]=fetch(src).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer();}).then(a=>ctx.decodeAudioData(a)).catch(()=>{delete SB[src]; return null;}); return SB[src]; }
 function sfxPlay(buf,t,gain=1){ if(!buf) return null; const s=ctx.createBufferSource(), g=ctx.createGain(); g.gain.value=gain; s.buffer=buf; s.connect(g); g.connect(master); s.start(t||ctx.currentTime); return s; }
@@ -1652,7 +1653,7 @@ function useBeat(r){ S.r=r; S.bpm=bpmOf(r); S.beatDur=60/S.bpm; S.file=!!BUF[r.i
   setBuy($('gBuy'),r); }
 async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
   await loadRH();
-  initAudio(); ctx.resume(); pvHalt(); if(seq&&!seq.done) stopSeq(); $('rVote').hidden=true;
+  initAudio(); ctx.resume(); pvHalt(); sfxLoad(SFX.horn); if(seq&&!seq.done) stopSeq(); $('rVote').hidden=true;
   const th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.all, bars=SEL.bars, countIn=2, L=countIn+bars;
   const battle=(mode==='same'||mode==='diff')?{same:mode==='same',names:[SEL.pa||T('Player A'),SEL.pb||T('Player B')],rounds:SEL.rounds,bmode:SEL.bmode,judge:SEL.judge&&SEL.judge!=='tap'?'crowd':'tap'}:null;
   const per=battle&&battle.bmode==='diff'?2:1, plan=pickBeats(id,battle?(battle.rounds+1)*per:1);
@@ -1885,6 +1886,9 @@ async function finish(){
   const isVid=!!(REC&&REC.vid); if(isVid) await VID.end(); else recHold(false);   // battle videos stay paused after the last bar
   const blob=await stopRec(true); if(scr.game.hidden) return;
   setTimeout(()=>{ if(scr.game.hidden) return; stopSeq();
+    /* the beat stops: air horn, then the champion shout, then the beat loops softly behind the results */
+    const horn=sfxLoad(SFX.horn).then(b=>{ sfxPlay(b,0,1); return b?b.duration:0; });
+    horn.then(d=>setTimeout(()=>{ if(!scr.end.hidden&&!(seq&&!seq.done)) pvStart(r.id,.3); },d*1000+200));
     $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?`⚔ ${T('Battle')} · `:''}${S.th.e} ${T(S.th.name)} · ${T(S.lv.name)}`;
     const sc=bt?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
     $('eRank').textContent=bt?(S.result==='draw'?T('It’s a draw!'):T('{name} wins!',{name:bt.names[S.result]})):T(WRAPS[Math.random()*WRAPS.length|0]);
@@ -1901,7 +1905,7 @@ async function finish(){
     setBuy($('eBuy'),r); { const c=r.comm, by=c?c.artist:r.file&&r.file.by, ig=c&&c.instagram;   // the producer's plug, next to their cover
       const pu=r.file&&r.file.user; $('eBy').innerHTML=by?(pu?T('Beat by {by}',{by:`<a href="${PXU(pu)}" target="_blank" rel="noopener">${esc(by)}</a>`})+' · <a href="'+PXP(r.file.page)+'" target="_blank" rel="noopener">Pixabay</a>':esc(T('Beat by {by}',{by}))):''; const igu=ig?(/^https?:/.test(ig)?ig:'https://instagram.com/'+ig.replace(/^@/,'')):'';
       $('eIg').hidden=!igu; if(igu) $('eIg').href=igu; $('ePlug').hidden=!by&&!(c&&c.buy); }
-    show('end',{replace:true}); sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); });
+    show('end',{replace:true}); horn.then(d=>setTimeout(()=>sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); }),Math.max(0,d-.6)*1000));
   },isVid?100:1300);
 }
 $('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.plan[0].id,false,{replace:true}); });
