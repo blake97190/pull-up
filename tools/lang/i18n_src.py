@@ -174,6 +174,8 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Lust": ("Désir","Deseo","Desejo"),
+"Flirty, hot and a little bit sinful": ("Séduisant, brûlant et un peu coquin","Coqueto, ardiente y un poco travieso","Sedutor, quente e um pouco atrevido"),
 "Olden days": ("Vieux mots","Palabras de antaño","Palavras antigas"),
 "Thee, thou, behold: words from long ago": ("Voici, jadis, en vérité : des mots d’antan","He aquí, vosotros, en verdad: palabras de antaño","Eis, vós, em verdade: palavras de antigamente"),
 "Wizards": ("Sorciers","Magos","Bruxos"),
