@@ -8,3 +8,4 @@ Every word on the board must fit the round's theme, and every round ends on a st
 - `strong.py`: strong final words per theme and language, written into each rhymes file as `_end`. The game holds back one of these pairs for the last bar.
 
 Running `gen.py` alone regenerates the old, unfiltered lists: run the filter afterwards.
+- `diss.py`: the Diss track theme is hand-written pairs (funny, never rude), added straight into each rhymes file.

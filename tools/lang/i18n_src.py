@@ -174,6 +174,8 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Diss track": ("Clash","Tiradera","Zoeira"),
+"Roast your rival, keep it funny": ("Clashe ton rival, mais avec humour","Búrlate de tu rival, pero con humor","Zoa teu rival, mas na brincadeira"),
 "Gospel": ("Gospel","Gospel","Gospel"),
 "Beat by {by} on Pixabay": ("Beat de {by} sur Pixabay","Beat de {by} en Pixabay","Beat de {by} no Pixabay"),
 "Track page": ("Page du son","Página del tema","Página da faixa"),
