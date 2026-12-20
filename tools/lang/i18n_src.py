@@ -174,6 +174,10 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
+"Olden days": ("Vieux mots","Palabras de antaño","Palavras antigas"),
+"Knights, bards and words from long ago": ("Chevaliers, troubadours et mots d’autrefois","Caballeros, juglares y palabras de antaño","Cavaleiros, trovadores e palavras de antigamente"),
+"Wizards": ("Sorciers","Magos","Bruxos"),
+"Wands, potions and spells": ("Baguettes, potions et sortilèges","Varitas, pociones y hechizos","Varinhas, poções e feitiços"),
 "Diss track": ("Clash","Tiradera","Zoeira"),
 "Roast your rival, keep it funny": ("Clashe ton rival, mais avec humour","Búrlate de tu rival, pero con humor","Zoa teu rival, mas na brincadeira"),
 "Gospel": ("Gospel","Gospel","Gospel"),

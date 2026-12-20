@@ -9,3 +9,4 @@ Every word on the board must fit the round's theme, and every round ends on a st
 
 Running `gen.py` alone regenerates the old, unfiltered lists: run the filter afterwards.
 - `diss.py`: the Diss track theme is hand-written pairs (funny, never rude), added straight into each rhymes file.
+- `old_wizard.json`: hand-written Olden days and Wizards pairs (generic wizard words only, no franchise names).
