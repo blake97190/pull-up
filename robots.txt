@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /vote
+
+Sitemap: https://pulluprhymes.com/sitemap.xml
