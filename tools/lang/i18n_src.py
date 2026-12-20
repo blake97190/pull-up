@@ -57,6 +57,8 @@ D = {
 "1 round": ("1 round","1 ronda","1 rodada"),
 "2 rounds": ("2 rounds","2 rondas","2 rodadas"),
 "Beats": ("Beats","Beats","Beats"),
+"Same beat for both": ("Même beat pour les deux","Mismo beat para los dos","Mesmo beat para os dois"),
+"A beat for each rapper": ("Un beat par rappeur","Un beat por rapero","Um beat por rapper"),
 "Same beat for both · new beat each round": ("Même beat pour les deux · nouveau beat à chaque round","Mismo beat para los dos · beat nuevo cada ronda","Mesmo beat para os dois · beat novo a cada rodada"),
 "Each rapper gets their own beat": ("Chaque rappeur a son propre beat","Cada rapero tiene su propio beat","Cada rapper tem seu próprio beat"),
 "Left board": ("Tableau gauche","Tablero izquierdo","Quadro esquerdo"),
@@ -174,7 +176,8 @@ D = {
 "Expert": ("Expert","Experto","Expert"),
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
-"Let the crowd decide · people around scan a QR code": ("Le public décide · les gens autour scannent un QR code","Decide el público · la gente de alrededor escanea un QR","A galera decide · quem está em volta escaneia um QR code"),
+"Let the crowd decide": ("Le public décide","Que decida el público","A galera decide"),
+"<b>The crowd</b> is anyone around you with a phone. They scan a QR code before the beat starts. No set number.": ("<b>Le public</b>, c’est toutes les personnes autour de toi avec un téléphone. Elles scannent un QR code avant le lancement du beat. Pas de nombre fixe.","<b>El público</b> es cualquiera a tu alrededor con un móvil. Escanean un código QR antes de que empiece el beat. Sin número fijo.","<b>A galera</b> é qualquer pessoa ao seu redor com um celular. Ela escaneia um QR code antes do beat começar. Sem número fixo."),
 "Battle crowd": ("Public de la battle","Público de la batalla","Galera da batalha"),
 "Crowd, scan to join!": ("Le public, scannez pour participer !","¡Público, escanead para uniros!","Galera, escaneiem para entrar!"),
 "Scan with your phone camera": ("Scanne avec l’appareil photo de ton téléphone","Escanea con la cámara del móvil","Escaneie com a câmera do celular"),
