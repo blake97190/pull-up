@@ -175,7 +175,7 @@ D = {
 "Only the coloured slots. Pure freestyle on the beat.": ("Seulement les cases de couleur. Du pur freestyle sur le beat.","Solo las casillas de colores. Freestyle puro sobre el beat.","Só os espaços coloridos. Freestyle puro no beat."),
 # dynamic
 "Olden days": ("Vieux mots","Palabras de antaño","Palavras antigas"),
-"Thee, thou, behold: words from long ago": ("Chevaliers, troubadours et mots d’autrefois","Caballeros, juglares y palabras de antaño","Cavaleiros, trovadores e palavras de antigamente"),
+"Thee, thou, behold: words from long ago": ("Voici, jadis, en vérité : des mots d’antan","He aquí, vosotros, en verdad: palabras de antaño","Eis, vós, em verdade: palavras de antigamente"),
 "Wizards": ("Sorciers","Magos","Bruxos"),
 "Wands, potions and spells": ("Baguettes, potions et sortilèges","Varitas, pociones y hechizos","Varinhas, poções e feitiços"),
 "Diss track": ("Clash","Tiradera","Zoeira"),
