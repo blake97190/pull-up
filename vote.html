@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17100b">
+<meta name="robots" content="noindex">
+<title>Vote · Pull Up!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2317100b'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23ffc93c'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#17100b;--card:#3a2618;--line:#4a3222;--cream:#fff4e0;--mute:#cbb59a;--mango:#ffc93c;--hib:#ff4f7b;--palm:#20c77a;
+  --f-display:'Fredoka','Arial Rounded MT Bold',system-ui,sans-serif;--f-body:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;--f-mono:'DM Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--f-body);font-size:17px;line-height:1.45;display:flex;flex-direction:column;align-items:center;
+  padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+main{width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px;text-align:center}
+.logo{font-family:var(--f-display);font-size:30px;color:var(--mango);text-decoration:none;letter-spacing:.01em}
+.logo b{color:var(--hib)}
+.mono{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0}
+h1{font-family:var(--f-display);font-size:clamp(28px,8vw,38px);line-height:1.1;margin:0}
+.vs{font-family:var(--f-display);color:var(--mute);font-size:20px;margin:-6px 0}
+button.pick{all:unset;box-sizing:border-box;cursor:pointer;width:100%;padding:22px 18px 24px;border-radius:22px;font-family:var(--f-display);font-size:clamp(26px,8vw,34px);
+  overflow-wrap:anywhere;color:var(--bg);background:var(--mango);box-shadow:0 7px 0 #b8780b,0 14px 26px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+button.pick.b{background:var(--hib);box-shadow:0 7px 0 #b02a4f,0 14px 26px rgba(0,0,0,.4)}
+button.pick:active{transform:translateY(5px);box-shadow:0 2px 0 #b8780b}
+button.pick.b:active{box-shadow:0 2px 0 #b02a4f}
+button.pick:focus-visible{outline:3px solid #3ec5ff;outline-offset:4px}
+button.pick[disabled]{opacity:.45;cursor:default}
+.bar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .4s}
+.bar .a{background:var(--mango)} .bar .bb{background:var(--hib)}
+.tally{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:20px;gap:12px}
+.tally span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.big{font-family:var(--f-display);font-size:clamp(30px,9vw,42px);line-height:1.1;margin:0;color:var(--mango)}
+.note{color:var(--mute);margin:0}
+.err{color:var(--hib);margin:0}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="/">Pull <b>Up!</b></a>
+  <section id="load"><p class="note">…</p></section>
+  <section id="vote" hidden>
+    <p class="mono" id="vMeta"></p>
+    <h1 id="vH"></h1>
+    <div style="display:flex;flex-direction:column;gap:18px;margin-top:18px">
+      <button class="pick" id="pA" type="button" data-side="0"></button>
+      <p class="vs">vs</p>
+      <button class="pick b" id="pB" type="button" data-side="1"></button>
+    </div>
+  </section>
+  <section id="live" class="card" hidden aria-live="polite">
+    <p class="mono" id="lMeta"></p>
+    <p class="big" id="lH"></p>
+    <p class="note" id="lSub"></p>
+    <div class="bar"><i class="a" id="bA"></i><i class="bb" id="bB"></i></div>
+    <div class="tally"><span id="tA"></span><span id="tB"></span></div>
+  </section>
+  <p class="err" id="err" hidden></p>
+</main>
+<script>
+(()=>{
+const API='https://api-production-6afe1bd3.up.railway.app';
+const L=(()=>{ for(const l of navigator.languages||[navigator.language||'en']){ const c=(l||'').slice(0,2).toLowerCase(); if(['fr','es','pt','en'].includes(c)) return c; } return 'en'; })();
+const D={
+ en:{h:'Who took the battle?',meta:'Crowd vote',votes:'First to {n} votes',time:'{s}s left',thanks:'Vote counted for {name}!',wait:'Waiting for the other votes…',
+     wins:'{name} wins!',draw:'It’s a draw!',closed:'Voting is closed.',already:'You already voted.',gone:'This vote does not exist or has ended.',net:'No connection. Try again.',
+     done:'Final result',n:'{n} votes',one:'1 vote'},
+ fr:{h:'Qui a gagné la battle ?',meta:'Vote du public',votes:'Les {n} premiers votes',time:'Encore {s} s',thanks:'Vote compté pour {name} !',wait:'On attend les autres votes…',
+     wins:'{name} gagne !',draw:'Égalité !',closed:'Le vote est terminé.',already:'Tu as déjà voté.',gone:'Ce vote n’existe pas ou est terminé.',net:'Pas de connexion. Réessaie.',
+     done:'Résultat final',n:'{n} votes',one:'1 vote'},
+ es:{h:'¿Quién ganó la batalla?',meta:'Voto del público',votes:'Los primeros {n} votos',time:'Quedan {s} s',thanks:'¡Voto contado para {name}!',wait:'Esperando los demás votos…',
+     wins:'¡Gana {name}!',draw:'¡Empate!',closed:'La votación terminó.',already:'Ya votaste.',gone:'Esta votación no existe o ya terminó.',net:'Sin conexión. Inténtalo de nuevo.',
+     done:'Resultado final',n:'{n} votos',one:'1 voto'},
+ pt:{h:'Quem ganhou a batalha?',meta:'Voto da galera',votes:'Os primeiros {n} votos',time:'Faltam {s} s',thanks:'Voto contado para {name}!',wait:'Esperando os outros votos…',
+     wins:'{name} venceu!',draw:'Empate!',closed:'A votação terminou.',already:'Você já votou.',gone:'Essa votação não existe ou já terminou.',net:'Sem conexão. Tente de novo.',
+     done:'Resultado final',n:'{n} votos',one:'1 voto'}}[L];
+document.documentElement.lang=L;
+const T=(k,v={})=>D[k].replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const $=id=>document.getElementById(id);
+let id=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const KEY='pullup.voter'; let voter=''; try{ voter=localStorage.getItem(KEY)||''; }catch(e){}
+if(!/^[a-z0-9-]{16,64}$/i.test(voter)){ voter=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem(KEY,voter)}catch(e){} }
+let VK, voted=null; const loadVoted=()=>{ VK='pullup.voted.'+id; voted=null; try{ const v=localStorage.getItem(VK); voted=v===null?null:+v; }catch(e){} }; loadVoted();
+let st=null, timer=null, follow=null;
+const show=s=>{ ['load','vote','live'].forEach(k=>$(k).hidden=k!==s); };
+const err=m=>{ $('err').textContent=m||''; $('err').hidden=!m; };
+const metaOf=s=>s.mode==='votes'?T('votes',{n:s.target}):T('time',{s:s.left});
+const cnt=n=>n===1?T('one'):T('n',{n});
+function paint(){
+  const s=st; if(!s) return;
+  if(voted===null&&!s.done){ show('vote'); $('vMeta').textContent=`${T('meta')} · ${metaOf(s)}`; $('vH').textContent=T('h'); $('pA').textContent=s.a; $('pB').textContent=s.b; return; }
+  show('live');
+  const tot=s.votes[0]+s.votes[1]; $('bA').style.width=(tot?s.votes[0]/tot*100:50)+'%'; $('bB').style.width=(tot?s.votes[1]/tot*100:50)+'%';
+  $('tA').textContent=`${s.a} · ${s.votes[0]}`; $('tB').textContent=`${s.votes[1]} · ${s.b}`;
+  if(s.done){ $('lMeta').textContent=T('done'); $('lH').textContent=s.winner==='draw'?T('draw'):T('wins',{name:s.winner?s.b:s.a}); $('lSub').textContent=cnt(tot); }
+  else { $('lMeta').textContent=`${T('meta')} · ${metaOf(s)}`; $('lH').textContent=voted!==null?T('thanks',{name:voted?s.b:s.a}):T('closed'); $('lSub').textContent=T('wait'); }
+}
+async function poll(){
+  try{ const r=await fetch(`${API}/api/crowd/${id}`,{cache:'no-store'}); if(r.status===404){ show('load'); $('load').firstElementChild.textContent=T('gone'); return stop(); }
+    st=await r.json(); err(''); paint();
+    if(st.done&&st.next&&!follow){ follow=setTimeout(()=>{ id=st.next; follow=null; st=null; history.replaceState(null,'','?c='+id); loadVoted(); show('load'); poll(); },4000); }   // next round: same phone, new vote
+  }catch(e){ err(T('net')); }
+}
+function stop(){ clearInterval(timer); timer=null; }
+async function vote(side){
+  $('pA').disabled=$('pB').disabled=true;
+  try{ const r=await fetch(`${API}/api/crowd/${id}/vote`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voter,side})}); const j=await r.json();
+    if(r.ok||r.status===409){ if(r.ok){ voted=side; try{localStorage.setItem(VK,String(side))}catch(e){} } else if(j.error&&!j.done){ voted=voted??side; err(T('already')); } if(j.votes) st=j; paint(); }
+    else err(j.error||T('net'));
+  }catch(e){ err(T('net')); }
+  $('pA').disabled=$('pB').disabled=false;
+}
+$('pA').addEventListener('click',()=>vote(0)); $('pB').addEventListener('click',()=>vote(1));
+if(!/^[A-Z2-9]{5}$/.test(id)){ $('load').firstElementChild.textContent=T('gone'); }
+else { poll(); timer=setInterval(poll,1500); setTimeout(stop,30*60e3); }
+})();
+</script>
+</body>
+</html>

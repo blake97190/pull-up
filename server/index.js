@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import QRCode from 'qrcode';
 
 const PORT = process.env.PORT || 8080;
 const DATA_DIR = process.env.DATA_DIR || './data';
@@ -40,6 +41,13 @@ ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS cover TEXT;
 ALTER TABLE IF EXISTS beats ADD COLUMN IF NOT EXISTS cover_mime TEXT;
 CREATE TABLE IF NOT EXISTS admin_links(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL, used BOOLEAN DEFAULT false);
 CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires TIMESTAMPTZ NOT NULL);
+CREATE TABLE IF NOT EXISTS crowd(
+  id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL, mode TEXT NOT NULL, target INT NOT NULL,
+  ends TIMESTAMPTZ, closed BOOLEAN DEFAULT false, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE IF EXISTS crowd ADD COLUMN IF NOT EXISTS next TEXT;
+CREATE TABLE IF NOT EXISTS crowd_votes(
+  crowd_id TEXT REFERENCES crowd(id) ON DELETE CASCADE, voter TEXT NOT NULL, side SMALLINT NOT NULL, created_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY(crowd_id, voter));
 CREATE TABLE IF NOT EXISTS votes(
   user_id INT REFERENCES users(id) ON DELETE CASCADE, beat_id INT REFERENCES beats(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(user_id, beat_id));
@@ -241,6 +249,60 @@ app.post('/api/beats/:id/vote', async (req, res) => {
 });
 
 // ---- admin login: a one-time link sent to ADMIN_EMAIL
+
+/* ---------- crowd vote for battles: the host opens a vote, people scan a QR code and vote on their phone ---------- */
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.randomBytes(5), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
+async function crowdState(id) {
+  const c = (await q('SELECT * FROM crowd WHERE id=$1', [id])).rows[0]; if (!c) return null;
+  const v = (await q('SELECT side, count(*)::int n FROM crowd_votes WHERE crowd_id=$1 GROUP BY side', [id])).rows;
+  const votes = [0, 0]; v.forEach(r => { votes[r.side] = r.n; });
+  const total = votes[0] + votes[1], now = Date.now();
+  const done = c.closed || (c.mode === 'votes' ? total >= c.target : now >= new Date(c.ends).getTime());
+  return { id: c.id, next: c.next || null, a: c.a, b: c.b, mode: c.mode, target: c.target, ends: c.ends, left: c.mode === 'time' ? Math.max(0, Math.ceil((new Date(c.ends).getTime() - now) / 1000)) : null,
+    votes, total, done, winner: done ? (votes[0] === votes[1] ? 'draw' : votes[0] > votes[1] ? 0 : 1) : null };
+}
+app.post('/api/crowd', limit('crowd', 40, 3600e3), async (req, res) => {
+  const a = clean(req.body.a, 30) || 'Player A', b = clean(req.body.b, 30) || 'Player B';
+  const mode = req.body.mode === 'time' ? 'time' : 'votes';
+  const target = Math.round(Number(req.body.target));
+  if (mode === 'votes' ? !(target >= 1 && target <= 200) : !(target >= 10 && target <= 600)) return res.status(400).json({ error: 'Bad vote settings.' });
+  await q("DELETE FROM crowd WHERE created_at < now() - interval '2 days'");
+  const key = crypto.randomBytes(18).toString('hex');
+  for (let i = 0; i < 5; i++) {
+    const id = newCode();
+    try {
+      await q('INSERT INTO crowd(id,key_hash,a,b,mode,target,ends) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [id, sha(key), a, b, mode, target, mode === 'time' ? new Date(Date.now() + target * 1000) : null]);
+      const prev = clean(req.body.prev, 8).toUpperCase(), pk = clean(req.body.prevKey, 80);
+      if (prev && pk) await q('UPDATE crowd SET next=$1, closed=true WHERE id=$2 AND key_hash=$3', [id, prev, sha(pk)]);   // phones on the last vote follow to this one
+      return res.json({ key, url: `${SITE}/vote?c=${id}`, ...(await crowdState(id)) });
+    } catch (e) { if (e.code !== '23505') throw e; }
+  }
+  res.status(500).json({ error: 'Try again.' });
+});
+app.get('/api/crowd/:id', async (req, res) => {
+  const s = await crowdState(clean(req.params.id, 8).toUpperCase()); s ? res.json(s) : res.status(404).json({ error: 'This vote does not exist.' });
+});
+app.get('/api/crowd/:id/qr.svg', async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(); if (!/^[A-Z2-9]{5}$/.test(id)) return res.sendStatus(404);
+  const svg = await QRCode.toString(`${SITE}/vote?c=${id}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#120f0b', light: '#ffffff' } });
+  res.set('Content-Type', 'image/svg+xml').set('Cache-Control', 'public, max-age=86400').send(svg);
+});
+app.post('/api/crowd/:id/vote', limit('crowdvote', 60, 600e3), async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(), voter = clean(req.body.voter, 64), side = Number(req.body.side);
+  if (!/^[a-z0-9-]{16,64}$/i.test(voter) || (side !== 0 && side !== 1)) return res.status(400).json({ error: 'Bad vote.' });
+  const s = await crowdState(id); if (!s) return res.status(404).json({ error: 'This vote does not exist.' });
+  if (s.done) return res.status(409).json({ error: 'Voting is closed.', ...s });
+  const r = await q('INSERT INTO crowd_votes(crowd_id,voter,side) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [id, voter, side]);
+  res.status(r.rowCount ? 200 : 409).json({ ...(await crowdState(id)), ...(r.rowCount ? {} : { error: 'You already voted.' }) });
+});
+app.post('/api/crowd/:id/close', async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(), key = clean(req.body.key, 80);
+  const r = await q('UPDATE crowd SET closed=true WHERE id=$1 AND key_hash=$2', [id, sha(key)]);
+  r.rowCount ? res.json(await crowdState(id)) : res.status(403).json({ error: 'Not your vote.' });
+});
+
 app.post('/api/admin/login', limit('adminlogin', 5, 900e3), async (req, res) => {
   const email = clean(req.body?.email, 120).toLowerCase();
   res.json({ ok: true }); // same answer whatever the email, so it can't be probed

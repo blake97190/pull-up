@@ -166,6 +166,22 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4.4vw,48px)
 .rv-in h2{font-family:var(--f-display);font-size:clamp(30px,6vw,46px);margin:.2rem 0 .4rem;line-height:1}
 .rv-in .rvs{font-family:var(--f-display);font-size:22px;color:var(--mango);margin:0 0 1rem}
 .rv-in .actions{justify-content:center;flex-wrap:wrap}
+.rv-in.wide{max-width:760px}
+.crowd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-align:left;margin:0 0 1rem}
+.crowd .cq{background:#fff;border-radius:18px;padding:10px;line-height:0}
+.crowd .cq img{width:clamp(160px,26vw,240px);height:auto;aspect-ratio:1}
+.crowd .cstep{font-family:var(--f-display);font-size:28px;margin:0;line-height:1.1}
+.crowd .mono{color:var(--mute);margin:.3rem 0 .8rem;text-transform:none;letter-spacing:.02em;font-size:13px;overflow-wrap:anywhere}
+.crowd .cmeta{font-family:var(--f-display);font-size:24px;color:var(--mango);margin:0 0 .7rem}
+.crowd .cbar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)}
+.crowd .cbar i{display:block;height:100%;width:50%;transition:width .4s}
+.crowd .cbar .a{background:var(--mango)} .crowd .cbar .b{background:var(--hib)}
+.crowd .ctally{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-display);font-size:19px;margin:.45rem 0 .8rem}
+.crowd .ctally span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crowd .cskip{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;font-size:14px}
+.crowd .cskip:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.rv-in .actions.small .cta{font-size:16px;padding:.4rem 1rem .5rem}
+@media (max-width:620px){.crowd{grid-template-columns:1fr;justify-items:center;text-align:center}.crowd>.cinfo{width:100%}}
 .stamp{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;overflow:hidden}
 .stamp span{position:relative;font-family:var(--f-display);font-size:clamp(64px,14vw,170px);background:var(--hib);color:#fff;-webkit-text-stroke:0;padding:.1em .35em .15em;border-radius:.25em;line-height:.9;text-align:center;transform:rotate(-5deg);box-shadow:0 .08em 0 #a81e44,0 30px 80px rgba(0,0,0,.6);text-shadow:0 .05em 0 var(--bg),0 0 .3em rgba(0,0,0,.4)}
 .stamp span small{display:block;font-size:.2em;margin-top:.35em}
@@ -705,7 +721,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
       <section class="panel" aria-labelledby="h3b">
         <h3 id="h3b"><i>3</i>Set the challenge</h3>
         <label class="field full"><span>Mode</span><select class="sel" id="suMode"><option value="solo">Solo</option><option value="same">⚔ Battle · same rhymes for both</option><option value="diff">⚔ Battle · different rhymes each</option></select></label>
-        <div class="fields" id="suBattle" hidden><label class="field"><span>Rounds</span><select class="sel" id="suRounds"><option value="1">1 round</option><option value="2">2 rounds</option></select></label><label class="field"><span>Beats</span><select class="sel" id="suBmode"><option value="same">Same beat for both · new beat each round</option><option value="diff">Each rapper gets their own beat</option></select></label></div>
+        <div class="fields" id="suBattle" hidden><label class="field"><span>Rounds</span><select class="sel" id="suRounds"><option value="1">1 round</option><option value="2">2 rounds</option></select></label><label class="field"><span>Beats</span><select class="sel" id="suBmode"><option value="same">Same beat for both · new beat each round</option><option value="diff">Each rapper gets their own beat</option></select></label><label class="field"><span>Who judges</span><select class="sel" id="suJudge"><option value="tap">You pick the winner</option><option value="v5">Crowd votes by phone · first 5 votes</option><option value="v10">Crowd votes by phone · first 10 votes</option><option value="v20">Crowd votes by phone · first 20 votes</option><option value="t30">Crowd votes by phone · 30 seconds</option><option value="t60">Crowd votes by phone · 1 minute</option><option value="t120">Crowd votes by phone · 2 minutes</option></select></label></div>
         <div class="fields pn" id="suNames" hidden><label class="field"><span>Left board</span><input class="inp" id="suPa" maxlength="16" placeholder="Player A" autocomplete="off"></label><label class="field"><span>Right board</span><input class="inp" id="suPb" maxlength="16" placeholder="Player B" autocomplete="off"></label></div>
         <div class="fields">
           <label class="field"><span>Rhymes shown</span><select class="sel" id="suFill"></select></label>
@@ -753,7 +769,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </div>
 </main>
 
-<div class="rvote" id="rVote" hidden role="dialog" aria-modal="true" aria-labelledby="rvH"><div class="rv-in"><p class="mono" id="rvT">Round 1</p><h2 id="rvH">Who took round 1?</h2><p class="rvs" id="rvScore"></p><div class="actions" id="rvBtns"></div></div></div>
+<div class="rvote" id="rVote" hidden role="dialog" aria-modal="true" aria-labelledby="rvH"><div class="rv-in"><p class="mono" id="rvT">Round 1</p><h2 id="rvH">Who took round 1?</h2><p class="rvs" id="rvScore"></p><div class="crowd" id="rvCrowd" hidden aria-live="polite"><div class="cq"><img id="cqImg" alt="QR code to vote" width="220" height="220"></div><div class="cinfo"><p class="cstep">Scan to vote</p><p class="mono" id="cqUrl"></p><p class="cmeta" id="cqMeta"></p><div class="cbar"><i class="a" id="cbA"></i><i class="b" id="cbB"></i></div><div class="ctally"><span id="ctA"></span><span id="ctB"></span></div><button class="cskip" id="cqClose" type="button">Close the vote now</button></div></div><div class="actions" id="rvBtns"></div></div></div>
 
 <main id="end" class="wrap" hidden>
   <div class="trophy">
@@ -841,7 +857,7 @@ dialog.dlg::backdrop{background:rgba(10,6,3,.7)}
   </form>
 </dialog>
 
-<script src="i18n.js?v=15"></script>
+<script src="i18n.js?v=16"></script>
 <script>
 /* ================= LANGUAGE ================= */
 const LANGS=[{id:'us',f:'🇺🇸',n:'English (US)',h:'en-US'},{id:'gb',f:'🇬🇧',n:'English (UK)',h:'en-GB'},{id:'fr',f:'🇫🇷',n:'Français',h:'fr'},{id:'es',f:'🇪🇸',n:'Español',h:'es'},{id:'pt',f:'🇧🇷',n:'Português',h:'pt'}];
@@ -1389,7 +1405,7 @@ function paintSetup(){
   $('suWnote').textContent=`${T(t.d)}. ${RH&&RH[t.id]?T('{n} rhyme pairs, new ones every round.',{n:Object.values(RH[t.id]).reduce((a,v)=>a+v.length,0).toLocaleString(LOC())}):T('Every rhyme drops with its partner.')}`;
   $('suFill').innerHTML=FILLS.map(f=>`<option value="${f.id}"${f.id===l.id?' selected':''}>${T(f.name)} · ${T(f.lvl)}</option>`).join('');
   const bt=SEL.mode!=='solo';
-  $('suMode').value=SEL.mode; $('suNames').hidden=!bt; $('suBattle').hidden=!bt; $('suRounds').value=SEL.rounds; $('suBmode').value=SEL.bmode;
+  $('suMode').value=SEL.mode; $('suNames').hidden=!bt; $('suBattle').hidden=!bt; $('suRounds').value=SEL.rounds; $('suBmode').value=SEL.bmode; $('suJudge').value=SEL.judge||'tap';
   if(document.activeElement!==$('suPa')) $('suPa').value=SEL.pa||''; if(document.activeElement!==$('suPb')) $('suPb').value=SEL.pb||'';
   $('suLen').innerHTML=DURS.map(n=>`<option value="${n}"${n===SEL.bars?' selected':''}>${T(bt?'{n} bars each':'{n} bars',{n})}</option>`).join('');
   $('suFdesc').innerHTML=`<b>${T(l.lvl)}.</b> ${T(l.d)}${bt?` <b>${T('Battle:')}</b> ${T('the left board raps first, then the right board takes over.')} ${SEL.mode==='same'?T('Same rhymes for both, so the crowd can compare.'):T('Each side gets its own rhymes.')} ${SEL.rounds>1?T('Two rounds, the crowd picks a winner after each one. Tied at 1–1? Play a decider.'):T('The crowd picks the winner at the end.')} ${SEL.bmode==='same'?T('Both rappers share the beat, and it changes every round.'):T('Each rapper gets their own beat.')}`:''}`;
@@ -1420,6 +1436,7 @@ $('micSel').addEventListener('change',e=>{ try{localStorage.setItem('pullup.mic'
 $('suMode').addEventListener('change',e=>{ SEL.mode=e.target.value; saveSel(); paintSetup(); paintNav(); });
 $('suRounds').addEventListener('change',e=>{ SEL.rounds=+e.target.value; saveSel(); paintSetup(); });
 $('suBmode').addEventListener('change',e=>{ SEL.bmode=e.target.value; saveSel(); paintSetup(); });
+$('suJudge').addEventListener('change',e=>{ SEL.judge=e.target.value; saveSel(); paintSetup(); });
 ['suPa','suPb'].forEach((k,i)=>$(k).addEventListener('input',e=>{ SEL[i?'pb':'pa']=e.target.value.trim().slice(0,16); saveSel(); }));
 $('suGo').addEventListener('click',async()=>{ pvStop(); await introShout(); startGame(SEL.beat,SEL.theme,SEL.lv,SEL.mode); });
 
@@ -1545,7 +1562,7 @@ async function startGame(id,themeId=SEL.theme,lvId=SEL.lv,mode=SEL.mode){
   await loadRH();
   initAudio(); ctx.resume(); pvHalt(); if(seq&&!seq.done) stopSeq(); $('rVote').hidden=true;
   const th=TH[themeId]||TH.beat, lv=LV[lvId]||LV.all, bars=SEL.bars, countIn=2, L=countIn+bars;
-  const battle=(mode==='same'||mode==='diff')?{same:mode==='same',names:[SEL.pa||T('Player A'),SEL.pb||T('Player B')],rounds:SEL.rounds,bmode:SEL.bmode}:null;
+  const battle=(mode==='same'||mode==='diff')?{same:mode==='same',names:[SEL.pa||T('Player A'),SEL.pb||T('Player B')],rounds:SEL.rounds,bmode:SEL.bmode,judge:/^(tap|v5|v10|v20|t30|t60|t120)$/.test(SEL.judge)?SEL.judge:'tap'}:null;
   const per=battle&&battle.bmode==='diff'?2:1, plan=pickBeats(id,battle?(battle.rounds+1)*per:1);
   await Promise.all(plan.filter(b=>b.file).map(b=>loadBuf(b.id)));
   const recOn=SEL.rec?await startRec():false;
@@ -1593,13 +1610,54 @@ function roundVote(){
   $('rvH').textContent=decider?T('Who took the decider?'):bt.rounds>1?T('Who took round {n}?',{n:k+1}):T('Who took it? Crowd decides');
   $('rvScore').textContent=k?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
   $('rvBtns').innerHTML=bt.names.map((n,i)=>`<button class="cta${i?' pink':''}" data-rw="${i}" type="button">${esc(n)}</button>`).join('');
-  $('rVote').hidden=false; $('rvBtns').firstElementChild.focus();
+  $('rVote').hidden=false;
+  if(bt.judge&&bt.judge!=='tap') crowdStart(); else { crowdHide(); $('rvBtns').firstElementChild.focus(); }
 }
+/* crowd vote: a QR code on screen, people vote on their phones, the result lands here live */
+let CR=null;
+function crowdHide(){ crowdStop(); $('rvCrowd').hidden=true; $('rVote').firstElementChild.classList.remove('wide'); $('rvBtns').classList.remove('small'); }
+function crowdStop(){ if(CR&&CR.timer){ clearInterval(CR.timer); CR.timer=null; } }
+async function crowdStart(){
+  const bt=S.battle, j=bt.judge, mode=j[0]==='v'?'votes':'time', target=+j.slice(1), prev=CR&&CR.id, prevKey=CR&&CR.key;
+  crowdStop(); CR=null;
+  $('rvCrowd').hidden=false; $('rVote').firstElementChild.classList.add('wide'); $('rvBtns').classList.add('small');
+  $('rvH').textContent=T('Crowd, who took it?'); $('cqImg').removeAttribute('src'); $('cqUrl').textContent=''; $('cqMeta').textContent=T('Opening the vote…'); crowdBar([0,0]);
+  $('cqClose').hidden=true;
+  try{
+    const c=await api('/api/crowd',{method:'POST',json:{a:bt.names[0],b:bt.names[1],mode,target,prev,prevKey}});
+    if(!S||!S.voting) return;
+    CR={id:c.id,key:c.key,timer:null,shown:false}; $('cqImg').src=`${API}/api/crowd/${c.id}/qr.svg`; $('cqUrl').textContent=c.url.replace(/^https?:\/\//,''); $('cqClose').hidden=false;
+    crowdPaint(c); CR.timer=setInterval(crowdPoll,1000);
+  }catch(e){ $('cqMeta').textContent=T('No connection for the crowd vote. Pick the winner below.'); }
+}
+async function crowdPoll(){
+  if(!CR||!S||!S.voting||scr.game.hidden||$('rVote').hidden) return crowdStop();
+  try{ const c=await api(`/api/crowd/${CR.id}`); if(CR&&c.id===CR.id) crowdPaint(c); }catch(e){}
+}
+function crowdBar(v){ const t=v[0]+v[1]; $('cbA').style.width=(t?v[0]/t*100:50)+'%'; $('cbB').style.width=(t?v[1]/t*100:50)+'%'; const bt=S.battle; $('ctA').textContent=`${bt.names[0]} · ${v[0]}`; $('ctB').textContent=`${v[1]} · ${bt.names[1]}`; }
+function crowdPaint(c){
+  crowdBar(c.votes);
+  if(!c.done){ $('cqMeta').textContent=c.mode==='votes'?T('{n} of {t} votes',{n:c.total,t:c.target}):`${Math.floor(c.left/60)}:${String(c.left%60).padStart(2,'0')} · ${T(c.total===1?'{n} vote':'{n} votes',{n:c.total})}`; return; }
+  if(CR.shown) return; CR.shown=true; crowdStop(); $('cqClose').hidden=true;
+  if(c.winner==='draw'){
+    $('cqMeta').textContent=c.total?T('The crowd is split!'):T('Nobody voted.');
+    $('rvBtns').innerHTML=`<button class="cta" data-crowd="again" type="button">${T('Vote again')}</button>`+S.battle.names.map((n,i)=>`<button class="cta ghost" data-rw="${i}" type="button">${esc(n)}</button>`).join('');
+    $('rvBtns').classList.remove('small'); return;
+  }
+  $('cqMeta').textContent=T('The crowd picked {name}!',{name:S.battle.names[c.winner]});
+  setTimeout(()=>{ if(S&&S.voting&&!$('rVote').hidden) applyWin(c.winner); },2200);
+}
+$('cqClose').addEventListener('click',async()=>{ if(!CR) return; $('cqClose').hidden=true; try{ const c=await api(`/api/crowd/${CR.id}/close`,{method:'POST',json:{key:CR.key}}); crowdPaint(c); }catch(e){ $('cqClose').hidden=false; } });
 $('rVote').addEventListener('click',e=>{
-  const b=e.target.closest('[data-rw],[data-rnext]'); if(!b||!S||!S.battle) return; const bt=S.battle;
+  const b=e.target.closest('[data-rw],[data-rnext],[data-crowd]'); if(!b||!S||!S.battle) return;
+  if(b.dataset.crowd==='again') return roundVote();
+  crowdHide();
   if(b.dataset.rnext==='decider') return startRound(S.round+1);
   if(b.dataset.rnext==='draw'){ S.result='draw'; $('rVote').hidden=true; return finish(); }
-  const w=+b.dataset.rw; S.score[w]++; confetti(); sfxLoad(SFX.champ).then(x=>sfxPlay(x,0,.8));
+  applyWin(+b.dataset.rw);
+});
+function applyWin(w){
+  const bt=S.battle; crowdHide(); S.score[w]++; confetti(); sfxLoad(SFX.champ).then(x=>sfxPlay(x,0,.8));
   const played=S.round+1, decider=S.round>=bt.rounds;
   if(!decider&&played<bt.rounds){ stamp(T('{name} takes round {n}!',{name:bt.names[w],n:played})); setTimeout(()=>startRound(played),1500); $('rVote').hidden=true; return; }
   if(!decider&&S.score[0]===S.score[1]){
@@ -1607,7 +1665,7 @@ $('rVote').addEventListener('click',e=>{
     $('rvBtns').innerHTML=`<button class="cta" data-rnext="decider" type="button">${T('Decider round')}</button><button class="cta ghost" data-rnext="draw" type="button">${T('Call it a draw')}</button>`; return;
   }
   S.result=S.score[0]>S.score[1]?0:1; $('rVote').hidden=true; finish();
-});
+}
 function runFrom(startBar,st){
   S.lastB=-1; S.lastBar=-1; S.minB=startBar*4;
   if(S.file) S.src=playFile(S.r.id,st);
