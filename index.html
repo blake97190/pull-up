@@ -1698,6 +1698,7 @@ function endOfRun(){
     runFrom(S.L,ctx.currentTime+.5); return;
   }
   if(S.src){try{S.src.stop()}catch(e){} S.src=null;} if(seq){clearInterval(seq.timer); seq.done=true;} killBus();
+  sfxLoad(SFX.horn).then(b=>sfxPlay(b,0,1));   // both verses done: air horn, then the vote
   S.voting=true; $('pullBtn').disabled=true; if(REC&&REC.vid) VID.settle().then(()=>{ if(S&&S.voting) recHold(true); }); else recHold(true); roundVote();
 }
 function roundVote(){
@@ -1881,14 +1882,16 @@ function stamp(sub){ const st=$('stamp'); $('stampSub').textContent=sub; st.hidd
 const WRAPS=['That’s a wrap!','Big tune!','Pull up!','Crowd went wild!','Star behaviour!'];
 async function finish(){
   if(S.over) return; S.over=true; cancelAnimationFrame(raf);
+  /* the last bar is done: cut the beat and fire the air horn right away */
+  if(seq){ clearInterval(seq.timer); seq.done=true; } if(S.src){ try{S.src.stop()}catch(e){} S.src=null; } killBus();
+  const horn=S.battle?Promise.resolve(0):sfxLoad(SFX.horn).then(b=>{ sfxPlay(b,0,1); return b?b.duration:0; });   // battles already got theirs before the vote
   if(CR&&S.battle){ crowdHost('end',{round:S.round,info:{winner:S.result==='draw'?null:S.result,draw:S.result==='draw',score:S.score}}); setTimeout(crowdOff,1500); }
   const r=S.r, bt=S.battle; react('happy',r.hype[0]); stamp(bt?(S.result==='draw'?T('Draw!'):T('{name} wins!',{name:bt.names[S.result]})):`${T('{n} bars',{n:S.bars})} · ${r.name}`); confetti();
   const isVid=!!(REC&&REC.vid); if(isVid) await VID.end(); else recHold(false);   // battle videos stay paused after the last bar
   const blob=await stopRec(true); if(scr.game.hidden) return;
   setTimeout(()=>{ if(scr.game.hidden) return; stopSeq();
     /* the beat stops: air horn, then the champion shout, then the beat loops softly behind the results */
-    const horn=sfxLoad(SFX.horn).then(b=>{ sfxPlay(b,0,1); return b?b.duration:0; });
-    horn.then(d=>setTimeout(()=>{ if(!scr.end.hidden&&!(seq&&!seq.done)) pvStart(r.id,.3); },d*1000+200));
+    horn.then(d=>setTimeout(()=>{ if(!scr.end.hidden&&!(seq&&!seq.done)) pvStart(r.id,.3); },Math.max(0,d*1000-1100)));
     $('eArt').innerHTML=art(r); $('eRiddim').textContent=`${r.name} · ${bt?`⚔ ${T('Battle')} · `:''}${S.th.e} ${T(S.th.name)} · ${T(S.lv.name)}`;
     const sc=bt?`${bt.names[0]} ${S.score[0]} – ${S.score[1]} ${bt.names[1]}`:'';
     $('eRank').textContent=bt?(S.result==='draw'?T('It’s a draw!'):T('{name} wins!',{name:bt.names[S.result]})):T(WRAPS[Math.random()*WRAPS.length|0]);
@@ -1905,7 +1908,7 @@ async function finish(){
     setBuy($('eBuy'),r); { const c=r.comm, by=c?c.artist:r.file&&r.file.by, ig=c&&c.instagram;   // the producer's plug, next to their cover
       const pu=r.file&&r.file.user; $('eBy').innerHTML=by?(pu?T('Beat by {by}',{by:`<a href="${PXU(pu)}" target="_blank" rel="noopener">${esc(by)}</a>`})+' · <a href="'+PXP(r.file.page)+'" target="_blank" rel="noopener">Pixabay</a>':esc(T('Beat by {by}',{by}))):''; const igu=ig?(/^https?:/.test(ig)?ig:'https://instagram.com/'+ig.replace(/^@/,'')):'';
       $('eIg').hidden=!igu; if(igu) $('eIg').href=igu; $('ePlug').hidden=!by&&!(c&&c.buy); }
-    show('end',{replace:true}); horn.then(d=>setTimeout(()=>sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); }),Math.max(0,d-.6)*1000));
+    show('end',{replace:true}); horn.then(()=>sfxLoad(SFX.champ).then(b=>{ if(!scr.end.hidden) sfxPlay(b,0,1); }));
   },isVid?100:1300);
 }
 $('quit').addEventListener('click',async()=>{ if(S) S.over=true; await stopRec(false); stopSeq(); openSetup(S.plan[0].id,false,{replace:true}); });
