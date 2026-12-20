@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17100b">
 <meta name="robots" content="noindex">
-<title>Vote · Pull Up!</title>
+<title>Battle crowd · Pull Up!</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2317100b'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23ffc93c'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,86 +40,207 @@ button.pick[disabled]{opacity:.45;cursor:default}
 .big{font-family:var(--f-display);font-size:clamp(30px,9vw,42px);line-height:1.1;margin:0;color:var(--mango)}
 .note{color:var(--mute);margin:0}
 .err{color:var(--hib);margin:0}
+.rules{text-align:left;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.rules li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.rules b{color:var(--mango)}
+.rules span.n{font-family:var(--f-display);background:var(--mango);color:var(--bg);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:17px}
+.count{font-family:var(--f-display);font-size:22px;margin:0}
+button.pu{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;gap:4px;
+  background:var(--hib);color:#fff;font-family:var(--f-display);font-size:clamp(42px,13vw,58px);line-height:.95;box-shadow:0 10px 0 #a3203f,0 20px 40px rgba(255,79,123,.35);transition:transform .08s,box-shadow .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.pu small{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+button.pu:active{transform:translateY(7px);box-shadow:0 3px 0 #a3203f}
+button.pu:focus-visible{outline:3px solid #3ec5ff;outline-offset:6px}
+button.pu.on{background:var(--palm);box-shadow:0 10px 0 #12804d;cursor:default}
+button.pu[disabled]:not(.on){opacity:.45;cursor:default}
+.meter{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.meter i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.meter i.on{background:var(--hib)} .meter i.need{box-shadow:0 0 0 2px var(--mango)}
+.flash{position:fixed;inset:0;display:grid;place-content:center;gap:8px;background:var(--hib);color:#fff;text-align:center;font-family:var(--f-display);font-size:clamp(54px,17vw,84px);line-height:.95;z-index:5}
+.flash small{font-family:var(--f-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <main>
   <a class="logo" href="/">Pull <b>Up!</b></a>
   <section id="load"><p class="note">…</p></section>
+
+  <section id="lobby" class="card" hidden aria-live="polite">
+    <p class="mono" id="loMeta"></p>
+    <p class="big" id="loH"></p>
+    <ol class="rules">
+      <li><span class="n">1</span><span id="r1"></span></li>
+      <li><span class="n">2</span><span id="r2"></span></li>
+      <li><span class="n">3</span><span id="r3"></span></li>
+    </ol>
+    <p class="count" id="loN"></p>
+    <p class="note" id="loW"></p>
+  </section>
+
+  <section id="turn" hidden>
+    <p class="mono" id="tuMeta"></p>
+    <h1 id="tuH"></h1>
+    <p class="note" id="tuRule" style="margin:.5rem 0 1.4rem"></p>
+    <button class="pu" id="pu" type="button"><span id="puT"></span><small id="puS"></small></button>
+    <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:8px" aria-live="polite">
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <p class="count" id="tuN"></p>
+    </div>
+  </section>
+
   <section id="vote" hidden>
     <p class="mono" id="vMeta"></p>
     <h1 id="vH"></h1>
     <div style="display:flex;flex-direction:column;gap:18px;margin-top:18px">
-      <button class="pick" id="pA" type="button" data-side="0"></button>
+      <button class="pick" id="pA" type="button"></button>
       <p class="vs">vs</p>
-      <button class="pick b" id="pB" type="button" data-side="1"></button>
+      <button class="pick b" id="pB" type="button"></button>
     </div>
   </section>
+
   <section id="live" class="card" hidden aria-live="polite">
     <p class="mono" id="lMeta"></p>
     <p class="big" id="lH"></p>
     <p class="note" id="lSub"></p>
-    <div class="bar"><i class="a" id="bA"></i><i class="bb" id="bB"></i></div>
-    <div class="tally"><span id="tA"></span><span id="tB"></span></div>
+    <div id="lBar"><div class="bar"><i class="a" id="bA"></i><i class="bb" id="bB"></i></div>
+    <div class="tally" style="margin-top:8px"><span id="tA"></span><span id="tB"></span></div></div>
   </section>
   <p class="err" id="err" hidden></p>
 </main>
+<div class="flash" id="flash" hidden role="status"><span id="flH"></span><small id="flS"></small></div>
 <script>
 (()=>{
 const API='https://api-production-6afe1bd3.up.railway.app';
 const L=(()=>{ for(const l of navigator.languages||[navigator.language||'en']){ const c=(l||'').slice(0,2).toLowerCase(); if(['fr','es','pt','en'].includes(c)) return c; } return 'en'; })();
 const D={
- en:{h:'Who took the battle?',meta:'Crowd vote',votes:'First to {n} votes',time:'{s}s left',thanks:'Vote counted for {name}!',wait:'Waiting for the other votes…',
-     wins:'{name} wins!',draw:'It’s a draw!',closed:'Voting is closed.',already:'You already voted.',gone:'This vote does not exist or has ended.',net:'No connection. Try again.',
-     done:'Final result',n:'{n} votes',one:'1 vote'},
- fr:{h:'Qui a gagné la battle ?',meta:'Vote du public',votes:'Les {n} premiers votes',time:'Encore {s} s',thanks:'Vote compté pour {name} !',wait:'On attend les autres votes…',
-     wins:'{name} gagne !',draw:'Égalité !',closed:'Le vote est terminé.',already:'Tu as déjà voté.',gone:'Ce vote n’existe pas ou est terminé.',net:'Pas de connexion. Réessaie.',
-     done:'Résultat final',n:'{n} votes',one:'1 vote'},
- es:{h:'¿Quién ganó la batalla?',meta:'Voto del público',votes:'Los primeros {n} votos',time:'Quedan {s} s',thanks:'¡Voto contado para {name}!',wait:'Esperando los demás votos…',
-     wins:'¡Gana {name}!',draw:'¡Empate!',closed:'La votación terminó.',already:'Ya votaste.',gone:'Esta votación no existe o ya terminó.',net:'Sin conexión. Inténtalo de nuevo.',
-     done:'Resultado final',n:'{n} votos',one:'1 voto'},
- pt:{h:'Quem ganhou a batalha?',meta:'Voto da galera',votes:'Os primeiros {n} votos',time:'Faltam {s} s',thanks:'Voto contado para {name}!',wait:'Esperando os outros votos…',
-     wins:'{name} venceu!',draw:'Empate!',closed:'A votação terminou.',already:'Você já votou.',gone:'Essa votação não existe ou já terminou.',net:'Sem conexão. Tente de novo.',
-     done:'Resultado final',n:'{n} votos',one:'1 voto'}}[L];
+ en:{crowd:'Battle crowd',inH:'You’re in the crowd!',
+     r1:'While a rapper spits, press <b>PULL UP</b> if the verse is fire.',
+     r2:'If <b>more than half</b> the crowd presses it, the DJ runs the verse back from the top.',
+     r3:'When both are done, <b>vote for the winner</b> right here.',
+     inN:'{n} in the crowd',inOne:'1 in the crowd (you)',waitDJ:'Waiting for the DJ to run the track…',
+     round:'Round {n}',decider:'Decider round',onMic:'{name} on the mic',
+     rule:'Fire verse? Press PULL UP. More than half the crowd = the DJ runs it back.',
+     pu:'PULL UP!',puS:'tap if it’s fire',puOn:'You want it!',puOnS:'waiting for the crowd',
+     pulls:'{p} of {c} want a pull up · {need} needed',
+     flash:'PULL UP!',flashS:'The crowd wants it again · from the top',
+     vH:'Who took it?',vMeta:'{s}s left · {v} of {c} voted',thanks:'Vote counted for {name}!',wait:'Waiting for the others…',
+     takes:'{name} takes round {n}!',wins:'{name} wins the battle!',draw:'It’s a draw!',split:'The crowd is split!',
+     picked:'The crowd picked {name}!',
+     final:'Final result',res:'Result',next:'Next round coming up…',
+     gone:'This battle does not exist or has ended.',net:'No connection. Trying again…',late:'Too late for that one!'},
+ fr:{crowd:'Public de la battle',inH:'Tu fais partie du public !',
+     r1:'Pendant qu’un rappeur pose, appuie sur <b>PULL UP</b> si le couplet est chaud.',
+     r2:'Si <b>plus de la moitié</b> du public appuie, le DJ relance le couplet depuis le début.',
+     r3:'Quand les deux ont fini, <b>vote pour le gagnant</b> ici.',
+     inN:'{n} dans le public',inOne:'1 dans le public (toi)',waitDJ:'On attend que le DJ lance le son…',
+     round:'Manche {n}',decider:'Manche décisive',onMic:'{name} au micro',
+     rule:'Couplet chaud ? Appuie sur PULL UP. Plus de la moitié du public = le DJ relance.',
+     pu:'PULL UP !',puS:'appuie si c’est chaud',puOn:'Tu le veux !',puOnS:'on attend le public',
+     pulls:'{p} sur {c} veulent un pull up · il en faut {need}',
+     flash:'PULL UP !',flashS:'Le public en redemande · depuis le début',
+     vH:'Qui a gagné ?',vMeta:'Encore {s} s · {v} sur {c} ont voté',thanks:'Vote compté pour {name} !',wait:'On attend les autres…',
+     takes:'{name} gagne la manche {n} !',wins:'{name} gagne la battle !',draw:'Égalité !',split:'Le public est partagé !',
+     picked:'Le public a choisi {name} !',
+     final:'Résultat final',res:'Résultat',next:'La manche suivante arrive…',
+     gone:'Cette battle n’existe pas ou est terminée.',net:'Pas de connexion. On réessaie…',late:'Trop tard pour celui-là !'},
+ es:{crowd:'Público de la batalla',inH:'¡Estás en el público!',
+     r1:'Mientras un rapero rapea, pulsa <b>PULL UP</b> si el verso está on fire.',
+     r2:'Si <b>más de la mitad</b> del público lo pulsa, el DJ repite el verso desde el principio.',
+     r3:'Cuando los dos terminen, <b>vota por el ganador</b> aquí.',
+     inN:'{n} en el público',inOne:'1 en el público (tú)',waitDJ:'Esperando a que el DJ ponga la pista…',
+     round:'Ronda {n}',decider:'Ronda decisiva',onMic:'{name} al micro',
+     rule:'¿Verso on fire? Pulsa PULL UP. Más de la mitad del público = el DJ lo repite.',
+     pu:'¡PULL UP!',puS:'pulsa si está on fire',puOn:'¡Lo quieres!',puOnS:'esperando al público',
+     pulls:'{p} de {c} quieren un pull up · hacen falta {need}',
+     flash:'¡PULL UP!',flashS:'El público lo quiere otra vez · desde el principio',
+     vH:'¿Quién ganó?',vMeta:'Quedan {s} s · {v} de {c} votaron',thanks:'¡Voto contado para {name}!',wait:'Esperando a los demás…',
+     takes:'¡{name} gana la ronda {n}!',wins:'¡{name} gana la batalla!',draw:'¡Empate!',split:'¡El público está dividido!',
+     picked:'¡El público eligió a {name}!',
+     final:'Resultado final',res:'Resultado',next:'Ya viene la siguiente ronda…',
+     gone:'Esta batalla no existe o ya terminó.',net:'Sin conexión. Reintentando…',late:'¡Demasiado tarde para esa!'},
+ pt:{crowd:'Galera da batalha',inH:'Você está na galera!',
+     r1:'Enquanto um rapper manda a letra, aperte <b>PULL UP</b> se o verso estiver pegando fogo.',
+     r2:'Se <b>mais da metade</b> da galera apertar, o DJ volta o verso do começo.',
+     r3:'Quando os dois terminarem, <b>vote no vencedor</b> aqui.',
+     inN:'{n} na galera',inOne:'1 na galera (você)',waitDJ:'Esperando o DJ soltar a faixa…',
+     round:'Rodada {n}',decider:'Rodada decisiva',onMic:'{name} no mic',
+     rule:'Verso pegando fogo? Aperte PULL UP. Mais da metade da galera = o DJ volta.',
+     pu:'PULL UP!',puS:'aperte se tá pegando fogo',puOn:'Você quer!',puOnS:'esperando a galera',
+     pulls:'{p} de {c} querem um pull up · precisa de {need}',
+     flash:'PULL UP!',flashS:'A galera quer de novo · do começo',
+     vH:'Quem ganhou?',vMeta:'Faltam {s} s · {v} de {c} votaram',thanks:'Voto contado para {name}!',wait:'Esperando os outros…',
+     takes:'{name} leva a rodada {n}!',wins:'{name} vence a batalha!',draw:'Empate!',split:'A galera está dividida!',
+     picked:'A galera escolheu {name}!',
+     final:'Resultado final',res:'Resultado',next:'A próxima rodada já vem…',
+     gone:'Essa batalha não existe ou já terminou.',net:'Sem conexão. Tentando de novo…',late:'Tarde demais para essa!'}}[L];
 document.documentElement.lang=L;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const T=(k,v={})=>D[k].replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const TH=(k,v={})=>D[k].replace(/\{(\w+)\}/g,(_,x)=>esc(v[x]??''));   // for strings that carry <b>
 const $=id=>document.getElementById(id);
-let id=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const id=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 const KEY='pullup.voter'; let voter=''; try{ voter=localStorage.getItem(KEY)||''; }catch(e){}
 if(!/^[a-z0-9-]{16,64}$/i.test(voter)){ voter=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem(KEY,voter)}catch(e){} }
-let VK, voted=null; const loadVoted=()=>{ VK='pullup.voted.'+id; voted=null; try{ const v=localStorage.getItem(VK); voted=v===null?null:+v; }catch(e){} }; loadVoted();
-let st=null, timer=null, follow=null;
-const show=s=>{ ['load','vote','live'].forEach(k=>$(k).hidden=k!==s); };
+let st=null, timer=null, busy=false, lastSeq=null, joined=false;
+const VIEWS=['load','lobby','turn','vote','live'];
+const show=v=>VIEWS.forEach(k=>$(k).hidden=k!==v);
 const err=m=>{ $('err').textContent=m||''; $('err').hidden=!m; };
-const metaOf=s=>s.mode==='votes'?T('votes',{n:s.target}):T('time',{s:s.left});
-const cnt=n=>n===1?T('one'):T('n',{n});
+const nm=s=>i=>i?s.b:s.a;
+const roundTxt=s=>s.info&&s.info.decider?T('decider'):T('round',{n:s.round+1});
+const cnt=c=>c===1?T('inOne'):T('inN',{n:c});
+['r1','r2','r3'].forEach(k=>$(k).innerHTML=D[k]);
+function flash(){ $('flH').textContent=T('flash'); $('flS').textContent=T('flashS'); $('flash').hidden=false; if(navigator.vibrate) navigator.vibrate([80,60,80]); clearTimeout(flash.t); flash.t=setTimeout(()=>$('flash').hidden=true,2600); }
+function bar(s){ const t=s.votes[0]+s.votes[1]; $('bA').style.width=(t?s.votes[0]/t*100:50)+'%'; $('bB').style.width=(t?s.votes[1]/t*100:50)+'%'; $('tA').textContent=`${s.a} · ${s.votes[0]}`; $('tB').textContent=`${s.votes[1]} · ${s.b}`; }
 function paint(){
-  const s=st; if(!s) return;
-  if(voted===null&&!s.done){ show('vote'); $('vMeta').textContent=`${T('meta')} · ${metaOf(s)}`; $('vH').textContent=T('h'); $('pA').textContent=s.a; $('pB').textContent=s.b; return; }
-  show('live');
-  const tot=s.votes[0]+s.votes[1]; $('bA').style.width=(tot?s.votes[0]/tot*100:50)+'%'; $('bB').style.width=(tot?s.votes[1]/tot*100:50)+'%';
-  $('tA').textContent=`${s.a} · ${s.votes[0]}`; $('tB').textContent=`${s.votes[1]} · ${s.b}`;
-  if(s.done){ $('lMeta').textContent=T('done'); $('lH').textContent=s.winner==='draw'?T('draw'):T('wins',{name:s.winner?s.b:s.a}); $('lSub').textContent=cnt(tot); }
-  else { $('lMeta').textContent=`${T('meta')} · ${metaOf(s)}`; $('lH').textContent=voted!==null?T('thanks',{name:voted?s.b:s.a}):T('closed'); $('lSub').textContent=T('wait'); }
+  const s=st; if(!s) return; const name=nm(s), act=s.me?s.me.act:null;
+  if(lastSeq!==null&&s.seq!==lastSeq&&s.phase==='turn'&&s.info&&s.info.why==='pull') flash();
+  lastSeq=s.seq;
+  if(s.phase==='lobby'){ show('lobby'); $('loMeta').textContent=`${T('crowd')} · ${s.a} vs ${s.b}`; $('loH').textContent=T('inH'); $('loN').textContent=cnt(s.crowd); $('loW').textContent=T('waitDJ'); return; }
+  if(s.phase==='turn'){
+    show('turn'); $('tuMeta').textContent=roundTxt(s); $('tuH').textContent=T('onMic',{name:name(s.turn)}); $('tuRule').textContent=T('rule');
+    const on=act===-1; $('pu').classList.toggle('on',on); $('pu').disabled=on||busy; $('puT').textContent=on?T('puOn'):T('pu'); $('puS').textContent=on?T('puOnS'):T('puS');
+    const c=Math.max(s.crowd,1); $('meter').innerHTML=Array.from({length:Math.min(c,40)},(_,i)=>`<i class="${i<s.pulls?'on':''}${i===s.need-1?' need':''}"></i>`).join('');
+    $('tuN').textContent=T('pulls',{p:s.pulls,c:s.crowd,need:s.need}); return;
+  }
+  if(s.phase==='vote'&&!s.done&&act===null){
+    show('vote'); $('vMeta').textContent=T('vMeta',{s:s.left,v:s.total,c:s.crowd}); $('vH').textContent=T('vH'); $('pA').textContent=s.a; $('pB').textContent=s.b;
+    $('pA').disabled=$('pB').disabled=busy; return;
+  }
+  show('live'); bar(s); $('lBar').hidden=false;
+  if(s.phase==='vote'){
+    if(s.done){ $('lMeta').textContent=T('res'); $('lH').textContent=s.winner==='draw'?T('split'):T('picked',{name:name(s.winner)}); $('lSub').textContent=''; }
+    else { $('lMeta').textContent=T('vMeta',{s:s.left,v:s.total,c:s.crowd}); $('lH').textContent=act!==null&&act>=0?T('thanks',{name:name(act)}):T('vH'); $('lSub').textContent=T('wait'); }
+    return;
+  }
+  const i=s.info||{}, sc=i.score?`${s.a} ${i.score[0]} – ${i.score[1]} ${s.b}`:'';
+  $('lMeta').textContent=s.phase==='end'?T('final'):roundTxt(s);
+  if(i.draw) $('lH').textContent=T('draw');
+  else if(i.winner===0||i.winner===1) $('lH').textContent=s.phase==='end'||i.final?T('wins',{name:name(i.winner)}):T('takes',{name:name(i.winner),n:s.round+1});
+  else $('lH').textContent=T('res');
+  $('lSub').textContent=sc+(s.phase==='result'&&!i.final?(sc?' · ':'')+T('next'):'');
+}
+async function call(path,body){
+  const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  if(r.status===404){ show('load'); $('load').firstElementChild.textContent=T('gone'); stop(); throw 0; }
+  return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))};
 }
 async function poll(){
-  try{ const r=await fetch(`${API}/api/crowd/${id}`,{cache:'no-store'}); if(r.status===404){ show('load'); $('load').firstElementChild.textContent=T('gone'); return stop(); }
-    st=await r.json(); err(''); paint();
-    if(st.done&&st.next&&!follow){ follow=setTimeout(()=>{ id=st.next; follow=null; st=null; history.replaceState(null,'','?c='+id); loadVoted(); show('load'); poll(); },4000); }   // next round: same phone, new vote
-  }catch(e){ err(T('net')); }
+  try{
+    if(!joined){ const r=await call(`/api/crowd/${id}/join`,{voter}); if(r.ok){ joined=true; st=r.j; } }
+    else { const r=await call(`/api/crowd/${id}?v=${encodeURIComponent(voter)}`); if(r.ok&&!busy) st=r.j; }
+    err(''); paint(); if(st&&st.phase==='end') stop();
+  }catch(e){ if(e!==0) err(T('net')); }
 }
 function stop(){ clearInterval(timer); timer=null; }
-async function vote(side){
-  $('pA').disabled=$('pB').disabled=true;
-  try{ const r=await fetch(`${API}/api/crowd/${id}/vote`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voter,side})}); const j=await r.json();
-    if(r.ok||r.status===409){ if(r.ok){ voted=side; try{localStorage.setItem(VK,String(side))}catch(e){} } else if(j.error&&!j.done){ voted=voted??side; err(T('already')); } if(j.votes) st=j; paint(); }
-    else err(j.error||T('net'));
-  }catch(e){ err(T('net')); }
-  $('pA').disabled=$('pB').disabled=false;
+async function act(side){
+  if(!st||busy) return; busy=true; paint(); if(navigator.vibrate) navigator.vibrate(30);
+  try{ const r=await call(`/api/crowd/${id}/act`,{voter,side,seq:st.seq}); if(r.j&&r.j.phase) st=r.j; if(!r.ok&&r.status!==409) err(r.j.error||T('net')); else if(r.status===409&&r.j.error==='Too late.') err(T('late')); else err(''); }
+  catch(e){ if(e!==0) err(T('net')); }
+  busy=false; paint();
 }
-$('pA').addEventListener('click',()=>vote(0)); $('pB').addEventListener('click',()=>vote(1));
+$('pu').addEventListener('click',()=>act(-1));
+$('pA').addEventListener('click',()=>act(0)); $('pB').addEventListener('click',()=>act(1));
 if(!/^[A-Z2-9]{5}$/.test(id)){ $('load').firstElementChild.textContent=T('gone'); }
-else { poll(); timer=setInterval(poll,1500); setTimeout(stop,30*60e3); }
+else { poll(); timer=setInterval(poll,1000); setTimeout(stop,3*3600e3); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&timer) poll(); }); }
 })();
 </script>
 </body>

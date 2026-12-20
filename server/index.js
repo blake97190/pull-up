@@ -48,6 +48,13 @@ ALTER TABLE IF EXISTS crowd ADD COLUMN IF NOT EXISTS next TEXT;
 CREATE TABLE IF NOT EXISTS crowd_votes(
   crowd_id TEXT REFERENCES crowd(id) ON DELETE CASCADE, voter TEXT NOT NULL, side SMALLINT NOT NULL, created_at TIMESTAMPTZ DEFAULT now(),
   PRIMARY KEY(crowd_id, voter));
+CREATE TABLE IF NOT EXISTS crowd_s(
+  id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL, phase TEXT NOT NULL DEFAULT 'lobby', turn SMALLINT NOT NULL DEFAULT 0,
+  seq INT NOT NULL DEFAULT 0, round SMALLINT NOT NULL DEFAULT 0, ends TIMESTAMPTZ, closed BOOLEAN DEFAULT false, info JSONB, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS crowd_m(
+  crowd_id TEXT REFERENCES crowd_s(id) ON DELETE CASCADE, voter TEXT NOT NULL, seen TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(crowd_id, voter));
+CREATE TABLE IF NOT EXISTS crowd_a(
+  crowd_id TEXT REFERENCES crowd_s(id) ON DELETE CASCADE, seq INT NOT NULL, voter TEXT NOT NULL, side SMALLINT NOT NULL, PRIMARY KEY(crowd_id, seq, voter));
 CREATE TABLE IF NOT EXISTS votes(
   user_id INT REFERENCES users(id) ON DELETE CASCADE, beat_id INT REFERENCES beats(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY(user_id, beat_id));
@@ -250,57 +257,86 @@ app.post('/api/beats/:id/vote', async (req, res) => {
 
 // ---- admin login: a one-time link sent to ADMIN_EMAIL
 
-/* ---------- crowd vote for battles: the host opens a vote, people scan a QR code and vote on their phone ---------- */
+/* ---------- crowd for battles: people scan one QR code before the beat, press PULL UP during each verse, then pick the winner ---------- */
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.randomBytes(5), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
-async function crowdState(id) {
-  const c = (await q('SELECT * FROM crowd WHERE id=$1', [id])).rows[0]; if (!c) return null;
-  const v = (await q('SELECT side, count(*)::int n FROM crowd_votes WHERE crowd_id=$1 GROUP BY side', [id])).rows;
-  const votes = [0, 0]; v.forEach(r => { votes[r.side] = r.n; });
-  const total = votes[0] + votes[1], now = Date.now();
-  const done = c.closed || (c.mode === 'votes' ? total >= c.target : now >= new Date(c.ends).getTime());
-  return { id: c.id, next: c.next || null, a: c.a, b: c.b, mode: c.mode, target: c.target, ends: c.ends, left: c.mode === 'time' ? Math.max(0, Math.ceil((new Date(c.ends).getTime() - now) / 1000)) : null,
-    votes, total, done, winner: done ? (votes[0] === votes[1] ? 'draw' : votes[0] > votes[1] ? 0 : 1) : null };
+const PHASES = ['lobby', 'turn', 'vote', 'result', 'end'];
+const VOTE_SECS = 60;
+const okVoter = v => /^[a-z0-9-]{16,64}$/i.test(v);
+async function crowdState(id, voter) {
+  const c = (await q('SELECT * FROM crowd_s WHERE id=$1', [id])).rows[0]; if (!c) return null;
+  if (voter && okVoter(voter)) await q("UPDATE crowd_m SET seen=now() WHERE crowd_id=$1 AND voter=$2 AND seen < now() - interval '4 seconds'", [id, voter]);
+  const crowd = (await q("SELECT count(*)::int n FROM crowd_m WHERE crowd_id=$1 AND seen > now() - interval '20 seconds'", [id])).rows[0].n;   // people with the page open right now
+  const acts = (await q('SELECT side, count(*)::int n FROM crowd_a WHERE crowd_id=$1 AND seq=$2 GROUP BY side', [id, c.seq])).rows;
+  let pulls = 0; const votes = [0, 0]; acts.forEach(r => { if (r.side < 0) pulls = r.n; else votes[r.side] = r.n; });
+  const total = votes[0] + votes[1], now = Date.now(), ends = c.ends ? new Date(c.ends).getTime() : 0;
+  const done = c.phase === 'vote' && (c.closed || (crowd > 0 && total >= crowd) || now >= ends);
+  let me = null;
+  if (voter && okVoter(voter)) {
+    const j = (await q('SELECT 1 FROM crowd_m WHERE crowd_id=$1 AND voter=$2', [id, voter])).rowCount > 0;
+    const a = (await q('SELECT side FROM crowd_a WHERE crowd_id=$1 AND seq=$2 AND voter=$3', [id, c.seq, voter])).rows[0];
+    me = { joined: j, act: a ? a.side : null };
+  }
+  return { id: c.id, a: c.a, b: c.b, phase: c.phase, turn: c.turn, seq: c.seq, round: c.round, info: c.info || {},
+    crowd, need: Math.floor(crowd / 2) + 1, pulls, votes, total,
+    left: c.phase === 'vote' ? Math.max(0, Math.ceil((ends - now) / 1000)) : null, done,
+    winner: done ? (votes[0] === votes[1] ? 'draw' : votes[0] > votes[1] ? 0 : 1) : null, me };
 }
 app.post('/api/crowd', limit('crowd', 40, 3600e3), async (req, res) => {
   const a = clean(req.body.a, 30) || 'Player A', b = clean(req.body.b, 30) || 'Player B';
-  const mode = req.body.mode === 'time' ? 'time' : 'votes';
-  const target = Math.round(Number(req.body.target));
-  if (mode === 'votes' ? !(target >= 1 && target <= 200) : !(target >= 10 && target <= 600)) return res.status(400).json({ error: 'Bad vote settings.' });
-  await q("DELETE FROM crowd WHERE created_at < now() - interval '2 days'");
+  await q("DELETE FROM crowd_s WHERE created_at < now() - interval '2 days'");
   const key = crypto.randomBytes(18).toString('hex');
   for (let i = 0; i < 5; i++) {
     const id = newCode();
     try {
-      await q('INSERT INTO crowd(id,key_hash,a,b,mode,target,ends) VALUES($1,$2,$3,$4,$5,$6,$7)',
-        [id, sha(key), a, b, mode, target, mode === 'time' ? new Date(Date.now() + target * 1000) : null]);
-      const prev = clean(req.body.prev, 8).toUpperCase(), pk = clean(req.body.prevKey, 80);
-      if (prev && pk) await q('UPDATE crowd SET next=$1, closed=true WHERE id=$2 AND key_hash=$3', [id, prev, sha(pk)]);   // phones on the last vote follow to this one
+      await q('INSERT INTO crowd_s(id,key_hash,a,b) VALUES($1,$2,$3,$4)', [id, sha(key), a, b]);
       return res.json({ key, url: `${SITE}/vote?c=${id}`, ...(await crowdState(id)) });
     } catch (e) { if (e.code !== '23505') throw e; }
   }
   res.status(500).json({ error: 'Try again.' });
 });
 app.get('/api/crowd/:id', async (req, res) => {
-  const s = await crowdState(clean(req.params.id, 8).toUpperCase()); s ? res.json(s) : res.status(404).json({ error: 'This vote does not exist.' });
+  const s = await crowdState(clean(req.params.id, 8).toUpperCase(), clean(req.query.v, 64)); s ? res.json(s) : res.status(404).json({ error: 'This battle does not exist.' });
 });
 app.get('/api/crowd/:id/qr.svg', async (req, res) => {
   const id = clean(req.params.id, 8).toUpperCase(); if (!/^[A-Z2-9]{5}$/.test(id)) return res.sendStatus(404);
   const svg = await QRCode.toString(`${SITE}/vote?c=${id}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#120f0b', light: '#ffffff' } });
   res.set('Content-Type', 'image/svg+xml').set('Cache-Control', 'public, max-age=86400').send(svg);
 });
-app.post('/api/crowd/:id/vote', limit('crowdvote', 60, 600e3), async (req, res) => {
-  const id = clean(req.params.id, 8).toUpperCase(), voter = clean(req.body.voter, 64), side = Number(req.body.side);
-  if (!/^[a-z0-9-]{16,64}$/i.test(voter) || (side !== 0 && side !== 1)) return res.status(400).json({ error: 'Bad vote.' });
-  const s = await crowdState(id); if (!s) return res.status(404).json({ error: 'This vote does not exist.' });
-  if (s.done) return res.status(409).json({ error: 'Voting is closed.', ...s });
-  const r = await q('INSERT INTO crowd_votes(crowd_id,voter,side) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [id, voter, side]);
-  res.status(r.rowCount ? 200 : 409).json({ ...(await crowdState(id)), ...(r.rowCount ? {} : { error: 'You already voted.' }) });
+// a phone joins the crowd (people around the speaker can join any time; the count is whoever has the page open)
+app.post('/api/crowd/:id/join', limit('crowdjoin', 300, 600e3), async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(), voter = clean(req.body.voter, 64);
+  if (!okVoter(voter)) return res.status(400).json({ error: 'Bad request.' });
+  if (!(await q('SELECT 1 FROM crowd_s WHERE id=$1', [id])).rowCount) return res.status(404).json({ error: 'This battle does not exist.' });
+  await q('INSERT INTO crowd_m(crowd_id,voter) VALUES($1,$2) ON CONFLICT (crowd_id,voter) DO UPDATE SET seen=now()', [id, voter]);
+  res.json(await crowdState(id, voter));
 });
-app.post('/api/crowd/:id/close', async (req, res) => {
-  const id = clean(req.params.id, 8).toUpperCase(), key = clean(req.body.key, 80);
-  const r = await q('UPDATE crowd SET closed=true WHERE id=$1 AND key_hash=$2', [id, sha(key)]);
-  r.rowCount ? res.json(await crowdState(id)) : res.status(403).json({ error: 'Not your vote.' });
+// side -1 = "pull up!" during a verse, 0/1 = vote for player A/B
+app.post('/api/crowd/:id/act', limit('crowdact', 1200, 600e3), async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(), voter = clean(req.body.voter, 64), side = Number(req.body.side), seq = Number(req.body.seq);
+  if (!okVoter(voter) || ![-1, 0, 1].includes(side)) return res.status(400).json({ error: 'Bad request.' });
+  const s = await crowdState(id); if (!s) return res.status(404).json({ error: 'This battle does not exist.' });
+  if (Number.isFinite(seq) && seq !== s.seq) return res.status(409).json({ error: 'Too late.', ...(await crowdState(id, voter)) });
+  if (side < 0 ? s.phase !== 'turn' : (s.phase !== 'vote' || s.done)) return res.status(409).json({ error: 'Too late.', ...(await crowdState(id, voter)) });
+  await q('INSERT INTO crowd_m(crowd_id,voter) VALUES($1,$2) ON CONFLICT (crowd_id,voter) DO UPDATE SET seen=now()', [id, voter]);
+  const r = await q('INSERT INTO crowd_a(crowd_id,seq,voter,side) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING', [id, s.seq, voter, side]);
+  res.status(r.rowCount ? 200 : 409).json({ ...(await crowdState(id, voter)), ...(r.rowCount ? {} : { error: 'Already counted.' }) });
+});
+// the game on the laptop moves the crowd along: lobby -> turn (each verse, and again after each pull up) -> vote -> result -> end
+app.post('/api/crowd/:id/host', async (req, res) => {
+  const id = clean(req.params.id, 8).toUpperCase(), key = clean(req.body.key, 80), phase = String(req.body.phase || '');
+  const c = (await q('SELECT key_hash FROM crowd_s WHERE id=$1', [id])).rows[0];
+  if (!c || c.key_hash !== sha(key)) return res.status(403).json({ error: 'Not your battle.' });
+  if (phase === 'close') await q('UPDATE crowd_s SET closed=true WHERE id=$1', [id]);
+  else {
+    if (!PHASES.includes(phase)) return res.status(400).json({ error: 'Bad phase.' });
+    const turn = req.body.turn ? 1 : 0, round = Math.max(0, Math.min(9, Number(req.body.round) || 0));
+    const info = req.body.info && typeof req.body.info === 'object' ? JSON.stringify(req.body.info).slice(0, 600) : '{}';
+    const bump = phase === 'turn' || phase === 'vote';
+    await q(`UPDATE crowd_s SET phase=$2, turn=$3, round=$4, info=$5::jsonb, closed=false, seq=seq+$6, ends=$7 WHERE id=$1`,
+      [id, phase, turn, round, info, bump ? 1 : 0, phase === 'vote' ? new Date(Date.now() + VOTE_SECS * 1000) : null]);
+  }
+  res.json(await crowdState(id));
 });
 
 app.post('/api/admin/login', limit('adminlogin', 5, 900e3), async (req, res) => {
