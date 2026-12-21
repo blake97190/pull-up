@@ -1,4 +1,5 @@
-# Kids themes (2026-12-20): hand-written kid-safe words in <lang>.txt, paired by rhyme sound, merged into the rhymes files.
+# Kids themes (2026-12-20, on-theme partners 2026-12-21): hand-written kid-safe words in <lang>.txt.
+# A pair is a board word + a word from the same theme's list (## theme or ## theme+), paired by rhyme sound.
 #   python kids.py us|fr|es|pt     (British English: kids.py gb copies the US kids themes, gray -> grey)
 import sys, json, re, os
 L = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{HERE}/../../../..')
@@ -6,7 +7,8 @@ OUT = f'{ROOT}/rhymes.json' if L == 'us' else f'{ROOT}/rhymes-{L}.json'
 d = json.load(open(OUT, encoding='utf-8'))
 if L == 'gb':
     us = json.load(open(f'{ROOT}/rhymes.json', encoding='utf-8')); g = lambda w: 'grey' if w == 'gray' else w
-    for t in ('kfarm', 'kcolor', 'kwords'):
+    for t in ('kfarm', 'kwords'):
+        d.pop('kcolor', None); d['_end'].pop('kcolor', None)
         d[t] = {g(k): sorted({g(x) for x in v}) for k, v in us[t].items()}; d['_end'][t] = [g(w) for w in us['_end'][t]]
     json.dump(d, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); sys.exit()
 sec, th = {}, None
@@ -14,7 +16,8 @@ for line in open(f'{HERE}/{"en" if L == "us" else L}.txt', encoding='utf-8'):
     line = line.strip()
     if line.startswith('##'): th = line[2:].strip(); continue
     if line and not line.startswith('#'): sec.setdefault(th, []).extend(line.lower().split())
-pool = set(sec.pop('pool')) | {w for v in sec.values() for w in v}
+plus = {t[:-1]: sec.pop(t) for t in list(sec) if t.endswith('+')}   # partners allowed per theme
+pool = {w for v in [*sec.values(), *plus.values()] for w in v}
 if L == 'us':
     import pronouncing
     def rp(ph):
@@ -42,9 +45,12 @@ else:
     key = {w: k for w in ws if (k := rhyme(snd[w]))}
 def same_root(a, b): return a.startswith(b[:max(3, len(b)-1)]) or b.startswith(a[:max(3, len(a)-1)])   # egg/eggs, chat/chaton; up/cup and ojo/rojo are fine
 idx = {}
-for w, k in key.items(): idx.setdefault(k, set()).add(w)
 d.setdefault('_end', {})
+for t in ('kcolor',): d.pop(t, None); d['_end'].pop(t, None)   # removed 2026-12-21
 for t, words in sec.items():
+    idx = {}
+    for w in {*words, *plus.get(t, [])}:
+        if w in key: idx.setdefault(key[w], set()).add(w)
     fam = {}
     for w in dict.fromkeys(words):
         if w not in key: continue

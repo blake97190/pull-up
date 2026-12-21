@@ -13,7 +13,7 @@ const BEAT_FILES={
 
 - `bpm`: the track's tempo, so the mic hops on the real beat.
 - `offset`: seconds from the start of the file to the first downbeat.
-- The keys are the genre ids: dancehall, reggae, hiphop, rap, trap, drill, rnb. A genre with no beats is hidden.
+- The keys are the genre ids: dancehall, reggae, hiphop, rap, trap, drill, rnb, kids. A genre with no beats is hidden.
 - Pixabay beats (`px-<id>.mp3`) are cut to start on the first full bar (no slow intro) and to a whole number of bars so they loop cleanly; `user` and `page` are the Pixabay profile and track slugs shown as credits. `sub:'oldschool'` puts a Hip Hop beat in the Old school tab.
 
 Only add tracks you have a license to publish (Envato Elements tracks need a project license for a public site).

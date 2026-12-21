@@ -163,8 +163,6 @@ D = {
 "Kids": ("Enfants","Niños","Crianças"),
 "Farm animals": ("Animaux de la ferme","Animales de la granja","Animais da fazenda"),
 "Moo, oink, quack on the farm": ("Meuh, groin, coin-coin à la ferme","Muu, oink, cuac en la granja","Muu, oinc, quá-quá na fazenda"),
-"Colours": ("Couleurs","Colores","Cores"),
-"Red, blue, green and all the rest": ("Rouge, bleu, vert et toutes les autres","Rojo, azul, verde y todos los demás","Vermelho, azul, verde e todas as outras"),
 "First words": ("Premiers mots","Primeras palabras","Primeiras palavras"),
 "Cat, ball, sun: easy words to start": ("Chat, ballon, soleil : des mots faciles pour commencer","Gato, pelota, sol: palabras fáciles para empezar","Gato, bola, sol: palavras fáceis para começar"),
 # fills
@@ -372,7 +370,6 @@ D = {
 US = {
 "Rap battle, Love, Party, Hustle… Rhymes come in colour pairs. Show them all, or hide some to make it harder.":"Rap battle, Love, Party, Hustle… Rhymes come in color pairs. Show them all, or hide some to make it harder.",
 "Only the coloured slots. Pure freestyle on the beat.":"Only the colored slots. Pure freestyle on the beat.",
-"Colours":"Colors",
 "Beats from producers in the community. Play one, vote for your favourites, rap on it, or buy it straight from the producer.":"Beats from producers in the community. Play one, vote for your favorites, rap on it, or buy it straight from the producer.",
 "Vote for your favourite beats. One vote per beat, tap again to take it back.":"Vote for your favorite beats. One vote per beat, tap again to take it back.",
 "Star behaviour!":"Star behavior!",
